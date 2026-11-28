@@ -61,6 +61,7 @@ public final class ShadowPortals {
 		int idle;
 		int backTicks;
 		boolean platforms = true;
+		double maxHeight = 5.0;
 		boolean protect = true;
 
 		Pair(UUID owner, End a, End b) {
@@ -99,6 +100,7 @@ public final class ShadowPortals {
 		pair.idle = idle > 0 ? 20 * idle : 0;
 		pair.backTicks = 20 * ability.params().getInt("return_seconds");
 		pair.platforms = ability.params().getBool("build_platforms");
+		pair.maxHeight = ability.params().getFloat("max_height");
 		pair.protect = ability.params().getBool("safe_arrival");
 		a.hard = now + 20 * seconds;
 		a.expire = pair.idle > 0 ? Math.min(a.hard, now + pair.idle) : a.hard;
@@ -237,11 +239,11 @@ public final class ShadowPortals {
 	}
 
 	/**
-	 * Reads how far above the ground the arrival is, every time something goes through: more than about 5 blocks high and it is put down
+	 * Reads how far above the ground the arrival is, every time something goes through: more than the set height (5 blocks by default) high and it is put down
 	 * on the ground (a platform is built first when below is water, lava or the void), so nobody arrives high in the air. Flying
 	 * players and gliders keep their height.
 	 */
-	private static Vec3 nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms) {
+	private static Vec3 nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms, double maxHeight) {
 		if (!level.hasChunkAt(BlockPos.containing(out)) || (e instanceof Player p && (p.getAbilities().flying || p.isFallFlying()))) {
 			return out;
 		}
@@ -250,7 +252,7 @@ public final class ShadowPortals {
 		Floor f = scanDown(level, x, z, (int) Math.floor(out.y) - 1, level.getMaxY() - level.getMinY() + 2);
 		double gap = out.y - f.top();
 		if (f.kind() == Under.SOLID) {
-			if (gap <= 5.0 || f.hazard()) {
+			if (gap <= maxHeight || f.hazard()) {
 				return out;
 			}
 			Vec3 low = new Vec3(out.x, f.top(), out.z);
@@ -263,7 +265,7 @@ public final class ShadowPortals {
 			pad(level, x, z, (int) Math.floor(out.y) - 1, true, Under.NONE);
 			return out;
 		}
-		if (f.kind() == Under.LAVA || gap > 5.0) { // lava at any height, deep water from high up: a platform on the surface
+		if (f.kind() == Under.LAVA || gap > maxHeight) { // lava at any height, deep water from high up: a platform on the surface
 			pad(level, x, z, f.y(), true, f.kind());
 			return new Vec3(out.x, f.y() + 1.0, out.z);
 		}
@@ -344,7 +346,7 @@ public final class ShadowPortals {
 		List<Entity> going = from.level.getEntities((Entity) null, door,
 				e -> e.isAlive() && !e.isSpectator() && !e.isPassenger() && !RECENT.containsKey(e.getUUID()));
 		for (Entity e : going) {
-			Vec3 out = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms);
+			Vec3 out = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms, pair.maxHeight);
 			RECENT.put(e.getUUID(), now + 20);
 			Entity moved = e.teleport(new TeleportTransition(to.level, out, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
 			if (moved != null) {
