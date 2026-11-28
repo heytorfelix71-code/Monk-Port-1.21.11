@@ -70,6 +70,7 @@ public final class MonkConfigScreen {
 				.title(t("title"))
 				.categories(general(cfg, defaults))
 				.category(abilities(cfg, defaults, levels))
+				.category(mobSense(cfg, defaults))
 				.category(levels(levels, parent))
 				.category(equipment(cfg, defaults))
 				.category(performance(cfg, defaults))
@@ -302,6 +303,15 @@ public final class MonkConfigScreen {
 		return category.build();
 	}
 
+	/** Mob Sense settings in a tab of their own (they are also inside Abilities > Mob Sense). */
+	private static ConfigCategory mobSense(MonkConfig cfg, MonkConfig def) {
+		ConfigCategory.Builder category = ConfigCategory.createBuilder().name(t("category.mob_sense")).tooltip(t("category.mob_sense.desc"))
+				.option(LabelOption.create(t("category.mob_sense.info")));
+		OptionGroup.Builder group = OptionGroup.createBuilder().name(typeName("mob_sense"));
+		globalOptions("mob_sense", cfg, def).forEach(group::option);
+		return category.group(group.build()).build();
+	}
+
 	private static boolean usedInLevels(LevelsFile levels, String key) {
 		for (LevelsFile.LevelEntry e : levels.levels) {
 			if (e.add != null && e.add.stream().anyMatch(a -> a.has("type") && key.equals(a.get("type").getAsString()))) {
@@ -347,6 +357,7 @@ public final class MonkConfigScreen {
 				list.add(color("vision.passive_color", vd.passiveColor, () -> vi.passiveColor, v -> vi.passiveColor = v));
 				list.add(bool("vision.show_passive", vd.showPassive, () -> vi.showPassive, v -> vi.showPassive = v));
 				list.add(bool("vision.only_hidden", vd.onlyHidden, () -> vi.onlyHidden, v -> vi.onlyHidden = v));
+				list.add(bool("vision.cover_hides", vd.coverHides, () -> vi.coverHides, v -> vi.coverHides = v));
 				list.add(intSlider("vision.range", vd.range, 8, 128, 4, () -> vi.range, v -> vi.range = v));
 				list.add(intSlider("vision.dot_size", vd.dotSize, 2, 16, 1, () -> vi.dotSize, v -> vi.dotSize = v));
 			}

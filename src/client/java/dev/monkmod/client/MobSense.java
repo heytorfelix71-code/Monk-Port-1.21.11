@@ -62,11 +62,31 @@ public final class MobSense {
 			if (!hostile && !cfg.showPassive) {
 				continue;
 			}
-			if (cfg.onlyHidden && player.hasLineOfSight(e)) {
+			if (cfg.onlyHidden && player.hasLineOfSight(e) && !(cfg.coverHides && covered(mc, player, e))) {
 				continue;
 			}
 			SHOWN.put(e.getId(), hostile ? cfg.hostileColor : cfg.passiveColor);
 		}
+	}
+
+	/** Something that is not air (grass, leaves, flowers, snow, water...) lies between the eye and the mob, not counting the mob's own cell. */
+	private static boolean covered(Minecraft mc, LocalPlayer player, Entity e) {
+		net.minecraft.world.phys.Vec3 from = player.getEyePosition();
+		net.minecraft.world.phys.Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0);
+		double dist = from.distanceTo(to);
+		int steps = (int) Math.min(48, Math.max(1, dist));
+		net.minecraft.world.phys.AABB body = e.getBoundingBox().inflate(0.1);
+		for (int i = 1; i < steps; i++) {
+			net.minecraft.world.phys.Vec3 p = from.lerp(to, i / (double) steps);
+			if (body.contains(p)) {
+				continue;
+			}
+			net.minecraft.world.level.block.state.BlockState st = mc.level.getBlockState(net.minecraft.core.BlockPos.containing(p));
+			if (!st.isAir() || !st.getFluidState().isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The game asks if this entity gets the glowing outline (a mixin on Minecraft.shouldEntityAppearGlowing). */

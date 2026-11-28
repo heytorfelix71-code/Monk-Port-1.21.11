@@ -42,6 +42,8 @@ public final class MonkConfig {
 		public boolean showPassive = true;
 		/** Only mobs you cannot see directly (behind walls). Off = every mob in range. */
 		public boolean onlyHidden = false;
+		/** With "only hidden": a mob behind grass, leaves, flowers, snow or water counts as hidden too (not only behind solid blocks). */
+		public boolean coverHides = true;
 		public int range = 48;
 		public int dotSize = 4;
 	}

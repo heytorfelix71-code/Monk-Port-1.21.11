@@ -81,6 +81,7 @@ public final class DefaultLevels {
 				ab("mining").p("harvest_level", 5).p("speed_increase", 8.0),
 				ab("strength").p("damage", 5.0),
 				ab("blindness"),
+				ab("mob_sense"), // the sense of the blind monk: it comes with the blindness
 				ab("night_vision"),
 				ab("counter_attack").p("chance", 0.3));
 		LevelsFile.LevelEntry blind = level(f, "blind_eye", req("kill_blind").p("kills", 10),
@@ -90,7 +91,6 @@ public final class DefaultLevels {
 		blind.remove.add("blindness");
 		level(f, "wither", req("kill_entity_type").p("kills", 1).p("entity_type", "minecraft:wither"),
 				ab("potion_immunity"),
-				ab("mob_sense"),
 				ab("shadow_portal"),
 				ab("armor").p("armor", 18.0),
 				ab("iron_body").p("multiplier", 0.7).p("armor_toughness", 10.0),

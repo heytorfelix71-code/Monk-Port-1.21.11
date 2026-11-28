@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
  * Each requirement / ability entry is {"type": "...", ...parameters}; abilities may also carry "enabled": false.
  */
 public final class LevelsFile {
-	public static final int CURRENT_VERSION = 14;
+	public static final int CURRENT_VERSION = 15;
 
 	public int config_version = CURRENT_VERSION;
 	public List<LevelEntry> levels = new ArrayList<>();
@@ -138,6 +138,34 @@ public final class LevelsFile {
 		}
 		if (config_version < 14 && !hasType("shadow_portal") && looksLikeDefaults()) {
 			addTo("monk:icon/wither", "shadow_portal", null, 0); // 2.18.0: shadow portals at level 20
+		}
+		if (config_version < 15 && !levels.isEmpty()) {
+			// 2.25.0: Mob Sense comes with the blindness (the level that makes the monk blind), as the sense of the blind monk
+			LevelEntry bed = null;
+			for (LevelEntry e : levels) {
+				if (e.add != null && e.add.stream().anyMatch(a -> a.has("type") && "blindness".equals(a.get("type").getAsString()))) {
+					bed = e;
+					break;
+				}
+			}
+			if (bed != null && bed.add.stream().noneMatch(a -> a.has("type") && "mob_sense".equals(a.get("type").getAsString()))) {
+				JsonObject moved = null;
+				for (LevelEntry e : levels) {
+					if (e == bed || e.add == null) {
+						continue;
+					}
+					for (java.util.Iterator<JsonObject> it = e.add.iterator(); it.hasNext();) {
+						JsonObject a = it.next();
+						if (moved == null && a.has("type") && "mob_sense".equals(a.get("type").getAsString())) {
+							moved = a; // keeps whatever the player had set in it
+							it.remove();
+						}
+					}
+				}
+				if (moved != null) {
+					bed.add.add(moved);
+				}
+			}
 		}
 		config_version = CURRENT_VERSION;
 		return true;
