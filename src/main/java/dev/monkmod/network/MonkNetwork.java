@@ -379,8 +379,16 @@ public final class MonkNetwork {
 		if (now < state.blinkReadyAt) {
 			return false;
 		}
-		if (!Double.isFinite(target.x) || !Double.isFinite(target.y) || !Double.isFinite(target.z)
-				|| target.distanceTo(player.getEyePosition()) > cfg.range + slack) {
+		if (!Double.isFinite(target.x) || !Double.isFinite(target.y) || !Double.isFinite(target.z)) {
+			return false;
+		}
+		// the client aims from where it is NOW; the server still has the position from a few ticks ago. Running, jumping and falling
+		// fast move the player a good way in that time, so the allowed distance grows with the speed (a blink at full range while sprinting
+		// was refused for being "too far").
+		double speed = Math.hypot(player.getX() - player.xo, player.getZ() - player.zo) + Math.abs(player.getY() - player.yo);
+		double extra = Math.min(24.0, speed * 12.0);
+		if (target.distanceTo(player.getEyePosition()) > cfg.range + slack + extra) {
+			say(player, "monk.blink.too_far");
 			return false;
 		}
 		ServerLevel level = (ServerLevel) player.level();
