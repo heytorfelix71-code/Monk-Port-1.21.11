@@ -206,7 +206,8 @@ public final class MonkTypes {
 					ofBool("return_portal", true, "When you go through, a shadow back opens where you arrive (it takes you back and closes)."),
 					ofInt("return_seconds", 60, 1, 72000, "How long the shadow back waits for you, in seconds."),
 					ofBool("build_platforms", true, "A door over water, lava or the void gets a platform (dirt on water, obsidian on lava, cobblestone over the void) so nobody falls in."),
-					ofFloat("max_height", 5, 1, 320, "Arriving higher than this many blocks above the ground puts you on the ground (read at every crossing)."),
+					ofFloat("max_height", 10, 1, 320, "Highest arrival allowed, in blocks above the ground. Within it you arrive where the door puts you, with slow falling (read at every crossing)."),
+				ofFloat("drop_height", 5, 0, 64, "Arriving higher than the highest arrival puts you this many blocks above the ground (0 = on the ground), with slow falling."),
 				ofBool("safe_arrival", true, "Whatever comes through a door gets a few seconds of slow falling and fire resistance, so a fall or lava never kills it."));
 		ability("mob_sense", "See mobs through walls (red = hostile, blue = passive). Toggle with its key (. by default); off at the start.", p -> new SimpleAbility("mob_sense", p));
 		ability("tame_animals", "Pet animals to calm them or make them fall in love.", p -> new SimpleAbility("tame_animals", p));

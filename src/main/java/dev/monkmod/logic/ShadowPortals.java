@@ -61,7 +61,8 @@ public final class ShadowPortals {
 		int idle;
 		int backTicks;
 		boolean platforms = true;
-		double maxHeight = 5.0;
+		double maxHeight = 10.0;
+		double dropHeight = 5.0;
 		boolean protect = true;
 
 		Pair(UUID owner, End a, End b) {
@@ -101,6 +102,7 @@ public final class ShadowPortals {
 		pair.backTicks = 20 * ability.params().getInt("return_seconds");
 		pair.platforms = ability.params().getBool("build_platforms");
 		pair.maxHeight = ability.params().getFloat("max_height");
+		pair.dropHeight = ability.params().getFloat("drop_height");
 		pair.protect = ability.params().getBool("safe_arrival");
 		a.hard = now + 20 * seconds;
 		a.expire = pair.idle > 0 ? Math.min(a.hard, now + pair.idle) : a.hard;
@@ -238,14 +240,19 @@ public final class ShadowPortals {
 		return new Vec3(Math.floor(at.x) + 0.5, top, Math.floor(at.z) + 0.5);
 	}
 
+	/** Where something arrives, and whether it needs slow falling (it is in the air). */
+	private record Arrival(Vec3 pos, boolean slow) {
+	}
+
 	/**
-	 * Reads how far above the ground the arrival is, every time something goes through: more than the set height (5 blocks by default) high and it is put down
-	 * on the ground (a platform is built first when below is water, lava or the void), so nobody arrives high in the air. Flying
-	 * players and gliders keep their height.
+	 * Reads how far above the ground the arrival is, every time something goes through. Within the highest arrival allowed (10 blocks by
+	 * default) it arrives where the door puts it, with slow falling when it is really in the air. Higher than that it is put "drop height"
+	 * above the ground (5 blocks by default) with slow falling: close to the ground, with little or no damage. A platform is built first when
+	 * below is water, lava or the void. Flying players and gliders keep their height.
 	 */
-	private static Vec3 nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms, double maxHeight) {
+	private static Arrival nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms, double maxHeight, double dropHeight) {
 		if (!level.hasChunkAt(BlockPos.containing(out)) || (e instanceof Player p && (p.getAbilities().flying || p.isFallFlying()))) {
-			return out;
+			return new Arrival(out, false);
 		}
 		int x = (int) Math.floor(out.x);
 		int z = (int) Math.floor(out.z);
@@ -253,23 +260,28 @@ public final class ShadowPortals {
 		double gap = out.y - f.top();
 		if (f.kind() == Under.SOLID) {
 			if (gap <= maxHeight || f.hazard()) {
-				return out;
+				return new Arrival(out, gap > 1.0);
 			}
-			Vec3 low = new Vec3(out.x, f.top(), out.z);
-			return level.noCollision(e, e.getBoundingBox().move(low.subtract(e.position()))) ? low : out;
+			for (double h = dropHeight; h >= 0.0; h -= 1.0) { // too high: down to drop height above the ground (or lower if there is no room)
+				Vec3 low = new Vec3(out.x, f.top() + h, out.z);
+				if (level.noCollision(e, e.getBoundingBox().move(low.subtract(e.position())))) {
+					return new Arrival(low, h > 1.0);
+				}
+			}
+			return new Arrival(out, true);
 		}
 		if (!platforms) {
-			return out;
+			return new Arrival(out, true);
 		}
 		if (f.kind() == Under.NONE) { // the void: a platform right under the arrival
 			pad(level, x, z, (int) Math.floor(out.y) - 1, true, Under.NONE);
-			return out;
+			return new Arrival(out, false);
 		}
 		if (f.kind() == Under.LAVA || gap > maxHeight) { // lava at any height, deep water from high up: a platform on the surface
 			pad(level, x, z, f.y(), true, f.kind());
-			return new Vec3(out.x, f.y() + 1.0, out.z);
+			return new Arrival(new Vec3(out.x, f.y() + 1.0, out.z), false);
 		}
-		return out;
+		return new Arrival(out, gap > 1.0); // water not far below: it is a soft landing
 	}
 
 	/** Arriving a step in front of the other door (never inside it, so nobody bounces back). */
@@ -346,7 +358,8 @@ public final class ShadowPortals {
 		List<Entity> going = from.level.getEntities((Entity) null, door,
 				e -> e.isAlive() && !e.isSpectator() && !e.isPassenger() && !RECENT.containsKey(e.getUUID()));
 		for (Entity e : going) {
-			Vec3 out = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms, pair.maxHeight);
+			Arrival arrival = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms, pair.maxHeight, pair.dropHeight);
+			Vec3 out = arrival.pos();
 			RECENT.put(e.getUUID(), now + 20);
 			Entity moved = e.teleport(new TeleportTransition(to.level, out, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
 			if (moved != null) {
@@ -354,7 +367,9 @@ public final class ShadowPortals {
 				moved.resetFallDistance();
 				if (pair.protect && moved instanceof net.minecraft.world.entity.LivingEntity living) {
 					// the little chance that something goes wrong (a fall, lava): a few seconds that nothing of it can kill
-					living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0, false, false));
+					if (arrival.slow()) { // slow falling only when really in the air
+						living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0, false, false));
+					}
 					living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 200, 0, false, false));
 				}
 			}
