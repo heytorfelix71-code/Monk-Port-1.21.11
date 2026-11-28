@@ -165,8 +165,8 @@ public final class MonkConfig {
 		public boolean underwaterMining = true;
 		/** River currents (vanilla flowing water or mods like Streams) don't push monks who hold their depth. */
 		public boolean ignoreCurrents = true;
-		/** How sneak lets go of your depth: TAP = tap once to sink and be carried (tap again or jump to hold), HOLD = only while held. */
-		public SneakMode sneakMode = SneakMode.TAP;
+		/** Not used any more: Shift sinks only while held (no tap toggle). Kept so old config files still load. */
+		public SneakMode sneakMode = SneakMode.HOLD;
 		/** While you let go, currents (also Streams) carry you. */
 		public boolean letGoCurrents = true;
 		/** While you let go, magma bubble columns pull you down normally. */

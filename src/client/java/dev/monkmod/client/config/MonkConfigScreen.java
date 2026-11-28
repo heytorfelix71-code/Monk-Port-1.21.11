@@ -410,11 +410,6 @@ public final class MonkConfigScreen {
 				list.add(bool("water.hide_bubbles", wd.hideAirBubbles, () -> w.hideAirBubbles, v -> w.hideAirBubbles = v));
 				list.add(bool("water.underwater_mining", wd.underwaterMining, () -> w.underwaterMining, v -> w.underwaterMining = v));
 				list.add(bool("water.ignore_currents", wd.ignoreCurrents, () -> w.ignoreCurrents, v -> w.ignoreCurrents = v));
-				list.add(Option.<MonkConfig.SneakMode>createBuilder().name(t("water.sneak_mode")).description(d("water.sneak_mode"))
-						.binding(wd.sneakMode, () -> w.sneakMode, v -> w.sneakMode = v)
-						.controller(o -> EnumControllerBuilder.create(o).enumClass(MonkConfig.SneakMode.class)
-								.formatValue(v -> t("water.sneak_mode." + v.name().toLowerCase())))
-						.build());
 				list.add(bool("water.let_go_currents", wd.letGoCurrents, () -> w.letGoCurrents, v -> w.letGoCurrents = v));
 				list.add(bool("water.let_go_columns", wd.letGoColumns, () -> w.letGoColumns, v -> w.letGoColumns = v));
 				list.add(floatSlider("water.sink_speed", wd.sinkSpeed, 0F, 0.3F, 0.01F, () -> w.sinkSpeed, v -> w.sinkSpeed = v));

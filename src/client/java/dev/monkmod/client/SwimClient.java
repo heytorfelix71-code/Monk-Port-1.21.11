@@ -66,13 +66,8 @@ final class SwimClient {
 		}
 
 		if (ability.params().getBool("hold_depth")) {
-			if (water.sneakMode == dev.monkmod.config.MonkConfig.SneakMode.HOLD) {
-				sinking = sneak;
-			} else if (sneakPressed) {
-				sinking = !sinking; // tap: let go / tap again: hold the depth
-			} else if (jumpPressed) {
-				sinking = false;
-			}
+			// Shift sinks only while it is held; jump (space) never sinks. No toggle: let go of Shift and you hold your depth again.
+			sinking = sneak && !jump;
 			dev.monkmod.logic.MonkHooks.clientLetGo = sinking;
 			if (sinking && !jump && !player.onGround() && water.sinkSpeed > 0) {
 				motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
