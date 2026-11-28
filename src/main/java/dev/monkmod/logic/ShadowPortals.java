@@ -373,6 +373,26 @@ public final class ShadowPortals {
 		return new Arrival(out, gap > 1.0); // water not far below: it is a soft landing
 	}
 
+	/**
+	 * Where the shadow back opens: two blocks from where you landed (in front, else behind or to a side), on the ground under that spot, so
+	 * you can walk into it even when you arrived in the air and floated down.
+	 */
+	private static Vec3 returnDoor(ServerLevel level, Entity e, Vec3 landed, float yaw) {
+		Vec3 front = Vec3.directionFromRotation(0, yaw);
+		double[] turns = {0, 180, 90, -90};
+		for (double turn : turns) {
+			Vec3 d = front.yRot((float) Math.toRadians(turn));
+			Vec3 spot = landed.add(d.x * 2.0, 0, d.z * 2.0);
+			AABB box = new AABB(spot.x - 0.3, spot.y, spot.z - 0.3, spot.x + 0.3, spot.y + 1.8, spot.z + 0.3);
+			if (!level.hasChunkAt(BlockPos.containing(spot)) || !level.noCollision(box)) {
+				continue;
+			}
+			Floor f = scanDown(level, (int) Math.floor(spot.x), (int) Math.floor(spot.z), (int) Math.floor(spot.y), 64);
+			return f.kind() == Under.SOLID && !f.hazard() ? new Vec3(spot.x, f.top(), spot.z) : spot;
+		}
+		return landed.add(front.x * 2.0, 0, front.z * 2.0);
+	}
+
 	/** Arriving a step in front of the other door (never inside it, so nobody bounces back). */
 	private static Vec3 stepOut(ServerLevel level, Entity e, End o) {
 		Vec3 front = Vec3.directionFromRotation(0, o.yaw);
@@ -421,7 +441,12 @@ public final class ShadowPortals {
 				if (pair.b.level.getChunkSource().getChunkNow(bp.getX() >> 4, bp.getZ() >> 4) == null) {
 					continue; // the far end is still loading
 				}
-				pair.b.pos = safeSpot(pair.b.level, pair.b.pos, pair.platforms, pair.platformTicks);
+				// the far door goes exactly where it was asked for (X, Y and Z: up in the air too); only out of blocks when it would be inside them.
+				// Whoever goes through is put down safely when arriving (highest arrival, slow falling, platforms over water, lava or the void).
+				net.minecraft.world.phys.AABB far = new net.minecraft.world.phys.AABB(pair.b.pos.x - 0.3, pair.b.pos.y, pair.b.pos.z - 0.3, pair.b.pos.x + 0.3, pair.b.pos.y + 1.8, pair.b.pos.z + 0.3);
+				if (!pair.b.level.noCollision(far)) {
+					pair.b.pos = snapInside(pair.b.level, pair.b.pos);
+				}
 				// the entrance stays exactly where it was made, in front of the player and at their height (even in the air, on the edge of a
 				// mountain); only when it would be inside blocks it is taken out of them. Whoever comes back through it is put down safely on arrival.
 				net.minecraft.world.phys.AABB entrance = new net.minecraft.world.phys.AABB(pair.a.pos.x - 0.3, pair.a.pos.y, pair.a.pos.z - 0.3, pair.a.pos.x + 0.3, pair.a.pos.y + 1.8, pair.a.pos.z + 0.3);
@@ -478,6 +503,7 @@ public final class ShadowPortals {
 				// the owner went through: this shadow is gone, and (first one only) the one back opens where they arrived
 				from.open = false;
 				if (from == pair.a && pair.back) {
+					to.pos = returnDoor(to.level, e, out, to.yaw); // the way back stands where you can reach it: on the ground near where you landed
 					to.open = true;
 					to.expire = now + pair.backTicks;
 					to.hard = to.expire;
