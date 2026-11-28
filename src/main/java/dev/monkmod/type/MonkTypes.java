@@ -204,7 +204,9 @@ public final class MonkTypes {
 					ofInt("idle_seconds", 60, 0, 72000, "A shadow that nobody goes through closes by itself after this many seconds (0 = only the total time)."),
 					ofBool("vanish_on_enter", true, "The shadow closes when you go through it."),
 					ofBool("return_portal", true, "When you go through, a shadow back opens where you arrive (it takes you back and closes)."),
-					ofInt("return_seconds", 60, 1, 72000, "How long the shadow back waits for you, in seconds."));
+					ofInt("return_seconds", 60, 1, 72000, "How long the shadow back waits for you, in seconds."),
+					ofBool("build_platforms", true, "A door over water, lava or the void gets a platform (dirt on water, obsidian on lava, cobblestone over the void) so nobody falls in."),
+					ofBool("safe_arrival", true, "Whatever comes through a door gets a few seconds of slow falling and fire resistance, so a fall or lava never kills it."));
 		ability("mob_sense", "See mobs through walls (red = hostile, blue = passive). Toggle with its key (. by default); off at the start.", p -> new SimpleAbility("mob_sense", p));
 		ability("tame_animals", "Pet animals to calm them or make them fall in love.", p -> new SimpleAbility("tame_animals", p));
 		ability("water_walking", "Walk on water (sneak to sink).", p -> new SimpleAbility("water_walking", p),

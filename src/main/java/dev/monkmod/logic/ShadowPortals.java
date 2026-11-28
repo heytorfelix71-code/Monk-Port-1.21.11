@@ -60,6 +60,8 @@ public final class ShadowPortals {
 		boolean back = true;
 		int idle;
 		int backTicks;
+		boolean platforms = true;
+		boolean protect = true;
 
 		Pair(UUID owner, End a, End b) {
 			this.owner = owner;
@@ -96,6 +98,8 @@ public final class ShadowPortals {
 		pair.back = pair.vanish && ability.params().getBool("return_portal");
 		pair.idle = idle > 0 ? 20 * idle : 0;
 		pair.backTicks = 20 * ability.params().getInt("return_seconds");
+		pair.platforms = ability.params().getBool("build_platforms");
+		pair.protect = ability.params().getBool("safe_arrival");
 		a.hard = now + 20 * seconds;
 		a.expire = pair.idle > 0 ? Math.min(a.hard, now + pair.idle) : a.hard;
 		b.hard = a.hard;
@@ -108,8 +112,117 @@ public final class ShadowPortals {
 		say(p, "monk.portal.opened", (long) Math.floor(target.x), (long) Math.floor(target.y), (long) Math.floor(target.z), seconds);
 	}
 
-	/** A spot to stand at, near the typed one: out of blocks and onto the ground (only reads the loaded chunk). */
-	private static Vec3 snap(ServerLevel level, Vec3 at) {
+	private enum Under { SOLID, WATER, LAVA, NONE }
+
+	/** What a column holds going down: the first thing that is not air (plants and the like are passed). hazard = magma, cactus, fire. */
+	private record Floor(Under kind, int y, double top, boolean hazard) {
+	}
+
+	private static Floor scanDown(ServerLevel level, int x, int z, int fromY, int maxSteps) {
+		int minY = level.getMinY();
+		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+		for (int i = 0, y = fromY; y >= minY && i < maxSteps; i++, y--) {
+			m.set(x, y, z);
+			net.minecraft.world.level.block.state.BlockState st = level.getBlockState(m);
+			if (st.isAir()) {
+				continue;
+			}
+			net.minecraft.world.phys.shapes.VoxelShape shape = st.getCollisionShape(level, m);
+			if (!shape.isEmpty()) {
+				boolean hazard = st.is(net.minecraft.world.level.block.Blocks.MAGMA_BLOCK) || st.is(net.minecraft.world.level.block.Blocks.CACTUS)
+						|| st.is(net.minecraft.tags.BlockTags.FIRE);
+				return new Floor(Under.SOLID, y, y + shape.max(net.minecraft.core.Direction.Axis.Y), hazard);
+			}
+			if (!st.getFluidState().isEmpty()) {
+				return new Floor(st.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) ? Under.LAVA : Under.WATER, y, y + 1.0, false);
+			}
+		}
+		return new Floor(Under.NONE, minY, minY, false);
+	}
+
+	/**
+	 * A safe place to stand for a door, wherever it was asked for. On the ground when there is ground below (lowered to it, so a door
+	 * opened high in the air never drops anyone); on a platform when below is water, lava or the void: dirt on water, obsidian on lava,
+	 * cobblestone over the void (also around the door, so the steps out of it are safe too). Inside blocks: onto the surface.
+	 */
+	private static Vec3 safeSpot(ServerLevel level, Vec3 at, boolean platforms) {
+		int cx = (int) Math.floor(at.x) & ~15;
+		int cz = (int) Math.floor(at.z) & ~15;
+		// a little away from the chunk edge: the platform stays inside the one chunk that is loaded
+		int bx = Math.max(cx + 3, Math.min(cx + 12, (int) Math.floor(at.x)));
+		int bz = Math.max(cz + 3, Math.min(cz + 12, (int) Math.floor(at.z)));
+		int ty = (int) Math.max(level.getMinY() + 2, Math.min(level.getMaxY() - 4, Math.floor(at.y)));
+		BlockPos feet = new BlockPos(bx, ty, bz);
+		if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty() || !level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty()) {
+			return snapInside(level, at);
+		}
+		Floor f = scanDown(level, bx, bz, ty - 1, level.getMaxY() - level.getMinY() + 2);
+		if (f.kind() == Under.SOLID && !f.hazard()) {
+			double feetY = f.top();
+			if (platforms) {
+				pad(level, bx, bz, f.y(), false, Under.SOLID);
+			}
+			return new Vec3(bx + 0.5, feetY, bz + 0.5);
+		}
+		if (!platforms) {
+			return f.kind() == Under.NONE ? new Vec3(bx + 0.5, ty, bz + 0.5) : new Vec3(bx + 0.5, f.top(), bz + 0.5);
+		}
+		int padY = f.kind() == Under.NONE ? ty - 1 : f.y();
+		pad(level, bx, bz, padY, true, f.kind() == Under.SOLID ? Under.NONE : f.kind()); // hazard ground (magma...) is covered with cobblestone
+		return new Vec3(bx + 0.5, padY + 1.0, bz + 0.5);
+	}
+
+	/**
+	 * Platform blocks at the level of the block under the door, around it (radius 3): where the cell is over water, lava or the void it gets
+	 * a block (dirt, obsidian, cobblestone); where there is ground it is left alone. coverCenter: the block right under the door is
+	 * built too (water, lava, void or a hazard there), as the kind says.
+	 */
+	private static void pad(ServerLevel level, int x, int z, int padY, boolean coverCenter, Under centerKind) {
+		int placed = 0;
+		for (int dx = -3; dx <= 3; dx++) {
+			for (int dz = -3; dz <= 3; dz++) {
+				if (dx * dx + dz * dz > 10) {
+					continue;
+				}
+				boolean center = dx == 0 && dz == 0;
+				if (center && !coverCenter) {
+					continue; // good ground under the door
+				}
+				BlockPos pos = new BlockPos(x + dx, padY, z + dz);
+				if (!level.hasChunkAt(pos)) {
+					continue;
+				}
+				net.minecraft.world.level.block.state.BlockState here = level.getBlockState(pos);
+				if (!center && !here.getCollisionShape(level, pos).isEmpty()) {
+					continue; // ground at this level
+				}
+				Under kind;
+				if (!here.getFluidState().isEmpty()) {
+					kind = here.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) ? Under.LAVA : Under.WATER;
+				} else if (center) {
+					kind = centerKind;
+				} else {
+					Floor under = scanDown(level, x + dx, z + dz, padY - 1, 24);
+					if (under.kind() == Under.SOLID && !under.hazard()) {
+						continue; // ground a step down: nothing to build
+					}
+					kind = under.kind();
+				}
+				net.minecraft.world.level.block.Block block = kind == Under.LAVA ? net.minecraft.world.level.block.Blocks.OBSIDIAN
+						: kind == Under.WATER ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.COBBLESTONE;
+				if (center || here.isAir() || !here.getFluidState().isEmpty()) {
+					level.setBlock(pos, block.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
+					placed++;
+				}
+			}
+		}
+		if (placed > 0) {
+			level.playSound(null, x + 0.5, padY, z + 0.5, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
+		}
+	}
+
+	/** Inside blocks (a cave, a mountain): out of them and onto the ground of the column (only reads the loaded chunk). */
+	private static Vec3 snapInside(ServerLevel level, Vec3 at) {
 		AABB body = new AABB(at.x - 0.3, at.y, at.z - 0.3, at.x + 0.3, at.y + 1.8, at.z + 0.3);
 		if (level.noCollision(body)) {
 			for (int i = 0; i < 6; i++) { // a little above the ground: drop onto it
@@ -170,8 +283,8 @@ public final class ShadowPortals {
 				if (pair.b.level.getChunkSource().getChunkNow(bp.getX() >> 4, bp.getZ() >> 4) == null) {
 					continue; // the far end is still loading
 				}
-				pair.b.pos = snap(pair.b.level, pair.b.pos);
-				pair.a.pos = snap(pair.a.level, pair.a.pos);
+				pair.b.pos = safeSpot(pair.b.level, pair.b.pos, pair.platforms);
+				pair.a.pos = safeSpot(pair.a.level, pair.a.pos, pair.platforms);
 				pair.ready = true;
 			}
 			boolean nearA = someoneNear(pair.a, 48);
@@ -203,6 +316,11 @@ public final class ShadowPortals {
 			if (moved != null) {
 				RECENT.put(moved.getUUID(), now + 20);
 				moved.resetFallDistance();
+				if (pair.protect && moved instanceof net.minecraft.world.entity.LivingEntity living) {
+					// the little chance that something goes wrong (a fall, lava): a few seconds that nothing of it can kill
+					living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOW_FALLING, 200, 0, false, false));
+					living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 200, 0, false, false));
+				}
 			}
 			if (e instanceof Player) {
 				to.level.playSound(null, out.x, out.y, out.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.2F);
