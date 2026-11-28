@@ -161,13 +161,6 @@ public final class MonkNetwork {
 			}
 			return;
 		}
-		// not loaded: the generator must agree that there is terrain around that height there, else the depth was wrong (shader packs, LOD
-		// mods with their own depth) and the aim DIRECTION is followed to where it meets the terrain
-		int base = dev.monkmod.logic.FarTeleport.generatorHeight(level, p.x, p.z);
-		if (base == Integer.MIN_VALUE || p.y < base - 16 || p.y > base + 48) {
-			handleFarBlink(player, p.subtract(eyePos).normalize().scale(cfg.range));
-			return;
-		}
 		// not loaded yet: only that one chunk is loaded, in the background, and the blink happens when it is ready
 		FarJob job = new FarJob(level, p.x, p.y, p.z);
 		job.groundOnly = groundOnly;
@@ -357,7 +350,10 @@ public final class MonkNetwork {
 				it.remove();
 				Vec3 spot = job.aimed ? dev.monkmod.logic.FarTeleport.landAt(job.level, player, job.x, job.y, job.z, job.groundOnly)
 						: dev.monkmod.logic.FarTeleport.landIn(job.level, player, job.x, job.y, job.z, job.groundOnly);
-				if (spot == null || !handleBlink(player, spot, 4096.0)) {
+				if (spot == null && job.aimed) {
+					// nothing to stand on near the point the screen showed (a wrong depth): follow the aim direction instead
+					handleFarBlink(player, new Vec3(job.x, job.y, job.z).subtract(player.getEyePosition()).normalize().scale(MonkConfigManager.config().blink.range));
+				} else if (spot == null || !handleBlink(player, spot, 4096.0)) {
 					say(player, "monk.blink.no_ground");
 				}
 			} else if (job.waited > 20 * 30) {
