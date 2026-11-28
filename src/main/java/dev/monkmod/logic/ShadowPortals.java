@@ -422,7 +422,12 @@ public final class ShadowPortals {
 					continue; // the far end is still loading
 				}
 				pair.b.pos = safeSpot(pair.b.level, pair.b.pos, pair.platforms, pair.platformTicks);
-				pair.a.pos = safeSpot(pair.a.level, pair.a.pos, pair.platforms, pair.platformTicks);
+				// the entrance stays exactly where it was made, in front of the player and at their height (even in the air, on the edge of a
+				// mountain); only when it would be inside blocks it is taken out of them. Whoever comes back through it is put down safely on arrival.
+				net.minecraft.world.phys.AABB entrance = new net.minecraft.world.phys.AABB(pair.a.pos.x - 0.3, pair.a.pos.y, pair.a.pos.z - 0.3, pair.a.pos.x + 0.3, pair.a.pos.y + 1.8, pair.a.pos.z + 0.3);
+				if (!pair.a.level.noCollision(entrance)) {
+					pair.a.pos = snapInside(pair.a.level, pair.a.pos);
+				}
 				pair.ready = true;
 			}
 			boolean nearA = someoneNear(pair.a, 48);
