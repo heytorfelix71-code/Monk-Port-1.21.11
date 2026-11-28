@@ -253,7 +253,12 @@ public final class MonkNetwork {
 					if (now == null || !now.isAlive() || now.level() != level) {
 						return;
 					}
-					double m = error != null || meet == null || meet < 0 ? far : meet;
+					boolean found = error == null && meet != null && meet >= 0;
+					if (!found && groundOnly) {
+						say(now, "monk.blink.no_ground"); // the aim never meets the ground (the sky): no blink
+						return;
+					}
+					double m = found ? meet : far;
 					Vec3 end = farEnd(level, eye, dir, m);
 					if (end == null) {
 						say(now, "monk.blink.no_ground");

@@ -85,6 +85,11 @@ public final class FarTeleport {
 		return last;
 	}
 
+	/** How far below the end of a free aim line the ground may be and still count as "what you aimed at". */
+	private static double maxDrop() {
+		return Math.max(0, dev.monkmod.config.MonkConfigManager.config().blink.groundSearchDepth) + 2.0;
+	}
+
 	/** Walks back from the end of the line to the first spot where you fit; at the very end of a free line it uses the ground of that column. */
 	private static Vec3 scanBack(ServerLevel level, ServerPlayer p, Vec3 eye, Vec3 dir, double reach, boolean groundOnly, boolean freeEnd) {
 		Vec3 base = p.position();
@@ -104,8 +109,9 @@ public final class FarTeleport {
 					return spot;
 				}
 				if (freeEnd && d >= reach - 0.5) {
+					// aiming at the sky / the horizon: the ground of that column may be far below (or an ocean): not a target
 					Vec3 ground = landIn(level, p, spot.x, spot.y, spot.z, true);
-					if (ground != null) {
+					if (ground != null && spot.y - ground.y <= maxDrop()) {
 						return ground;
 					}
 				}
