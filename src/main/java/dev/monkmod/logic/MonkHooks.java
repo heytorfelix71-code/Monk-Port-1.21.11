@@ -66,6 +66,19 @@ public final class MonkHooks {
 	}
 
 	/**
+	 * Height of the walkable surface of this water block, or -1 when there is none. Never above the real water level (shallow or
+	 * flowing water is lower than the setting), and never on blocks that have a shape of their own (a waterlogged slab, as the
+	 * Terrain Slabs mod makes): there the normal floor is used. A fake floor over those made the player bounce in and out of the water.
+	 */
+	public static float surfaceHeight(BlockState state, BlockGetter level, BlockPos pos, float configured) {
+		if (!isSurfaceWater(state, level, pos) || !state.getCollisionShape(level, pos).isEmpty()) {
+			return -1.0F;
+		}
+		float h = Math.min(configured, state.getFluidState().getHeight(level, pos));
+		return h < 0.3F ? -1.0F : h;
+	}
+
+	/**
 	 * Water walking: a solid floor at the water surface for monks that are above it. Returns null to keep
 	 * the vanilla (empty) shape.
 	 */
@@ -78,14 +91,15 @@ public final class MonkHooks {
 		if (!player.level().isClientSide()) {
 			return null;
 		}
-		if (!isSurfaceWater(state, level, pos)) {
-			return null;
-		}
 		SimpleAbility ability = waterWalker(player);
 		if (ability == null) {
 			return null;
 		}
-		VoxelShape shape = floor(ability.params().getFloat("height"));
+		float h = surfaceHeight(state, level, pos, ability.params().getFloat("height"));
+		if (h < 0.0F) {
+			return null;
+		}
+		VoxelShape shape = floor(h);
 		return context.isAbove(shape, pos, true) ? shape : null;
 	}
 

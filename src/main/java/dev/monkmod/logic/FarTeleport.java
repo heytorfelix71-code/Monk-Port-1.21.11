@@ -198,7 +198,20 @@ public final class FarTeleport {
 				}
 			}
 		}
-		return landIn(level, p, x, y, z, groundOnly);
+		// the column's own ground only counts when it is close to the point that was aimed at: a wrong (too short / too high) aim
+		// point in the air used to land on whatever ground was below it, such as a beach far from the mountain that was aimed at
+		Vec3 ground = landIn(level, p, x, y, z, groundOnly);
+		return ground != null && Math.abs(ground.y - y) <= 12.0 ? ground : null;
+	}
+
+	/** Height of the ground at this column according to the world generator (no chunk is generated), or Integer.MIN_VALUE. */
+	public static int generatorHeight(ServerLevel level, double x, double z) {
+		try {
+			return level.getChunkSource().getGenerator().getBaseHeight((int) Math.floor(x), (int) Math.floor(z),
+					Heightmap.Types.WORLD_SURFACE_WG, level, level.getChunkSource().randomState());
+		} catch (RuntimeException e) {
+			return Integer.MIN_VALUE;
+		}
 	}
 
 	public static Vec3 landIn(ServerLevel level, ServerPlayer p, double x, double y, double z, boolean groundOnly) {

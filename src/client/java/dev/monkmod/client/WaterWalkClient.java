@@ -77,9 +77,9 @@ final class WaterWalkClient {
 		if (ability == null) {
 			return;
 		}
-		float height = ability.params().getFloat("height");
 		BlockPos pos = BlockPos.containing(player.getX(), player.getY(), player.getZ());
-		if (!MonkHooks.isSurfaceWater(player.level().getBlockState(pos), player.level(), pos)) {
+		float height = MonkHooks.surfaceHeight(player.level().getBlockState(pos), player.level(), pos, ability.params().getFloat("height"));
+		if (height < 0.0F || player.onGround()) {
 			return;
 		}
 		double surface = pos.getY() + height;

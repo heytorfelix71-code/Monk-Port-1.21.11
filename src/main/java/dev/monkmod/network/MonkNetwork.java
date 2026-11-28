@@ -147,11 +147,22 @@ public final class MonkNetwork {
 			return;
 		}
 		boolean groundOnly = !cfg.allowAirTarget;
+		Vec3 eyePos = player.getEyePosition();
 		if (level.hasChunkAt(bp)) {
 			Vec3 spot = dev.monkmod.logic.FarTeleport.landAt(level, player, p.x, p.y, p.z, groundOnly);
-			if (spot == null || !handleBlink(player, spot, 4096.0)) {
+			if (spot == null) {
+				// the screen point does not match real ground (a wrong depth): follow the aim direction instead
+				handleFarBlink(player, p.subtract(eyePos).normalize().scale(cfg.range));
+			} else if (!handleBlink(player, spot, 4096.0)) {
 				say(player, "monk.blink.no_ground");
 			}
+			return;
+		}
+		// not loaded: the generator must agree that there is terrain around that height there, else the depth was wrong (shader packs, LOD
+		// mods with their own depth) and the aim DIRECTION is followed to where it meets the terrain
+		int base = dev.monkmod.logic.FarTeleport.generatorHeight(level, p.x, p.z);
+		if (base == Integer.MIN_VALUE || p.y < base - 16 || p.y > base + 48) {
+			handleFarBlink(player, p.subtract(eyePos).normalize().scale(cfg.range));
 			return;
 		}
 		// not loaded yet: only that one chunk is loaded, in the background, and the blink happens when it is ready
@@ -377,8 +388,9 @@ public final class MonkNetwork {
 		dev.monkmod.ability.SimpleAbility walker = state.abilities().get("water_walking", dev.monkmod.ability.SimpleAbility.class);
 		if (walker != null) {
 			BlockPos bp = BlockPos.containing(target);
-			if (level.getFluidState(bp).is(net.minecraft.tags.FluidTags.WATER) && !level.getFluidState(bp.above()).is(net.minecraft.tags.FluidTags.WATER)) {
-				target = new Vec3(target.x, bp.getY() + walker.params().getFloat("height") + 0.001, target.z);
+			float surface = dev.monkmod.logic.MonkHooks.surfaceHeight(level.getBlockState(bp), level, bp, walker.params().getFloat("height"));
+			if (surface >= 0.0F) {
+				target = new Vec3(target.x, bp.getY() + surface + 0.001, target.z);
 			}
 		}
 		AABB moved = player.getBoundingBox().move(target.subtract(player.position()));
