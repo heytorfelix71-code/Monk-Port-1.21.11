@@ -70,7 +70,6 @@ public final class MonkConfigScreen {
 				.title(t("title"))
 				.categories(general(cfg, defaults))
 				.category(abilities(cfg, defaults, levels))
-				.category(mobSense(cfg, defaults))
 				.category(levels(levels, parent))
 				.category(equipment(cfg, defaults))
 				.category(performance(cfg, defaults))
@@ -275,6 +274,9 @@ public final class MonkConfigScreen {
 					})
 					.controller(TickBoxControllerBuilder::create).build());
 			globalOptions(key, cfg, def).forEach(group::option);
+			if (key.equals("mob_sense")) {
+				group.option(LabelOption.create(t("category.mob_sense.info")));
+			}
 
 			boolean any = false;
 			for (int i = 0; i < levels.levels.size(); i++) {
@@ -301,15 +303,6 @@ public final class MonkConfigScreen {
 			category.group(group.build());
 		}
 		return category.build();
-	}
-
-	/** Mob Sense settings in a tab of their own (they are also inside Abilities > Mob Sense). */
-	private static ConfigCategory mobSense(MonkConfig cfg, MonkConfig def) {
-		ConfigCategory.Builder category = ConfigCategory.createBuilder().name(t("category.mob_sense")).tooltip(t("category.mob_sense.desc"))
-				.option(LabelOption.create(t("category.mob_sense.info")));
-		OptionGroup.Builder group = OptionGroup.createBuilder().name(typeName("mob_sense"));
-		globalOptions("mob_sense", cfg, def).forEach(group::option);
-		return category.group(group.build()).build();
 	}
 
 	private static boolean usedInLevels(LevelsFile levels, String key) {
