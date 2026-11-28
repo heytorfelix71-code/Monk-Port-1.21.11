@@ -278,6 +278,9 @@ public final class MonkHooks {
 				|| (direct instanceof AreaEffectCloud && cause instanceof EnderDragon))) {
 			return true;
 		}
+		if (immunity.blocksGuardians() && (cause instanceof net.minecraft.world.entity.monster.Guardian || direct instanceof net.minecraft.world.entity.monster.Guardian)) {
+			return true; // the guardian beam is a toxin of the sea too
+		}
 		return immunity.blocksCreeperExplosions() && source.is(DamageTypeTags.IS_EXPLOSION)
 				&& (cause instanceof Creeper || direct instanceof Creeper);
 	}

@@ -56,27 +56,31 @@ public final class EffectAbilities {
 	/**
 	 * Immunity to every effect listed in "ignored_effects" (all harmful vanilla effects by default).
 	 * The list may also hold two special entries that block damage instead of an effect:
-	 * monk:dragon_breath and monk:creeper_explosion.
+	 * monk:dragon_breath, monk:creeper_explosion and monk:guardian.
 	 */
 	public static final class PotionImmunity extends MonkAbility {
 		public static final String DRAGON_BREATH = "monk:dragon_breath";
 		public static final String CREEPER_EXPLOSION = "monk:creeper_explosion";
+		/** The beam of guardians and elder guardians (magic damage from them) is blocked. */
+		public static final String GUARDIAN = "monk:guardian";
 		public static final List<String> DEFAULT_IMMUNITIES = List.of(
 				"minecraft:poison", "minecraft:wither", "minecraft:slowness", "minecraft:mining_fatigue",
 				"minecraft:instant_damage", "minecraft:nausea", "minecraft:blindness", "minecraft:hunger",
 				"minecraft:weakness", "minecraft:levitation", "minecraft:unluck", "minecraft:darkness",
 				"minecraft:wind_charged", "minecraft:weaving", "minecraft:oozing", "minecraft:infested",
-				DRAGON_BREATH, CREEPER_EXPLOSION);
+				DRAGON_BREATH, CREEPER_EXPLOSION, GUARDIAN);
 
 		private final Set<Identifier> immune = new HashSet<>();
 		private final boolean allHarmful;
 		private final boolean dragonBreath;
 		private final boolean creeperExplosion;
+		private final boolean guardian;
 
 		public PotionImmunity(Params params) {
 			super("potion_immunity", params);
 			boolean dragon = false;
 			boolean creeper = false;
+			boolean guard = false;
 			boolean all = false;
 			for (String raw : params.getList("ignored_effects")) {
 				String s = raw.trim().toLowerCase(java.util.Locale.ROOT);
@@ -86,6 +90,7 @@ public final class EffectAbilities {
 				switch (s) {
 					case DRAGON_BREATH, "dragon_breath" -> dragon = true;
 					case CREEPER_EXPLOSION, "creeper_explosion" -> creeper = true;
+					case GUARDIAN, "guardian" -> guard = true;
 					case "*", "all", "monk:all_harmful" -> all = true;
 					default -> {
 						Identifier id = Identifier.tryParse(s);
@@ -97,6 +102,7 @@ public final class EffectAbilities {
 			}
 			this.dragonBreath = dragon;
 			this.creeperExplosion = creeper;
+			this.guardian = guard;
 			this.allHarmful = all;
 		}
 
@@ -106,6 +112,10 @@ public final class EffectAbilities {
 
 		public boolean blocksCreeperExplosions() {
 			return creeperExplosion;
+		}
+
+		public boolean blocksGuardians() {
+			return guardian;
 		}
 
 		/** True if the effect must not be applied to this player. */

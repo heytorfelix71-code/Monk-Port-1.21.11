@@ -156,7 +156,7 @@ public final class MonkTypes {
 		ability("potion_immunity", "Immune to the listed effects; can also block dragon breath and creeper explosions.",
 				EffectAbilities.PotionImmunity::new,
 				ofList("ignored_effects", EffectAbilities.PotionImmunity.DEFAULT_IMMUNITIES,
-						"Effects you are immune to. Extra entries: monk:dragon_breath, monk:creeper_explosion, * (every harmful effect)."));
+						"Effects you are immune to. Extra entries: monk:dragon_breath, monk:creeper_explosion, monk:guardian (guardian beams), * (every harmful effect)."));
 		ability("fly", "Creative-style flight while unarmored.", MovementAbilities.Fly::new);
 		ability("withering_stare", "Looking at undead withers them.", WitheringStare::new,
 				ofInt("range", 20, 1, 128, "Stare distance in blocks."),

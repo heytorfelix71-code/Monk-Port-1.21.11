@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
  * Each requirement / ability entry is {"type": "...", ...parameters}; abilities may also carry "enabled": false.
  */
 public final class LevelsFile {
-	public static final int CURRENT_VERSION = 15;
+	public static final int CURRENT_VERSION = 16;
 
 	public int config_version = CURRENT_VERSION;
 	public List<LevelEntry> levels = new ArrayList<>();
@@ -164,6 +164,30 @@ public final class LevelsFile {
 				}
 				if (moved != null) {
 					bed.add.add(moved);
+				}
+			}
+		}
+		if (config_version < 16 && !levels.isEmpty()) {
+			// 2.26.0: toxin immunity also blocks the beam of guardians: lists that already hold the creeper entry get the guardian one
+			for (LevelEntry e : levels) {
+				if (e.add == null) {
+					continue;
+				}
+				for (JsonObject a : e.add) {
+					if (!a.has("type") || !"potion_immunity".equals(a.get("type").getAsString()) || !a.has("ignored_effects") || !a.get("ignored_effects").isJsonArray()) {
+						continue;
+					}
+					com.google.gson.JsonArray list = a.getAsJsonArray("ignored_effects");
+					boolean creeper = false;
+					boolean guardian = false;
+					for (com.google.gson.JsonElement x : list) {
+						String s = x.isJsonPrimitive() ? x.getAsString() : "";
+						creeper |= s.contains("creeper_explosion");
+						guardian |= s.contains("guardian") || s.equals("*") || s.contains("all");
+					}
+					if (creeper && !guardian) {
+						list.add("monk:guardian");
+					}
 				}
 			}
 		}
