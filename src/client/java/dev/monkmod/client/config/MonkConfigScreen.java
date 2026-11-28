@@ -319,7 +319,10 @@ public final class MonkConfigScreen {
 				MonkConfig.Gameplay gr = cfg.gameplay;
 				MonkConfig.Gameplay gdr = def.gameplay;
 				list.add(bool("gameplay.rewind", gdr.rewindEnabled, () -> gr.rewindEnabled, v -> gr.rewindEnabled = v));
-				list.add(intSlider("gameplay.rewind_seconds", gdr.rewindSeconds, 1, 60, 1, () -> gr.rewindSeconds, v -> gr.rewindSeconds = v));
+				list.add(intSlider("gameplay.rewind_seconds", gdr.rewindSeconds, 1, 300, 1, () -> gr.rewindSeconds, v -> gr.rewindSeconds = v));
+				list.add(intSlider("gameplay.rewind_radius", gdr.rewindRadius, 16, 256, 4, () -> gr.rewindRadius, v -> gr.rewindRadius = v));
+				list.add(intSlider("gameplay.rewind_speed", gdr.rewindSpeed, 1, 20, 1, () -> gr.rewindSpeed, v -> gr.rewindSpeed = v));
+				list.add(bool("gameplay.rewind_day", gdr.rewindDayTime, () -> gr.rewindDayTime, v -> gr.rewindDayTime = v));
 				list.add(bool("gameplay.rewind_blocks", gdr.rewindBlocks, () -> gr.rewindBlocks, v -> gr.rewindBlocks = v));
 			}
 			case "shadow_portal" -> {
@@ -359,6 +362,7 @@ public final class MonkConfigScreen {
 				list.add(bool("blink.climb", bd.climbWalls, () -> b.climbWalls, v -> b.climbWalls = v));
 				list.add(bool("blink.land_on_tops", bd.landOnTops, () -> b.landOnTops, v -> b.landOnTops = v));
 				list.add(bool("blink.far", bd.farBlink, () -> b.farBlink, v -> b.farBlink = v));
+				list.add(bool("blink.screen_depth", bd.screenDepthAim, () -> b.screenDepthAim, v -> b.screenDepthAim = v));
 				list.add(floatSlider("blink.top_tolerance", bd.topTolerance, 0.5F, 4F, 0.25F, () -> b.topTolerance, v -> b.topTolerance = v));
 				list.add(intSlider("blink.climb_height", bd.climbHeight, 0, 255, 1, () -> b.climbHeight, v -> b.climbHeight = v));
 				list.add(intSlider("blink.ground_depth", bd.groundSearchDepth, 0, 64, 1, () -> b.groundSearchDepth, v -> b.groundSearchDepth = v));

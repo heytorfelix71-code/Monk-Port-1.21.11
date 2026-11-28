@@ -103,6 +103,8 @@ public final class MonkConfig {
 		public boolean landOnTops = true;
 		/** Aiming past the loaded chunks (far islands seen with Voxy/Distant Horizons): the server loads the way and finds the ground. */
 		public boolean farBlink = true;
+		/** Aim with what the screen shows under the crosshair (far terrain, trees, islands), reading the depth of one pixel. */
+		public boolean screenDepthAim = true;
 		/** Blinks up to this far use the direct way (a ray, like the Ender Skills teleport); farther ones load the arrival in the background. */
 		public float syncRange = 2000F;
 		/** How close above a block top the aim must pass to land on it (blocks). */
@@ -217,7 +219,13 @@ public final class MonkConfig {
 		/** With time stopped, hold Shift: the world around you runs backwards. */
 		public boolean rewindEnabled = true;
 		/** How far back it can go, in seconds (what was remembered before you stopped time). */
-		public int rewindSeconds = 10;
+		public int rewindSeconds = 30;
+		/** How far around a monk who can stop time things are remembered, in blocks. */
+		public int rewindRadius = 100;
+		/** Ticks undone per server tick while rewinding (1 = real speed backwards, 4 = four times faster). */
+		public int rewindSpeed = 4;
+		/** Rewind also takes the time of day back. */
+		public boolean rewindDayTime = false;
 		/** Rewind also puts back the blocks that changed. */
 		public boolean rewindBlocks = true;
 		/** Chance to catch an arrow that comes from behind when the level has no back catch of its own; if it fails the arrow hits you. */
@@ -318,7 +326,14 @@ public final class MonkConfig {
 		vision.range = clamp(vision.range, 8, 128);
 		vision.dotSize = clamp(vision.dotSize, 2, 16);
 		gameplay.backCatchChance = Math.max(0F, Math.min(1F, gameplay.backCatchChance));
-		gameplay.rewindSeconds = clamp(gameplay.rewindSeconds, 1, 60);
+		gameplay.rewindSeconds = clamp(gameplay.rewindSeconds, 1, 300);
+		gameplay.rewindRadius = clamp(gameplay.rewindRadius, 16, 256);
+		gameplay.rewindSpeed = clamp(gameplay.rewindSpeed, 1, 20);
+		if (configVersion < 7) {
+			// 2.20.0: the rewind remembers 30 seconds (10 before) and takes things back much more completely
+			gameplay.rewindSeconds = 30;
+			configVersion = 7;
+		}
 		if (mining.blockSpeeds == null) mining.blockSpeeds = new ArrayList<>();
 		mining.speedMultiplier = Math.max(0F, Math.min(100_000F, mining.speedMultiplier));
 		if (controls.scheme == null) controls.scheme = ControlScheme.ARROWS;

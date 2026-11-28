@@ -160,6 +160,41 @@ public final class FarTeleport {
 	}
 
 	/** Loads the chunk of this column (one chunk) and finds ground to stand on inside it. */
+		/**
+	 * Lands on what was aimed at: the point is on a surface (a tree top, an island, the far side of a mountain), so the spot is searched
+	 * right there, from a little above it downwards, before falling back to the ground of the column (landIn).
+	 */
+	public static Vec3 landAt(ServerLevel level, ServerPlayer p, double x, double y, double z, boolean groundOnly) {
+		int bx = (int) Math.floor(x);
+		int bz = (int) Math.floor(z);
+		if (!level.getWorldBorder().isWithinBounds(new BlockPos(bx, 0, bz))) {
+			return null;
+		}
+		level.getChunk(bx >> 4, bz >> 4);
+		if (!level.dimensionType().hasCeiling()) {
+			int cx = Math.max((bx & ~15) + 2, Math.min((bx & ~15) + 13, bx));
+			int cz = Math.max((bz & ~15) + 2, Math.min((bz & ~15) + 13, bz));
+			int top = Math.min(level.getMaxY() - 2, (int) Math.floor(y) + 3);
+			int bottom = Math.max(level.getMinY() + 1, (int) Math.floor(y) - 6);
+			for (int r = 0; r <= 2; r++) {
+				for (int dx = -r; dx <= r; dx++) {
+					for (int dz = -r; dz <= r; dz++) {
+						if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+							continue;
+						}
+						for (int yy = top; yy >= bottom; yy--) {
+							Vec3 at = new Vec3(cx + dx + 0.5, yy, cz + dz + 0.5);
+							if (fits(level, p, at, groundOnly)) {
+								return at;
+							}
+						}
+					}
+				}
+			}
+		}
+		return landIn(level, p, x, y, z, groundOnly);
+	}
+
 	public static Vec3 landIn(ServerLevel level, ServerPlayer p, double x, double y, double z, boolean groundOnly) {
 		int bx = (int) Math.floor(x);
 		int bz = (int) Math.floor(z);

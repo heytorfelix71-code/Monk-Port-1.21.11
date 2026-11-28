@@ -105,7 +105,7 @@ public final class MonkProjectiles {
 	/** With time stopped: the monk who stopped it grabs a projectile hanging in the air (it goes to the inventory). */
 	public static void catchFrozen(ServerPlayer player, Entity target) {
 		if (!(target instanceof Projectile projectile) || projectile.isRemoved() || !dev.monkmod.ability.CombatAbilities.TimeStop.active()
-				|| dev.monkmod.ability.CombatAbilities.TimeStop.isFrozen(player) || player.distanceToSqr(projectile) > 7.0 * 7.0) {
+				|| !dev.monkmod.ability.CombatAbilities.TimeStop.isOwner(player) || player.distanceToSqr(projectile) > 7.0 * 7.0) {
 			return;
 		}
 		ItemStack stack = itemOf(projectile);

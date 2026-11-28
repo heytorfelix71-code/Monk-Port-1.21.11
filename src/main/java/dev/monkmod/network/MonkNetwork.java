@@ -51,9 +51,21 @@ public final class MonkNetwork {
 			dev.monkmod.logic.ShadowPortals.sync(server);
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> dev.monkmod.logic.ShadowPortals.clear());
+						PayloadTypeRegistry.playC2S().register(BlinkAimPayload.TYPE, BlinkAimPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(BlinkAimPayload.TYPE, (payload, context) ->
+				handleAimBlink(context.player(), new Vec3(payload.x(), payload.y(), payload.z())));
+		PayloadTypeRegistry.playC2S().register(RewindTogglePayload.TYPE, RewindTogglePayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(RewindTogglePayload.TYPE, (payload, context) -> {
+			if (allow(context.player(), 1, 6)) {
+				dev.monkmod.ability.CombatAbilities.TimeStop.toggleRewind(context.player());
+			}
+		});
 		PayloadTypeRegistry.playC2S().register(CatchFrozenPayload.TYPE, CatchFrozenPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(CatchFrozenPayload.TYPE, (payload, context) ->
-				dev.monkmod.logic.MonkProjectiles.catchFrozen(context.player(), context.player().level().getEntity(payload.entity())));
+		ServerPlayNetworking.registerGlobalReceiver(CatchFrozenPayload.TYPE, (payload, context) -> {
+			if (allow(context.player(), 2, 2)) {
+				dev.monkmod.logic.MonkProjectiles.catchFrozen(context.player(), context.player().level().getEntity(payload.entity()));
+			}
+		});
 		PayloadTypeRegistry.playC2S().register(FlySpeedPayload.TYPE, FlySpeedPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(FlySpeedPayload.TYPE, (payload, context) -> handleFlySpeed(context.player(), payload.speed()));
 		PayloadTypeRegistry.playC2S().register(StareTogglePayload.TYPE, StareTogglePayload.CODEC);
@@ -118,7 +130,60 @@ public final class MonkNetwork {
 	}
 
 	/** Shift + Blink at level 20: a shadow portal to the typed coordinates, in any dimension. */
+			/** A blink to the exact point the screen showed (far terrain, trees, islands the server has not even generated yet). */
+	private static void handleAimBlink(ServerPlayer player, Vec3 p) {
+		MonkConfig.Blink cfg = MonkConfigManager.config().blink;
+		MonkPlayerState state = MonkPlayers.get(player);
+		if (!allow(player, 4, 6) || !state.abilities().has("blink") || player.level().getGameTime() < state.blinkReadyAt
+				|| !Double.isFinite(p.x) || !Double.isFinite(p.y) || !Double.isFinite(p.z)) {
+			return;
+		}
+		double d = player.getEyePosition().distanceTo(p);
+		ServerLevel level = (ServerLevel) player.level();
+		BlockPos bp = BlockPos.containing(p);
+		if (d < 1.0 || d > cfg.range + 64.0 || !level.getWorldBorder().isWithinBounds(bp) || bp.getY() < level.getMinY() - 8 || bp.getY() > level.getMaxY() + 8) {
+			return;
+		}
+		java.util.UUID id = player.getUUID();
+		if (JOBS.containsKey(id) || PENDING.contains(id)) {
+			return;
+		}
+		boolean groundOnly = !cfg.allowAirTarget;
+		if (level.hasChunkAt(bp)) {
+			Vec3 spot = dev.monkmod.logic.FarTeleport.landAt(level, player, p.x, p.y, p.z, groundOnly);
+			if (spot == null || !handleBlink(player, spot, 4096.0)) {
+				say(player, "monk.blink.no_ground");
+			}
+			return;
+		}
+		// not loaded yet: only that one chunk is loaded, in the background, and the blink happens when it is ready
+		FarJob job = new FarJob(level, p.x, p.y, p.z);
+		job.groundOnly = groundOnly;
+		job.aimed = true;
+		level.getChunkSource().addTicketAndLoadWithRadius(net.minecraft.server.level.TicketType.PORTAL,
+				new net.minecraft.world.level.ChunkPos(job.cx, job.cz), 0);
+		JOBS.put(id, job);
+		say(player, "monk.blink.loading");
+	}
+
+	/** Last tick each player used each kind of request (a client can not flood the server with them). */
+	private static final java.util.Map<java.util.UUID, long[]> LIMITS = new java.util.HashMap<>();
+
+	/** At most one request of this kind (0-7) per player every few ticks. */
+	private static boolean allow(ServerPlayer player, int kind, int everyTicks) {
+		long now = player.level().getGameTime();
+		long[] last = LIMITS.computeIfAbsent(player.getUUID(), id -> new long[8]);
+		if (now - last[kind] < everyTicks) {
+			return false;
+		}
+		last[kind] = now;
+		return true;
+	}
+
 	private static void createShadowPortal(ServerPlayer player, ShadowPortalPayloads.Create p) {
+		if (!allow(player, 3, 20)) {
+			return;
+		}
 		dev.monkmod.ability.SimpleAbility ability = MonkPlayers.get(player).abilities().get("shadow_portal", dev.monkmod.ability.SimpleAbility.class);
 		if (ability == null || !player.isAlive() || !Double.isFinite(p.x()) || !Double.isFinite(p.y()) || !Double.isFinite(p.z())
 				|| Math.abs(p.x()) > 29_999_000 || Math.abs(p.z()) > 29_999_000) {
@@ -212,7 +277,9 @@ public final class MonkNetwork {
 		final int cz;
 		/** Height of the aim line where it ends: a landing near this height (an island in the sky) is preferred. */
 		final double y;
-		boolean groundOnly = true;
+				boolean groundOnly = true;
+		/** The point is on a surface the player aimed at (a tree top...): land right there. */
+		boolean aimed;
 		int waited;
 
 		FarJob(ServerLevel level, double x, double y, double z) {
@@ -345,7 +412,8 @@ public final class MonkNetwork {
 			job.waited++;
 			if (job.level.getChunkSource().getChunkNow(job.cx, job.cz) != null) {
 				it.remove();
-				Vec3 spot = landSpot(player, job.level, job.x, job.y, job.z);
+				Vec3 spot = job.aimed ? dev.monkmod.logic.FarTeleport.landAt(job.level, player, job.x, job.y, job.z, job.groundOnly)
+						: dev.monkmod.logic.FarTeleport.landIn(job.level, player, job.x, job.y, job.z, job.groundOnly);
 				if (spot == null || !handleBlink(player, spot, 4096.0)) {
 					say(player, "monk.blink.no_ground");
 				}

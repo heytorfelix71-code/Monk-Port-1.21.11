@@ -112,6 +112,26 @@ public final class CombatAbilities {
 		private static boolean freezeOthers;
 		private static int endsAt;
 		private static boolean grantedFlight;
+			/** The rewind is running (Shift + the key switches it). */
+			private static boolean rewinding;
+
+			/** The monk who stopped the time (only them can grab things in the air, rewind...). */
+			public static boolean isOwner(net.minecraft.world.entity.player.Player player) {
+				return owner != null && owner.equals(player.getUUID());
+			}
+
+			/** Shift + the key with time stopped: start, pause or continue rewinding. */
+			public static void toggleRewind(ServerPlayer player) {
+				if (!isOwner(player) || !dev.monkmod.config.MonkConfigManager.config().gameplay.rewindEnabled) {
+					return;
+				}
+				if (!rewinding && !dev.monkmod.logic.TimeRewind.hasHistory()) {
+					player.displayClientMessage(Component.translatable("monk.rewind.empty").withStyle(ChatFormatting.GRAY), true);
+					return;
+				}
+				rewinding = !rewinding;
+				player.displayClientMessage(Component.translatable(rewinding ? "monk.rewind.start" : "monk.rewind.pause").withStyle(ChatFormatting.AQUA), true);
+			}
 
 		private final int duration;
 		private final int cooldown;
@@ -198,14 +218,14 @@ public final class CombatAbilities {
 					}
 				}
 			}
-			if (player.isShiftKeyDown() && dev.monkmod.config.MonkConfigManager.config().gameplay.rewindEnabled) {
-				if (dev.monkmod.logic.TimeRewind.step(player)) {
+			if (rewinding) {
+				int speed = Math.max(1, Math.min(20, dev.monkmod.config.MonkConfigManager.config().gameplay.rewindSpeed));
+				if (dev.monkmod.logic.TimeRewind.step(player, speed)) {
 					endsAt++; // rewinding does not use up the stopped time
 					return;
 				}
-				if (now % 20 == 0) {
-					player.displayClientMessage(Component.translatable("monk.rewind.empty").withStyle(ChatFormatting.GRAY), true);
-				}
+				rewinding = false;
+				player.displayClientMessage(Component.translatable("monk.rewind.empty").withStyle(ChatFormatting.GRAY), true);
 			}
 			int left = endsAt - now;
 			if (left % 20 == 0) {
@@ -219,7 +239,8 @@ public final class CombatAbilities {
 			}
 			ServerPlayer player = server.getPlayerList().getPlayer(owner);
 			owner = null;
-			frozen.clear();
+				rewinding = false;
+				frozen.clear();
 			if (server.tickRateManager().isFrozen()) {
 				server.tickRateManager().setFrozen(false);
 			}

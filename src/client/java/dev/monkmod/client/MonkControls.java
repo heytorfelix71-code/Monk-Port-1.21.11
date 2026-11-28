@@ -152,7 +152,13 @@ public final class MonkControls {
 			}
 		}
 		while (MonkModClient.timeStopKey.consumeClick()) {
-			if (ClientMonkState.abilities().has("time_stop") && ClientPlayNetworking.canSend(TimeStopPayload.TYPE)) {
+			if (ClientMonkState.abilities().has("time_stop") && client.level != null && client.level.tickRateManager().isFrozen()
+					&& (client.hasShiftDown() || client.options.keyShift.isDown())) {
+				// Shift + the key with time stopped: start / pause / continue the rewind
+				if (ClientPlayNetworking.canSend(dev.monkmod.network.RewindTogglePayload.TYPE)) {
+					ClientPlayNetworking.send(dev.monkmod.network.RewindTogglePayload.INSTANCE);
+				}
+			} else if (ClientMonkState.abilities().has("time_stop") && ClientPlayNetworking.canSend(TimeStopPayload.TYPE)) {
 				ClientPlayNetworking.send(TimeStopPayload.INSTANCE);
 			}
 		}

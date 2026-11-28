@@ -46,7 +46,24 @@ final class BlinkClient {
 		level.playLocalSound(p.tx(), p.ty(), p.tz(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, volume, 1.0F, false);
 	}
 
+		/** The point the screen shows under the crosshair when it is farther than what this client has as blocks (or nothing was found). */
+	private static Vec3 aimTarget(LocalPlayer player, ClientLevel level, Vec3 near) {
+		if (!MonkConfigManager.config().blink.screenDepthAim || !AimDepth.usable()) {
+			return null;
+		}
+		Vec3 p = AimDepth.point();
+		if (p == null) {
+			return null;
+		}
+		double d = player.getEyePosition().distanceTo(p);
+		if (d > MonkControls.blinkDistance() + 0.5 || d > ClientMonkState.blinkRange() + 0.5) {
+			return null;
+		}
+		return near == null || d > seen() ? p : null;
+	}
+
 	static void tick(Minecraft client) {
+		AimDepth.tick(client);
 		if (client.isPaused()) {
 			return;
 		}
@@ -61,6 +78,7 @@ final class BlinkClient {
 			return;
 		}
 		boolean down = MonkModClient.blinkKey.isDown();
+		AimDepth.want(down && !client.options.keyShift.isDown());
 		if (!down) {
 			BlinkShadow.clear();
 			if (cancelled) {
@@ -85,13 +103,24 @@ final class BlinkClient {
 			dev.monkmod.config.MonkConfig.Blink cfg = MonkConfigManager.config().blink;
 			boolean particles = cfg.previewMode != dev.monkmod.config.MonkConfig.PreviewMode.OFF;
 			boolean shadow = cfg.shadowMode != dev.monkmod.config.MonkConfig.ShadowMode.OFF;
-			Vec3 target = particles || shadow ? findTarget(player, level) : null;
+			Vec3 near = particles || shadow ? findTarget(player, level) : null;
+			Vec3 aimed = aimTarget(player, level, near);
+			Vec3 target = aimed != null ? aimed : near;
+			BlinkShadow.farOk = aimed != null;
 			if (particles) {
 				preview(player, level, target);
 			}
 			BlinkShadow.update(player, shadow ? target : null, 1.0F - cooldown / 20.0F);
 		} else if (wasDown && cooldown == 0) {
-			Vec3 target = findTarget(player, level);
+			Vec3 nearT = findTarget(player, level);
+			Vec3 aimedT = aimTarget(player, level, nearT);
+			if (aimedT != null && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkAimPayload.TYPE)) {
+				ClientPlayNetworking.send(new dev.monkmod.network.BlinkAimPayload(aimedT.x, aimedT.y, aimedT.z));
+				cooldown = ClientMonkState.blinkCooldown();
+				wasDown = down;
+				return;
+			}
+			Vec3 target = nearT;
 			if (target != null && ClientPlayNetworking.canSend(BlinkPayload.TYPE)) {
 				Vec3 from = player.position();
 				ClientPlayNetworking.send(new BlinkPayload(target.x, target.y, target.z));

@@ -33,7 +33,9 @@ import dev.monkmod.config.MonkConfigManager;
 final class BlinkShadow {
 	/** Feet positions to draw this frame (set every tick while aiming, cleared otherwise). */
 	private static final List<Vec3> SPOTS = new ArrayList<>();
-	private static float fade = 1.0F;
+		private static float fade = 1.0F;
+	/** The target comes from the screen (far terrain): its shadow is drawn even though this client has no blocks there. */
+	static boolean farOk;
 
 	private BlinkShadow() {
 	}
@@ -56,7 +58,7 @@ final class BlinkShadow {
 			Vec3 spot = from.lerp(target, i / (double) count);
 			// A shadow on top of yourself would fill the screen in first person; one past the loaded area can't be seen.
 			double d = spot.distanceTo(from);
-			if (d >= 1.5 && d <= BlinkClient.seenDistance()) {
+			if (d >= 1.5 && (farOk || d <= BlinkClient.seenDistance())) {
 				SPOTS.add(spot);
 			}
 		}
