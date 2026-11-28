@@ -55,6 +55,11 @@ final class AimDepth {
 		wanted = on && !broken;
 	}
 
+	/** The screen-depth aim switched itself off (shader pack or mod that hides the depth). */
+	static boolean broken() {
+		return broken;
+	}
+
 	static boolean usable() {
 		return !broken && mode >= 0;
 	}

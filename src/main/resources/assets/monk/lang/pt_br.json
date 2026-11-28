@@ -662,6 +662,7 @@
   "monk.config.controls.walk_share.desc": "Quanto do bônus de corrida vale andando (sem correr): 0,25 = um quarto. Continua acompanhando a % escolhida nas setas.",
   "monk.blink.no_ground": "Blink: sem chão seguro no destino",
   "monk.blink.too_far": "O destino do blink está longe demais",
+  "monk.blink.depth_off": "Monk: a mira pela tela está desligada (seu shader ou um mod esconde a profundidade). Um blink distante só segue a direção da sua mira, então não sabe onde está uma ilha ou iceberg distante.",
   "monk.config.controls.blink_step_percent": "Passo do blink (% da distância)",
   "monk.config.controls.blink_step_percent.desc": "Cada mudança da distância do blink é de pelo menos essa % da distância atual (10 = 10%), assim um milhão de blocos não exige milhares de cliques. 0 = sempre o passo fixo.",
   "monk.blink.loading": "Blink: carregando o destino…",

@@ -662,6 +662,7 @@
   "monk.config.controls.walk_share.desc": "How much of the running bonus you get while walking (not sprinting): 0.25 = a quarter. It still follows the % you chose with the arrows.",
   "monk.blink.no_ground": "Blink: no safe ground at the destination",
   "monk.blink.too_far": "The blink target is too far",
+  "monk.blink.depth_off": "Monk: aiming by the screen is off (your shader pack or a mod hides the depth). A far blink then only follows the direction of your aim, so it can not know where a distant island or iceberg is.",
   "monk.config.controls.blink_step_percent": "Blink step (% of the distance)",
   "monk.config.controls.blink_step_percent.desc": "Each change of the blink distance is at least this % of the current distance (10 = 10%), so a million blocks doesn't take thousands of presses. 0 = always the fixed step.",
   "monk.blink.loading": "Blink: loading the destination…",

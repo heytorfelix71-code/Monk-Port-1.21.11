@@ -262,10 +262,8 @@ public final class MonkNetwork {
 						return;
 					}
 					boolean found = error == null && meet != null && meet >= 0;
-					if (!found && groundOnly) {
-						say(now, "monk.blink.no_ground"); // the aim never meets the ground (the sky): no blink
-						return;
-					}
+					// the aim does not meet the terrain the generator knows (open sea, an ice sheet, the horizon): the far end of the line is the
+					// destination, but it only counts when ground (or water) is close below it (the sky is not a destination)
 					double m = found ? meet : far;
 					Vec3 end = farEnd(level, eye, dir, m);
 					if (end == null) {
@@ -275,6 +273,7 @@ public final class MonkNetwork {
 					// 3. only the arrival chunk is loaded, in the background; the blink happens when it is ready
 					FarJob job = new FarJob(level, end.x, end.y, end.z);
 					job.groundOnly = groundOnly;
+					job.freeEnd = !found;
 					level.getChunkSource().addTicketAndLoadWithRadius(net.minecraft.server.level.TicketType.PORTAL,
 							new net.minecraft.world.level.ChunkPos(job.cx, job.cz), 0);
 					JOBS.put(id, job);
@@ -296,6 +295,8 @@ public final class MonkNetwork {
 				boolean groundOnly = true;
 		/** The point is on a surface the player aimed at (a tree top...): land right there. */
 		boolean aimed;
+		/** The line met no terrain: the landing must have ground (or water) close below the end of the line. */
+		boolean freeEnd;
 		int waited;
 
 		FarJob(ServerLevel level, double x, double y, double z) {
@@ -350,6 +351,10 @@ public final class MonkNetwork {
 				it.remove();
 				Vec3 spot = job.aimed ? dev.monkmod.logic.FarTeleport.landAt(job.level, player, job.x, job.y, job.z, job.groundOnly)
 						: dev.monkmod.logic.FarTeleport.landIn(job.level, player, job.x, job.y, job.z, job.groundOnly);
+				if (spot != null && job.freeEnd && job.groundOnly
+						&& job.y - spot.y > Math.max(0, MonkConfigManager.config().blink.groundSearchDepth) + 2.0) {
+					spot = null; // far below the end of the line: that was the sky, not a place to land
+				}
 				if (spot == null && job.aimed) {
 					// nothing to stand on near the point the screen showed (a wrong depth): follow the aim direction instead
 					handleFarBlink(player, new Vec3(job.x, job.y, job.z).subtract(player.getEyePosition()).normalize().scale(MonkConfigManager.config().blink.range));

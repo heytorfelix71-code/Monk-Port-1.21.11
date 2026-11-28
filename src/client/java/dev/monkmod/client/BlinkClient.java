@@ -62,6 +62,8 @@ final class BlinkClient {
 		return near == null || d > seen() ? p : null;
 	}
 
+	private static boolean depthHinted;
+
 	static void tick(Minecraft client) {
 		AimDepth.tick(client);
 		if (client.isPaused()) {
@@ -127,6 +129,10 @@ final class BlinkClient {
 				cooldown = ClientMonkState.blinkCooldown();
 				// the sound plays when the server confirms the blink (onDone), never for a refused one
 			} else if (target == null && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkFarPayload.TYPE)) {
+				if (AimDepth.broken() && !depthHinted) {
+					depthHinted = true; // once: why a far blink at a thing you see (an island, an iceberg) can not know where it is
+					player.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.blink.depth_off"), false);
+				}
 				// nothing found on this client (far, or ground the client does not have): the server looks for the spot
 				// aiming at land beyond the loaded chunks (far horizon, Voxy): the server looks for the spot
 				Vec3 aim = CrosshairAim.look(player, 1.0F).scale(MonkControls.blinkDistance());
