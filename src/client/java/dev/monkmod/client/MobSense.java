@@ -76,13 +76,25 @@ public final class MobSense {
 		double dist = from.distanceTo(to);
 		int steps = (int) Math.min(48, Math.max(1, dist));
 		net.minecraft.world.phys.AABB body = e.getBoundingBox().inflate(0.1);
+		// the medium you are in is not cover: under water, water between you and a mob hides nothing (they are in plain sight);
+		// standing in tall grass, that grass does not hide the others either. Cover is what lies between that is NOT your own surroundings.
+		boolean eyeInWater = player.isEyeInFluid(net.minecraft.tags.FluidTags.WATER);
+		net.minecraft.core.BlockPos eyeCell = net.minecraft.core.BlockPos.containing(from);
 		for (int i = 1; i < steps; i++) {
 			net.minecraft.world.phys.Vec3 p = from.lerp(to, i / (double) steps);
 			if (body.contains(p)) {
 				continue;
 			}
-			net.minecraft.world.level.block.state.BlockState st = mc.level.getBlockState(net.minecraft.core.BlockPos.containing(p));
-			if (!st.isAir() || !st.getFluidState().isEmpty()) {
+			net.minecraft.core.BlockPos cell = net.minecraft.core.BlockPos.containing(p);
+			if (cell.equals(eyeCell) || cell.equals(player.blockPosition())) {
+				continue;
+			}
+			net.minecraft.world.level.block.state.BlockState st = mc.level.getBlockState(cell);
+			boolean fluid = !st.getFluidState().isEmpty();
+			if (fluid && eyeInWater) {
+				continue;
+			}
+			if (!st.isAir() || fluid) {
 				return true;
 			}
 		}
