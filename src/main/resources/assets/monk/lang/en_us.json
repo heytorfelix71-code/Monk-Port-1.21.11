@@ -731,6 +731,8 @@
   "monk.param.shadow_portal.return_seconds.desc": "How long the shadow back waits for you, in seconds.",
   "monk.param.shadow_portal.build_platforms": "Platforms",
   "monk.param.shadow_portal.build_platforms.desc": "A door over water, lava or the void gets a platform (dirt on water, obsidian on lava, cobblestone over the void) so nobody falls in.",
+  "monk.param.shadow_portal.platform_seconds": "Platform lasts (s)",
+  "monk.param.shadow_portal.platform_seconds.desc": "A platform disappears this many seconds after the last one left it; while someone is on it, it stays (0 = it stays forever).",
   "monk.param.shadow_portal.safe_arrival": "Safe arrival",
   "monk.param.shadow_portal.safe_arrival.desc": "Whatever comes through a door gets a few seconds of slow falling and fire resistance, so a fall or lava never kills it.",
   "monk.param.shadow_portal.max_height": "Highest arrival (blocks)",

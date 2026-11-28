@@ -731,6 +731,8 @@
   "monk.param.shadow_portal.return_seconds.desc": "Quanto tempo a sombra de volta espera por você, em segundos.",
   "monk.param.shadow_portal.build_platforms": "Plataformas",
   "monk.param.shadow_portal.build_platforms.desc": "Uma porta sobre água, lava ou o vazio ganha uma plataforma (terra na água, obsidiana na lava, pedregulho sobre o vazio) para ninguém cair.",
+  "monk.param.shadow_portal.platform_seconds": "Plataforma dura (s)",
+  "monk.param.shadow_portal.platform_seconds.desc": "A plataforma some depois deste tempo, em segundos, desde que o último saiu de cima dela; enquanto alguém estiver em cima, ela fica (0 = fica para sempre).",
   "monk.param.shadow_portal.safe_arrival": "Chegada segura",
   "monk.param.shadow_portal.safe_arrival.desc": "Quem atravessa uma porta ganha alguns segundos de queda lenta e resistência ao fogo, para uma queda ou a lava nunca matar.",
   "monk.param.shadow_portal.max_height": "Altura máxima da chegada (blocos)",

@@ -61,6 +61,7 @@ public final class ShadowPortals {
 		int idle;
 		int backTicks;
 		boolean platforms = true;
+		int platformTicks = 600;
 		double maxHeight = 10.0;
 		double dropHeight = 5.0;
 		boolean protect = true;
@@ -101,6 +102,7 @@ public final class ShadowPortals {
 		pair.idle = idle > 0 ? 20 * idle : 0;
 		pair.backTicks = 20 * ability.params().getInt("return_seconds");
 		pair.platforms = ability.params().getBool("build_platforms");
+		pair.platformTicks = 20 * ability.params().getInt("platform_seconds");
 		pair.maxHeight = ability.params().getFloat("max_height");
 		pair.dropHeight = ability.params().getFloat("drop_height");
 		pair.protect = ability.params().getBool("safe_arrival");
@@ -149,7 +151,7 @@ public final class ShadowPortals {
 	 * opened high in the air never drops anyone); on a platform when below is water, lava or the void: dirt on water, obsidian on lava,
 	 * cobblestone over the void (also around the door, so the steps out of it are safe too). Inside blocks: onto the surface.
 	 */
-	private static Vec3 safeSpot(ServerLevel level, Vec3 at, boolean platforms) {
+	private static Vec3 safeSpot(ServerLevel level, Vec3 at, boolean platforms, int keep) {
 		int cx = (int) Math.floor(at.x) & ~15;
 		int cz = (int) Math.floor(at.z) & ~15;
 		// a little away from the chunk edge: the platform stays inside the one chunk that is loaded
@@ -164,7 +166,7 @@ public final class ShadowPortals {
 		if (f.kind() == Under.SOLID && !f.hazard()) {
 			double feetY = f.top();
 			if (platforms) {
-				pad(level, bx, bz, f.y(), false, Under.SOLID);
+				pad(level, bx, bz, f.y(), false, Under.SOLID, keep);
 			}
 			return new Vec3(bx + 0.5, feetY, bz + 0.5);
 		}
@@ -172,17 +174,45 @@ public final class ShadowPortals {
 			return f.kind() == Under.NONE ? new Vec3(bx + 0.5, ty, bz + 0.5) : new Vec3(bx + 0.5, f.top(), bz + 0.5);
 		}
 		int padY = f.kind() == Under.NONE ? ty - 1 : f.y();
-		pad(level, bx, bz, padY, true, f.kind() == Under.SOLID ? Under.NONE : f.kind()); // hazard ground (magma...) is covered with cobblestone
+		pad(level, bx, bz, padY, true, f.kind() == Under.SOLID ? Under.NONE : f.kind(), keep); // hazard ground (magma...) is covered with cobblestone
 		return new Vec3(bx + 0.5, padY + 1.0, bz + 0.5);
+	}
+
+	/** A platform that was built: what was there before, what is there now, and since when nobody is on it. */
+	private static final class Platform {
+		final ServerLevel level;
+		final Map<BlockPos, net.minecraft.world.level.block.state.BlockState> original = new HashMap<>();
+		final Map<BlockPos, net.minecraft.world.level.block.Block> placed = new HashMap<>();
+		int lastBusy;
+		int keep;
+
+		Platform(ServerLevel level, int keep, int now) {
+			this.level = level;
+			this.keep = keep;
+			this.lastBusy = now;
+		}
+	}
+
+	private static final List<Platform> PLATFORMS = new ArrayList<>();
+
+	private static Platform platformAt(ServerLevel level, BlockPos pos) {
+		for (Platform p : PLATFORMS) {
+			if (p.level == level && p.placed.containsKey(pos)) {
+				return p;
+			}
+		}
+		return null;
 	}
 
 	/**
 	 * Platform blocks at the level of the block under the door, around it (radius 3): where the cell is over water, lava or the void it gets
 	 * a block (dirt, obsidian, cobblestone); where there is ground it is left alone. coverCenter: the block right under the door is
-	 * built too (water, lava, void or a hazard there), as the kind says.
+	 * built too (water, lava, void or a hazard there), as the kind says. The platform is taken away again "keep" ticks after the last
+	 * one left it (see tickPlatforms); keep 0 = it stays.
 	 */
-	private static void pad(ServerLevel level, int x, int z, int padY, boolean coverCenter, Under centerKind) {
-		int placed = 0;
+	private static void pad(ServerLevel level, int x, int z, int padY, boolean coverCenter, Under centerKind, int keep) {
+		int now = level.getServer().getTickCount();
+		Platform platform = new Platform(level, keep, now);
 		for (int dx = -3; dx <= 3; dx++) {
 			for (int dz = -3; dz <= 3; dz++) {
 				if (dx * dx + dz * dz > 10) {
@@ -194,6 +224,11 @@ public final class ShadowPortals {
 				}
 				BlockPos pos = new BlockPos(x + dx, padY, z + dz);
 				if (!level.hasChunkAt(pos)) {
+					continue;
+				}
+				Platform owner = platformAt(level, pos);
+				if (owner != null) {
+					owner.lastBusy = now; // the same platform is still there: it is used again
 					continue;
 				}
 				net.minecraft.world.level.block.state.BlockState here = level.getBlockState(pos);
@@ -215,14 +250,68 @@ public final class ShadowPortals {
 				net.minecraft.world.level.block.Block block = kind == Under.LAVA ? net.minecraft.world.level.block.Blocks.OBSIDIAN
 						: kind == Under.WATER ? net.minecraft.world.level.block.Blocks.DIRT : net.minecraft.world.level.block.Blocks.COBBLESTONE;
 				if (center || here.isAir() || !here.getFluidState().isEmpty()) {
+					platform.original.put(pos, here);
+					platform.placed.put(pos, block);
 					level.setBlock(pos, block.defaultBlockState(), net.minecraft.world.level.block.Block.UPDATE_ALL);
-					placed++;
 				}
 			}
 		}
-		if (placed > 0) {
+		if (!platform.placed.isEmpty()) {
+			if (keep > 0) {
+				PLATFORMS.add(platform);
+			}
 			level.playSound(null, x + 0.5, padY, z + 0.5, SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
 		}
+	}
+
+	/**
+	 * A platform goes away "keep" ticks after the last creature left it (30 seconds by default); while anything is on it, it stays. The
+	 * blocks it replaced come back (water, lava, air). Only checked twice a second.
+	 */
+	private static void tickPlatforms(MinecraftServer server) {
+		if (PLATFORMS.isEmpty() || server.getTickCount() % 10 != 0) {
+			return;
+		}
+		int now = server.getTickCount();
+		for (Iterator<Platform> it = PLATFORMS.iterator(); it.hasNext();) {
+			Platform p = it.next();
+			int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+			for (BlockPos pos : p.placed.keySet()) {
+				minX = Math.min(minX, pos.getX());
+				minY = Math.min(minY, pos.getY());
+				minZ = Math.min(minZ, pos.getZ());
+				maxX = Math.max(maxX, pos.getX());
+				maxY = Math.max(maxY, pos.getY());
+				maxZ = Math.max(maxZ, pos.getZ());
+			}
+			AABB over = new AABB(minX - 1.0, minY - 0.5, minZ - 1.0, maxX + 2.0, maxY + 4.0, maxZ + 2.0);
+			boolean busy = !p.level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, over, e -> e.isAlive() && !e.isSpectator()).isEmpty();
+			if (busy) {
+				p.lastBusy = now;
+				continue;
+			}
+			if (now - p.lastBusy >= p.keep && dissolve(p)) {
+				it.remove();
+			}
+		}
+	}
+
+	/** Puts back what was there (only where the platform block is still in place). False when some chunk is not loaded yet. */
+	private static boolean dissolve(Platform p) {
+		boolean all = true;
+		for (Iterator<Map.Entry<BlockPos, net.minecraft.world.level.block.Block>> it = p.placed.entrySet().iterator(); it.hasNext();) {
+			Map.Entry<BlockPos, net.minecraft.world.level.block.Block> e = it.next();
+			BlockPos pos = e.getKey();
+			if (!p.level.hasChunkAt(pos)) {
+				all = false;
+				continue;
+			}
+			if (p.level.getBlockState(pos).is(e.getValue())) {
+				p.level.setBlock(pos, p.original.get(pos), net.minecraft.world.level.block.Block.UPDATE_ALL);
+			}
+			it.remove();
+		}
+		return all;
 	}
 
 	/** Inside blocks (a cave, a mountain): out of them and onto the ground of the column (only reads the loaded chunk). */
@@ -250,7 +339,7 @@ public final class ShadowPortals {
 	 * above the ground (5 blocks by default) with slow falling: close to the ground, with little or no damage. A platform is built first when
 	 * below is water, lava or the void. Flying players and gliders keep their height.
 	 */
-	private static Arrival nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms, double maxHeight, double dropHeight) {
+	private static Arrival nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms, double maxHeight, double dropHeight, int keep) {
 		if (!level.hasChunkAt(BlockPos.containing(out)) || (e instanceof Player p && (p.getAbilities().flying || p.isFallFlying()))) {
 			return new Arrival(out, false);
 		}
@@ -274,11 +363,11 @@ public final class ShadowPortals {
 			return new Arrival(out, true);
 		}
 		if (f.kind() == Under.NONE) { // the void: a platform right under the arrival
-			pad(level, x, z, (int) Math.floor(out.y) - 1, true, Under.NONE);
+			pad(level, x, z, (int) Math.floor(out.y) - 1, true, Under.NONE, keep);
 			return new Arrival(out, false);
 		}
 		if (f.kind() == Under.LAVA || gap > maxHeight) { // lava at any height, deep water from high up: a platform on the surface
-			pad(level, x, z, f.y(), true, f.kind());
+			pad(level, x, z, f.y(), true, f.kind(), keep);
 			return new Arrival(new Vec3(out.x, f.y() + 1.0, out.z), false);
 		}
 		return new Arrival(out, gap > 1.0); // water not far below: it is a soft landing
@@ -306,6 +395,7 @@ public final class ShadowPortals {
 	}
 
 	public static void tick(MinecraftServer server) {
+		tickPlatforms(server);
 		if (PAIRS.isEmpty()) {
 			return;
 		}
@@ -331,8 +421,8 @@ public final class ShadowPortals {
 				if (pair.b.level.getChunkSource().getChunkNow(bp.getX() >> 4, bp.getZ() >> 4) == null) {
 					continue; // the far end is still loading
 				}
-				pair.b.pos = safeSpot(pair.b.level, pair.b.pos, pair.platforms);
-				pair.a.pos = safeSpot(pair.a.level, pair.a.pos, pair.platforms);
+				pair.b.pos = safeSpot(pair.b.level, pair.b.pos, pair.platforms, pair.platformTicks);
+				pair.a.pos = safeSpot(pair.a.level, pair.a.pos, pair.platforms, pair.platformTicks);
 				pair.ready = true;
 			}
 			boolean nearA = someoneNear(pair.a, 48);
@@ -358,7 +448,7 @@ public final class ShadowPortals {
 		List<Entity> going = from.level.getEntities((Entity) null, door,
 				e -> e.isAlive() && !e.isSpectator() && !e.isPassenger() && !RECENT.containsKey(e.getUUID()));
 		for (Entity e : going) {
-			Arrival arrival = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms, pair.maxHeight, pair.dropHeight);
+			Arrival arrival = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms, pair.maxHeight, pair.dropHeight, pair.platformTicks);
 			Vec3 out = arrival.pos();
 			RECENT.put(e.getUUID(), now + 20);
 			Entity moved = e.teleport(new TeleportTransition(to.level, out, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
@@ -426,6 +516,10 @@ public final class ShadowPortals {
 	}
 
 	public static void clear() {
+		for (Platform p : PLATFORMS) {
+			dissolve(p);
+		}
+		PLATFORMS.clear();
 		PAIRS.clear();
 		RECENT.clear();
 		SHOWING.clear();
