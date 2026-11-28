@@ -170,7 +170,10 @@ public final class MonkTypes {
 				ofFloat("chance", 0.05, 0, 1, "Chance to counter a melee hit (0.05 = 5%)."),
 				ofFloat("damage_multiplier", 1, 0, 10, "Counter damage = your bare-hand damage x this."),
 				ofBool("parry", true, "A countered hit does no damage to you."),
-				ofBool("require_empty_hand", true, "Only with an empty main hand."));
+				ofBool("require_empty_hand", true, "Only with an empty main hand."),
+				ofBool("projectiles", true, "Also strike back at projectiles (arrows, fireballs, tridents...): they are sent back at whoever shot them."),
+				ofFloat("projectile_factor", 1, 0, 10, "Chance to send a projectile back = the chance above x this."),
+				ofFloat("projectile_speed", 1, 0.1F, 5, "Speed of the returned projectile compared with the speed it came with (1 = the same, so it hits as hard)."));
 		ability("blink", "Teleport where you look with the Blink key.", p -> new SimpleAbility("blink", p));
 		ability("catch_arrows", "Catch projectiles flying at you from the front; they go to your inventory.", p -> new SimpleAbility("catch_arrows", p),
 				ofFloat("max_angle_dot", 0.2, -1, 1, "How far to the side projectiles can be caught (higher = wider)."),

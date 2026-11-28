@@ -40,6 +40,20 @@ public final class MonkProjectiles {
 		if (state == null) {
 			return false;
 		}
+		// Counter Attack: a chance to send the projectile back at whoever shot it (decided once per projectile)
+		dev.monkmod.ability.CombatAbilities.CounterAttack counter = state.abilities().get("counter_attack", dev.monkmod.ability.CombatAbilities.CounterAttack.class);
+		if (counter != null && projectile.getOwner() != player) {
+			if (state.dodgedProjectiles.contains(projectile.getId())) {
+				return true;
+			}
+			if (counter.tryReturn(player, state, projectile)) {
+				if (state.dodgedProjectiles.size() > 64) {
+					state.dodgedProjectiles.clear();
+				}
+				state.dodgedProjectiles.add(projectile.getId());
+				return true;
+			}
+		}
 		SimpleAbility ability = state.abilities().get("catch_arrows", SimpleAbility.class);
 		if (ability == null || projectile.getOwner() == player) {
 			return false;

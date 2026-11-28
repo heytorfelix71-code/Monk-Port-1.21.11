@@ -272,6 +272,9 @@ public final class CombatAbilities {
 		private final float damage;
 		private final boolean parry;
 		private final boolean emptyHand;
+		private final boolean projectiles;
+		private final float projectileFactor;
+		private final float projectileSpeed;
 
 		public CounterAttack(Params params) {
 			super("counter_attack", params);
@@ -279,7 +282,44 @@ public final class CombatAbilities {
 			this.damage = params.getFloat("damage_multiplier");
 			this.parry = params.getBool("parry");
 			this.emptyHand = params.getBool("require_empty_hand");
+			this.projectiles = params.getBool("projectiles");
+			this.projectileFactor = params.getFloat("projectile_factor");
+			this.projectileSpeed = params.getFloat("projectile_speed");
 		}
+
+		/**
+		 * A projectile is about to hit the player: with the counter chance it is sent back at whoever shot it (or back where it came
+		 * from), at the same speed it came with, so it hits as hard as it would have hit you. It now belongs to the player.
+		 * True = it must not hit the player.
+		 */
+		public boolean tryReturn(ServerPlayer player, MonkPlayerState state, net.minecraft.world.entity.projectile.Projectile projectile) {
+			if (!projectiles || projectile instanceof net.minecraft.world.entity.projectile.FishingHook || !projectile.isAlive()
+					|| (emptyHand && !state.unarmed()) || player.getRandom().nextFloat() >= Math.min(1.0F, chance * projectileFactor)) {
+				return false;
+			}
+			net.minecraft.world.phys.Vec3 motion = projectile.getDeltaMovement();
+			double speed = Math.max(0.3, motion.length()) * projectileSpeed;
+			net.minecraft.world.entity.Entity shooter = projectile.getOwner();
+			net.minecraft.world.phys.Vec3 back;
+			if (shooter != null && shooter != player && shooter.isAlive()) {
+				back = shooter.getEyePosition().subtract(projectile.position());
+			} else {
+				back = motion.scale(-1.0);
+			}
+			if (back.lengthSqr() < 1.0E-6) {
+				back = player.getViewVector(1.0F).scale(-1.0);
+			}
+			net.minecraft.world.phys.Vec3 velocity = back.normalize().scale(speed);
+			net.minecraft.server.level.ServerLevel level = player.level();
+			projectile.setOwner(player);
+			projectile.setDeltaMovement(velocity);
+			projectile.hurtMarked = true;
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, projectile.getX(), projectile.getY(), projectile.getZ(), 12, 0.2, 0.2, 0.2, 0.3);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,
+					net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.4F);
+			return true;
+		}
+
 
 		/** Called when a player is about to take damage; true = the hit is parried (cancelled). */
 		public boolean tryCounter(ServerPlayer player, MonkPlayerState state, DamageSource source) {
