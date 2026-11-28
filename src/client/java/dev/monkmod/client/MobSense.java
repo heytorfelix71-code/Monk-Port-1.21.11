@@ -62,17 +62,28 @@ public final class MobSense {
 			if (!hostile && !cfg.showPassive) {
 				continue;
 			}
-			if (cfg.onlyHidden && player.hasLineOfSight(e) && !(cfg.coverHides && covered(mc, player, e))) {
+			// seen = no silhouette, at once: the crosshair is on it, or there is a clear line to it that no wall, water or grass blocks
+			if (cfg.onlyHidden && (mc.crosshairPickEntity == e || (player.hasLineOfSight(e) && !(cfg.coverHides && covered(mc, player, e))))) {
 				continue;
 			}
 			SHOWN.put(e.getId(), hostile ? cfg.hostileColor : cfg.passiveColor);
 		}
 	}
 
-	/** Something that is not air (grass, leaves, flowers, snow, water...) lies between the eye and the mob, not counting the mob's own cell. */
+	/**
+	 * Hidden by cover (grass, leaves, flowers, snow, water): the mob counts as seen when ANY of its feet, middle or eyes can be reached by a
+	 * line that has no cover on it (a mob in short grass shows its head above it: it is in sight).
+	 */
 	private static boolean covered(Minecraft mc, LocalPlayer player, Entity e) {
+		net.minecraft.world.phys.Vec3 feet = e.position().add(0, Math.min(0.25, e.getBbHeight() * 0.3), 0);
+		net.minecraft.world.phys.Vec3 middle = e.position().add(0, e.getBbHeight() * 0.5, 0);
+		net.minecraft.world.phys.Vec3 eyes = e.getEyePosition();
+		return coverTo(mc, player, e, feet) && coverTo(mc, player, e, middle) && coverTo(mc, player, e, eyes);
+	}
+
+	/** Something that is not air (grass, leaves, flowers, snow, water...) lies between the eye and this point of the mob. */
+	private static boolean coverTo(Minecraft mc, LocalPlayer player, Entity e, net.minecraft.world.phys.Vec3 to) {
 		net.minecraft.world.phys.Vec3 from = player.getEyePosition();
-		net.minecraft.world.phys.Vec3 to = e.position().add(0, e.getBbHeight() * 0.5, 0);
 		double dist = from.distanceTo(to);
 		int steps = (int) Math.min(48, Math.max(1, dist));
 		net.minecraft.world.phys.AABB body = e.getBoundingBox().inflate(0.1);
