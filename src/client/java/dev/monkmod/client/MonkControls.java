@@ -119,7 +119,7 @@ public final class MonkControls {
 			return;
 		}
 		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
-		net.minecraft.world.phys.Vec3 end = eye.add(player.getViewVector(1.0F).scale(6.0));
+		net.minecraft.world.phys.Vec3 end = eye.add(CrosshairAim.look(player, 1.0F).scale(6.0));
 		net.minecraft.world.entity.Entity best = null;
 		double bestDist = Double.MAX_VALUE;
 		for (net.minecraft.world.entity.Entity e : client.level.getEntities(player, new net.minecraft.world.phys.AABB(eye, end).inflate(1.0),

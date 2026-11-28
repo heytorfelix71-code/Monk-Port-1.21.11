@@ -20,7 +20,7 @@ public final class Stare {
 
 	public static LivingEntity find(ServerPlayer player, double distance, Predicate<LivingEntity> filter) {
 		Level level = player.level();
-		Vec3 look = player.getViewVector(1.0F);
+		Vec3 look = Aim.look(player);
 		Vec3 start = player.getEyePosition();
 		Vec3 end = start.add(look.scale(distance));
 		HitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));

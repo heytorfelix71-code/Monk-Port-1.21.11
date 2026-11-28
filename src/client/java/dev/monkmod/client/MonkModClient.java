@@ -81,8 +81,10 @@ public final class MonkModClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientMonkState.reset();
 			MonkHud.reset();
+			CrosshairAim.reset();
 		});
 
+		ClientTickEvents.END_CLIENT_TICK.register(CrosshairAim::tick); // the crosshair first: everything below aims from it
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			MonkHud.tick(client);
 			BlinkClient.tick(client);

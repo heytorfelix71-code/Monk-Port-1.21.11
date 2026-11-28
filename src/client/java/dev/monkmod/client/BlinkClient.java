@@ -129,7 +129,7 @@ final class BlinkClient {
 			} else if (target == null && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkFarPayload.TYPE)) {
 				// nothing found on this client (far, or ground the client does not have): the server looks for the spot
 				// aiming at land beyond the loaded chunks (far horizon, Voxy): the server looks for the spot
-				Vec3 aim = player.getViewVector(1.0F).scale(MonkControls.blinkDistance());
+				Vec3 aim = CrosshairAim.look(player, 1.0F).scale(MonkControls.blinkDistance());
 				ClientPlayNetworking.send(new dev.monkmod.network.BlinkFarPayload(aim.x, aim.y, aim.z));
 				cooldown = ClientMonkState.blinkCooldown();
 			}
@@ -160,7 +160,7 @@ final class BlinkClient {
 				// A thrown-arc line from beside your right hand to the landing spot. It starts off to the side and
 				// bends upward, so it never crosses the crosshair, and skips the part right in front of your eyes.
 				Vec3 eye = player.getEyePosition();
-				Vec3 look = player.getViewVector(1.0F);
+				Vec3 look = CrosshairAim.look(player, 1.0F);
 				Vec3 right = new Vec3(-look.z, 0, look.x);
 				right = right.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : right.normalize();
 				Vec3 from = eye.add(0, -0.55, 0).add(right.scale(0.45)).add(look.scale(0.5));
@@ -249,7 +249,7 @@ final class BlinkClient {
 			return null;
 		}
 		Vec3 eye = player.getEyePosition();
-		Vec3 dir = player.getViewVector(1.0F);
+		Vec3 dir = CrosshairAim.look(player, 1.0F);
 		double max = MonkControls.blinkDistance();
 		BlockHitResult hit = clipSeen(player, level, max, ClipContext.Fluid.NONE);
 		double limit = hit.getType() == HitResult.Type.MISS ? max : eye.distanceTo(hit.getLocation());
@@ -283,7 +283,7 @@ final class BlinkClient {
 	/** The aim line finds no block in the loaded chunks and goes on into chunks this client does not have. */
 	private static boolean pastLoaded(LocalPlayer player, ClientLevel level) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 dir = player.getViewVector(1.0F);
+		Vec3 dir = CrosshairAim.look(player, 1.0F);
 		double max = MonkControls.blinkDistance();
 		BlockHitResult hit = clipSeen(player, level, max, ClipContext.Fluid.ANY);
 		if (hit.getType() != HitResult.Type.MISS) {
@@ -314,7 +314,7 @@ final class BlinkClient {
 	/** The aim raycast, cut at the loaded area: aiming 1,000,000 blocks away no longer walks a million blocks each tick. */
 	private static BlockHitResult clipSeen(LocalPlayer player, ClientLevel level, double max, ClipContext.Fluid fluid) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 to = eye.add(player.getViewVector(1.0F).scale(Math.min(max, seen())));
+		Vec3 to = eye.add(CrosshairAim.look(player, 1.0F).scale(Math.min(max, seen())));
 		return level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, fluid, player));
 	}
 
@@ -324,7 +324,7 @@ final class BlinkClient {
 
 	private static Vec3 aimPoint(LocalPlayer player, ClientLevel level) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 end = eye.add(player.getViewVector(1.0F).scale(MonkControls.blinkDistance()));
+		Vec3 end = eye.add(CrosshairAim.look(player, 1.0F).scale(MonkControls.blinkDistance()));
 		BlockHitResult hit = clipSeen(player, level, MonkControls.blinkDistance(), ClipContext.Fluid.NONE);
 		return hit.getType() == HitResult.Type.MISS ? end : hit.getLocation();
 	}
@@ -370,7 +370,7 @@ final class BlinkClient {
 
 	private static Vec3 rawTarget(LocalPlayer player, ClientLevel level) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 end = eye.add(player.getViewVector(1.0F).scale(MonkControls.blinkDistance()));
+		Vec3 end = eye.add(CrosshairAim.look(player, 1.0F).scale(MonkControls.blinkDistance()));
 		BlockHitResult hit = clipSeen(player, level, MonkControls.blinkDistance(), ClipContext.Fluid.NONE);
 		if (hit.getType() == HitResult.Type.BLOCK) {
 			BlockPos pos = hit.getBlockPos();
