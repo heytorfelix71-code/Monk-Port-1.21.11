@@ -86,7 +86,10 @@ public final class MonkEvents {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(dev.monkmod.ability.CombatAbilities.TimeStop::end);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MonkPlayers.clear());
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MonkPlayers.remove(handler.getPlayer()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			MonkPlayers.remove(handler.getPlayer());
+			dev.monkmod.network.MonkNetwork.forget(handler.getPlayer());
+		});
 		ServerPlayerEvents.JOIN.register(MonkLogic::resync);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MonkLogic.resync(newPlayer));
 		ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> MonkLogic.resync(player));

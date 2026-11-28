@@ -31,7 +31,8 @@ final class AimDepth {
 
 	private static GpuBuffer buffer;
 	private static boolean inFlight;
-	private static volatile boolean ready;
+		private static volatile boolean ready;
+	private static int issuedAt;
 	private static boolean wanted;
 	private static boolean broken;
 	private static boolean loggedBroken;
@@ -80,7 +81,9 @@ final class AimDepth {
 			}
 			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 			ready = false;
-			inFlight = true;
+						inFlight = true;
+			issuedAt = clock;
+
 			encoder.copyTextureToBuffer(depth, buffer, 0L, () -> ready = true, 0, target.width / 2, target.height / 2, 1, 1);
 		} catch (Throwable t) {
 			fail(t);
@@ -89,7 +92,11 @@ final class AimDepth {
 
 	/** Every client tick: read what arrived, work out the point and keep the formula honest. */
 	static void tick(Minecraft mc) {
-		clock++;
+				clock++;
+		if (inFlight && !ready && clock - issuedAt > 40) {
+			fail(new IllegalStateException("the GPU never finished copying the depth"));
+			return;
+		}
 		if (!inFlight || !ready) {
 			return;
 		}
@@ -120,10 +127,9 @@ final class AimDepth {
 			return;
 		}
 		// calibration: where the real blocks the client has give the true distance
-		Vec3 end = eye.add(look.scale(Math.min(64.0, far)));
-		BlockHitResult hit = mc.level.clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
-				net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-		if (hit.getType() == HitResult.Type.BLOCK && mode < 0) {
+				BlockHitResult hit = mode >= 0 ? null : mc.level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(look.scale(Math.min(64.0, far))),
+				net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		if (hit != null && hit.getType() == HitResult.Type.BLOCK) {
 			double truth = eye.distanceTo(hit.getLocation());
 			if (truth > 3.0 && truth < 60.0) {
 				for (int m = 0; m < MODES; m++) {
@@ -198,7 +204,11 @@ final class AimDepth {
 		}
 	}
 
-	static void reset() {
+		static void reset() {
+		if (buffer != null) {
+			buffer.close();
+			buffer = null;
+		}
 		point = null;
 		inFlight = false;
 		ready = false;

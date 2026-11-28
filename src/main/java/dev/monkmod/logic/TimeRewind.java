@@ -50,10 +50,10 @@ import dev.monkmod.config.MonkConfigManager;
  */
 public final class TimeRewind {
 	/** How an entity was (the state BEFORE a change is what the undo log keeps). */
-	private record Snap(double x, double y, double z, float yRot, float xRot, float health, int food, float xp, int level) {
+	private record Snap(double x, double y, double z, float yRot, float xRot, float health, int food, float xp, int level, int count) {
 		boolean same(Snap o) {
 			return Math.abs(x - o.x) < 0.02 && Math.abs(y - o.y) < 0.02 && Math.abs(z - o.z) < 0.02 && Math.abs(yRot - o.yRot) < 1F
-					&& Math.abs(xRot - o.xRot) < 1F && health == o.health && food == o.food;
+					&& Math.abs(xRot - o.xRot) < 1F && health == o.health && food == o.food && count == o.count;
 		}
 	}
 
@@ -175,7 +175,8 @@ public final class TimeRewind {
 		int food = e instanceof Player p ? p.getFoodData().getFoodLevel() : -1;
 		float xp = e instanceof Player p ? p.experienceProgress : 0F;
 		int lvl = e instanceof Player p ? p.experienceLevel : 0;
-		return new Snap(e.getX(), e.getY(), e.getZ(), e.getYRot(), e.getXRot(), health, food, xp, lvl);
+		int count = e instanceof ItemEntity ie ? ie.getItem().getCount() : -1;
+		return new Snap(e.getX(), e.getY(), e.getZ(), e.getYRot(), e.getXRot(), health, food, xp, lvl, count);
 	}
 
 	private static List<ItemStack> inventoryOf(Player p) {
@@ -219,7 +220,7 @@ public final class TimeRewind {
 		}
 		Frame f = current;
 		Set<UUID> seen = new HashSet<>();
-		boolean positionsTick = tick % 2 == 0; // places are kept ten times a second; everything else, every tick
+				boolean positionsTick = tick % 2 == 0;
 		for (int i = 0; i < RECORDERS.size(); i++) {
 			ServerLevel level = RECORDER_LEVELS.get(i);
 			Vec3 c = RECORDERS.get(i);
@@ -232,7 +233,7 @@ public final class TimeRewind {
 				Snap now = snapOf(e);
 				Snap before = LAST.get(id);
 				if (before == null) {
-					if (!(e instanceof Player)) {
+										if (!(e instanceof Player) && e.tickCount < 40) {
 						if (f.born == null) {
 							f.born = new ArrayList<>();
 						}
@@ -377,12 +378,10 @@ public final class TimeRewind {
 		// what appeared during this tick disappears (dropped items, spawned mobs, shot arrows, the items a dead player dropped)
 		if (f.born != null) {
 			for (UUID id : f.born) {
-				for (ServerLevel level : monk.level().getServer().getAllLevels()) {
-					Entity e = level.getEntity(id);
-					if (e != null && !(e instanceof Player)) {
-						e.discard();
-						break;
-					}
+								ServerLevel seenIn = LAST_LEVEL.get(id);
+				Entity born = seenIn == null ? null : seenIn.getEntity(id);
+				if (born != null && !(born instanceof Player)) {
+					born.discard();
 				}
 				LAST.remove(id);
 				LAST_LEVEL.remove(id);
@@ -392,9 +391,16 @@ public final class TimeRewind {
 		// what vanished comes back (mobs that died, items picked up from the ground, arrows that hit)
 		if (f.gone != null) {
 			for (Gone g : f.gone) {
-				Entity existing = g.level().getEntity(g.id());
+								Entity existing = g.level().getEntity(g.id());
+				if (existing instanceof LivingEntity dying) {
+					dying.deathTime = 0; // still there while dying: it is brought back to life in place
+					dying.setHealth(Math.max(1F, dying.getMaxHealth() * 0.5F));
+					LAST.put(g.id(), snapOf(dying));
+					LAST_LEVEL.put(g.id(), g.level());
+					continue;
+				}
 				if (existing != null) {
-					existing.discard(); // a dying one: the live one replaces it
+					existing.discard();
 				}
 				EntityType.create(TagValueInput.create(ProblemReporter.DISCARDING, g.level().registryAccess(), g.tag()), g.level(),
 						EntitySpawnReason.LOAD).ifPresent(e -> {
@@ -469,6 +475,11 @@ public final class TimeRewind {
 		} else {
 			e.snapTo(s.x(), s.y(), s.z(), s.yRot(), s.xRot());
 			e.setYHeadRot(s.yRot());
+		}
+				if (e instanceof ItemEntity item && s.count() > 0 && item.getItem().getCount() != s.count()) {
+			ItemStack stack = item.getItem().copy(); // a merged or half-picked stack gets its old count back (no duplicated items)
+			stack.setCount(s.count());
+			item.setItem(stack);
 		}
 		e.setDeltaMovement(Vec3.ZERO);
 		if (s.health() > 0 && e instanceof LivingEntity l && l.isAlive()) {

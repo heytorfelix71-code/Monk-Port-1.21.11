@@ -40,9 +40,7 @@ public final class MonkNetwork {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(MonkNetwork::tickJobs);
 		ServerPlayNetworking.registerGlobalReceiver(BlinkFarPayload.TYPE, (payload, context) ->
 				handleFarBlink(context.player(), new Vec3(payload.dx(), payload.dy(), payload.dz())));
-		PayloadTypeRegistry.playC2S().register(BlinkPreloadPayload.TYPE, BlinkPreloadPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(BlinkPreloadPayload.TYPE, (payload, context) ->
-				handlePreload(context.player(), new Vec3(payload.dx(), payload.dy(), payload.dz())));
+		
 		PayloadTypeRegistry.playC2S().register(ShadowPortalPayloads.Create.TYPE, ShadowPortalPayloads.Create.CODEC);
 		PayloadTypeRegistry.playS2C().register(ShadowPortalPayloads.Ends.TYPE, ShadowPortalPayloads.Ends.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ShadowPortalPayloads.Create.TYPE, (payload, context) -> createShadowPortal(context.player(), payload));
@@ -170,6 +168,11 @@ public final class MonkNetwork {
 	private static final java.util.Map<java.util.UUID, long[]> LIMITS = new java.util.HashMap<>();
 
 	/** At most one request of this kind (0-7) per player every few ticks. */
+		/** The player left: their request counters go. */
+	public static void forget(ServerPlayer player) {
+		LIMITS.remove(player.getUUID());
+	}
+
 	private static boolean allow(ServerPlayer player, int kind, int everyTicks) {
 		long now = player.level().getGameTime();
 		long[] last = LIMITS.computeIfAbsent(player.getUUID(), id -> new long[8]);
@@ -317,86 +320,6 @@ public final class MonkNetwork {
 		return end;
 	}
 
-	/**
-	 * While the key is held on a far target, the arrival chunks start loading (3x3 around it, enough to land): by the time the key
-	 * is released they are usually ready and the blink is almost instant. The ticket expires by itself if you change your mind.
-	 */
-	private static void handlePreload(ServerPlayer player, Vec3 aim) {
-		MonkConfig.Blink cfg = MonkConfigManager.config().blink;
-		if (!cfg.farBlink || !MonkPlayers.get(player).abilities().has("blink") || !Double.isFinite(aim.x) || !Double.isFinite(aim.y)
-				|| !Double.isFinite(aim.z)) {
-			return;
-		}
-		double dist = Math.min(aim.length(), cfg.range);
-		if (dist <= 512) {
-			return;
-		}
-		ServerLevel level = (ServerLevel) player.level();
-		Vec3 end = farEnd(level, player.getEyePosition(), aim.normalize(), dist);
-		if (end != null) {
-			level.getChunkSource().addTicketAndLoadWithRadius(net.minecraft.server.level.TicketType.PORTAL,
-					new net.minecraft.world.level.ChunkPos((int) Math.floor(end.x) >> 4, (int) Math.floor(end.z) >> 4), 1);
-		}
-	}
-
-	/**
-	 * Where the aim line first goes under the terrain, WITHOUT generating anything: the world generator is asked for the height of the
-	 * ground at points along the line (cheap compared with generating the chunks), so the blink goes to what you aimed at (the mountain,
-	 * the coast) and not to the end of the configured distance. Null when the line stays above the terrain all the way.
-	 */
-	private static Vec3 marchTerrain(ServerLevel level, Vec3 eye, Vec3 dir, double dist) {
-		try {
-			net.minecraft.world.level.chunk.ChunkGenerator gen = level.getChunkSource().getGenerator();
-			net.minecraft.world.level.levelgen.RandomState random = level.getChunkSource().randomState();
-			double step = Math.max(16.0, dist / 500.0);
-			double prev = 0;
-			for (double d = step; d <= dist; d += step) {
-				Vec3 at = eye.add(dir.scale(d));
-				if (Math.abs(at.x) > 29_999_000.0 || Math.abs(at.z) > 29_999_000.0 || !level.getWorldBorder().isWithinBounds(BlockPos.containing(at.x, 0, at.z))) {
-					return null;
-				}
-				if (at.y <= gen.getBaseHeight((int) Math.floor(at.x), (int) Math.floor(at.z),
-						net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, random)) {
-					double lo = prev;
-					double hi = d;
-					for (int i = 0; i < 7; i++) { // narrow down where the line goes under the ground
-						double mid = (lo + hi) / 2;
-						Vec3 m = eye.add(dir.scale(mid));
-						if (m.y <= gen.getBaseHeight((int) Math.floor(m.x), (int) Math.floor(m.z),
-								net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE_WG, level, random)) {
-							hi = mid;
-						} else {
-							lo = mid;
-						}
-					}
-					return eye.add(dir.scale(hi));
-				}
-				prev = d;
-			}
-		} catch (RuntimeException e) {
-			MonkMod.LOGGER.warn("Could not read the terrain height along the blink line: {}", e.toString());
-		}
-		return null;
-	}
-
-	private static void startFarJob(ServerPlayer player, ServerLevel level, Vec3 eye, Vec3 dir, double dist) {
-		Vec3 end = marchTerrain(level, eye, dir, dist);
-		if (end == null) {
-			end = farEnd(level, eye, dir, dist); // the aim never goes under the terrain: the end of the distance, on the ground there
-		}
-		if (end == null) {
-			say(player, "monk.blink.no_ground");
-			return;
-		}
-		double d = eye.distanceTo(end);
-		FarJob job = new FarJob(level, end.x, end.y, end.z);
-		level.getChunkSource().addTicketAndLoadWithRadius(net.minecraft.server.level.TicketType.PORTAL,
-				new net.minecraft.world.level.ChunkPos(job.cx, job.cz), 0);
-		JOBS.put(player.getUUID(), job);
-		say(player, "monk.blink.loading");
-		MonkMod.LOGGER.info("Far blink of {}: {} blocks, loading the chunk at {} {}", player.getName().getString(), (long) d, job.cx, job.cz);
-	}
-
 	private static void tickJobs(net.minecraft.server.MinecraftServer server) {
 		if (JOBS.isEmpty()) {
 			return;
@@ -424,86 +347,6 @@ public final class MonkNetwork {
 				say(player, "monk.blink.loading");
 			}
 		}
-	}
-
-	/** Somewhere to stand in the loaded arrival chunk: the column itself, or the closest one around it. */
-	private static Vec3 landSpot(ServerPlayer player, ServerLevel level, double x, double y, double z) {
-		// only inside the loaded chunk (never read its neighbors: that would generate them one by one and freeze for a long time)
-		int bx = Math.max(((int) Math.floor(x) & ~15) + 3, Math.min(((int) Math.floor(x) & ~15) + 12, (int) Math.floor(x)));
-		int bz = Math.max(((int) Math.floor(z) & ~15) + 3, Math.min(((int) Math.floor(z) & ~15) + 12, (int) Math.floor(z)));
-		if (!level.dimensionType().hasCeiling()) {
-			// first: ground near the height you aimed at (an island in the sky, a ledge), highest spot below the aim line
-			int top = (int) Math.floor(y) + 12;
-			for (int r = 0; r <= 2; r++) {
-				for (int dx = -r; dx <= r; dx++) {
-					for (int dz = -r; dz <= r; dz++) {
-						if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-							continue;
-						}
-						for (int yy = Math.min(level.getMaxY() - 2, top); yy >= Math.max(level.getMinY() + 1, top - 36); yy--) {
-							Vec3 at = new Vec3(bx + dx + 0.5, yy, bz + dz + 0.5);
-							if (fitsAt(player, level, at)) {
-								return at;
-							}
-						}
-					}
-				}
-			}
-		}
-		for (int r = 0; r <= 2; r++) {
-			for (int dx = -r; dx <= r; dx++) {
-				for (int dz = -r; dz <= r; dz++) {
-					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-						continue;
-					}
-					Vec3 spot = standing(player, level, bx + dx, bz + dz);
-					if (spot != null) {
-						return spot;
-					}
-				}
-			}
-		}
-		return null;
-	}
-
-	private static boolean fitsAt(ServerPlayer player, ServerLevel level, Vec3 at) {
-		AABB box = player.getBoundingBox().move(at.subtract(player.position()));
-		return level.noCollision(player, box) && (MonkConfigManager.config().blink.allowAirTarget || hasGround(player, level, box));
-	}
-
-	private static Vec3 standing(ServerPlayer player, ServerLevel level, int x, int z) {
-		int min = level.getMinY() + 1;
-		int max = level.getMaxY() - 2;
-		if (level.dimensionType().hasCeiling()) {
-			// Nether-like: no open sky, so the first room found going down from your own height, then up
-			int from = Math.max(min, Math.min(max, player.getBlockY()));
-			for (int y = from; y >= min; y--) {
-				Vec3 at = new Vec3(x + 0.5, y, z + 0.5);
-				if (fitsAt(player, level, at)) {
-					return at;
-				}
-			}
-			for (int y = from + 1; y <= max; y++) {
-				Vec3 at = new Vec3(x + 0.5, y, z + 0.5);
-				if (fitsAt(player, level, at)) {
-					return at;
-				}
-			}
-			return null;
-		}
-		int top = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
-		for (int y = Math.max(min, top); y <= Math.min(max, top + 8); y++) {
-			Vec3 at = new Vec3(x + 0.5, y, z + 0.5);
-			if (fitsAt(player, level, at)) {
-				return at;
-			}
-		}
-		return null;
-	}
-
-	private static boolean solid(ServerLevel level, BlockPos pos) {
-		net.minecraft.world.level.block.state.BlockState s = level.getBlockState(pos);
-		return !s.getFluidState().isEmpty() || !s.getCollisionShape(level, pos).isEmpty();
 	}
 
 	private static boolean handleBlink(ServerPlayer player, Vec3 target, double slack) {
