@@ -236,6 +236,40 @@ public final class ShadowPortals {
 		return new Vec3(Math.floor(at.x) + 0.5, top, Math.floor(at.z) + 0.5);
 	}
 
+	/**
+	 * Reads how far above the ground the arrival is, every time something goes through: more than about 5 blocks high and it is put down
+	 * on the ground (a platform is built first when below is water, lava or the void), so nobody arrives high in the air. Flying
+	 * players and gliders keep their height.
+	 */
+	private static Vec3 nearGround(ServerLevel level, Entity e, Vec3 out, boolean platforms) {
+		if (!level.hasChunkAt(BlockPos.containing(out)) || (e instanceof Player p && (p.getAbilities().flying || p.isFallFlying()))) {
+			return out;
+		}
+		int x = (int) Math.floor(out.x);
+		int z = (int) Math.floor(out.z);
+		Floor f = scanDown(level, x, z, (int) Math.floor(out.y) - 1, level.getMaxY() - level.getMinY() + 2);
+		double gap = out.y - f.top();
+		if (f.kind() == Under.SOLID) {
+			if (gap <= 5.0 || f.hazard()) {
+				return out;
+			}
+			Vec3 low = new Vec3(out.x, f.top(), out.z);
+			return level.noCollision(e, e.getBoundingBox().move(low.subtract(e.position()))) ? low : out;
+		}
+		if (!platforms) {
+			return out;
+		}
+		if (f.kind() == Under.NONE) { // the void: a platform right under the arrival
+			pad(level, x, z, (int) Math.floor(out.y) - 1, true, Under.NONE);
+			return out;
+		}
+		if (f.kind() == Under.LAVA || gap > 5.0) { // lava at any height, deep water from high up: a platform on the surface
+			pad(level, x, z, f.y(), true, f.kind());
+			return new Vec3(out.x, f.y() + 1.0, out.z);
+		}
+		return out;
+	}
+
 	/** Arriving a step in front of the other door (never inside it, so nobody bounces back). */
 	private static Vec3 stepOut(ServerLevel level, Entity e, End o) {
 		Vec3 front = Vec3.directionFromRotation(0, o.yaw);
@@ -310,7 +344,7 @@ public final class ShadowPortals {
 		List<Entity> going = from.level.getEntities((Entity) null, door,
 				e -> e.isAlive() && !e.isSpectator() && !e.isPassenger() && !RECENT.containsKey(e.getUUID()));
 		for (Entity e : going) {
-			Vec3 out = stepOut(to.level, e, to);
+			Vec3 out = nearGround(to.level, e, stepOut(to.level, e, to), pair.platforms);
 			RECENT.put(e.getUUID(), now + 20);
 			Entity moved = e.teleport(new TeleportTransition(to.level, out, e.getDeltaMovement(), e.getYRot(), e.getXRot(), TeleportTransition.DO_NOTHING));
 			if (moved != null) {
