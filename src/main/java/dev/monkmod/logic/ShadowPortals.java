@@ -38,6 +38,11 @@ public final class ShadowPortals {
 		final ServerLevel level;
 		Vec3 pos;
 		final float yaw;
+		/** Doors that are not open do not draw and do nothing. */
+		boolean open = true;
+		/** The door closes by itself at this tick (idle time), and never later than hard. */
+		int expire;
+		int hard;
 
 		End(ServerLevel level, Vec3 pos, float yaw) {
 			this.level = level;
@@ -50,20 +55,24 @@ public final class ShadowPortals {
 		final UUID owner;
 		final End a;
 		final End b;
-		final int until;
 		boolean ready;
+		boolean vanish = true;
+		boolean back = true;
+		int idle;
+		int backTicks;
 
-		Pair(UUID owner, End a, End b, int until) {
+		Pair(UUID owner, End a, End b) {
 			this.owner = owner;
 			this.a = a;
 			this.b = b;
-			this.until = until;
 		}
 	}
 
 	private static final List<Pair> PAIRS = new ArrayList<>();
 	/** Entities that just went through (no ping-pong): uuid -> until which tick. */
 	private static final Map<UUID, Integer> RECENT = new HashMap<>();
+	/** Players whose client is currently drawing doors. */
+	private static final java.util.Set<UUID> SHOWING = new java.util.HashSet<>();
 
 	private ShadowPortals() {
 	}
@@ -73,17 +82,30 @@ public final class ShadowPortals {
 	}
 
 	/** Opens a pair for this player (an older pair of theirs closes). */
-	public static void create(ServerPlayer p, ServerLevel dest, Vec3 target, int seconds) {
+	public static void create(ServerPlayer p, ServerLevel dest, Vec3 target, dev.monkmod.ability.SimpleAbility ability) {
 		MinecraftServer server = p.level().getServer();
+		int now = server.getTickCount();
+		int seconds = Math.max(5, ability.params().getInt("seconds"));
+		int idle = ability.params().getInt("idle_seconds");
 		PAIRS.removeIf(x -> x.owner.equals(p.getUUID()));
 		Vec3 front = Vec3.directionFromRotation(0, p.getYRot());
 		End a = new End((ServerLevel) p.level(), p.position().add(front.x * 2.0, 0, front.z * 2.0), p.getYRot());
 		End b = new End(dest, target, p.getYRot());
-		Pair pair = new Pair(p.getUUID(), a, b, server.getTickCount() + 20 * Math.max(5, seconds));
+		Pair pair = new Pair(p.getUUID(), a, b);
+		pair.vanish = ability.params().getBool("vanish_on_enter");
+		pair.back = pair.vanish && ability.params().getBool("return_portal");
+		pair.idle = idle > 0 ? 20 * idle : 0;
+		pair.backTicks = 20 * ability.params().getInt("return_seconds");
+		a.hard = now + 20 * seconds;
+		a.expire = pair.idle > 0 ? Math.min(a.hard, now + pair.idle) : a.hard;
+		b.hard = a.hard;
+		b.expire = a.expire;
+		// without "vanish on enter" both doors are open from the start (the old way); otherwise the one back opens when you go in
+		b.open = !pair.vanish;
 		dest.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, new ChunkPos(BlockPos.containing(target)), 0);
 		PAIRS.add(pair);
 		p.level().playSound(null, a.pos.x, a.pos.y, a.pos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.6F, 0.7F);
-		say(p, "monk.portal.opened", (long) Math.floor(target.x), (long) Math.floor(target.y), (long) Math.floor(target.z), Math.max(5, seconds));
+		say(p, "monk.portal.opened", (long) Math.floor(target.x), (long) Math.floor(target.y), (long) Math.floor(target.z), seconds);
 	}
 
 	/** A spot to stand at, near the typed one: out of blocks and onto the ground (only reads the loaded chunk). */
@@ -130,7 +152,16 @@ public final class ShadowPortals {
 		RECENT.values().removeIf(t -> t <= now);
 		for (Iterator<Pair> it = PAIRS.iterator(); it.hasNext();) {
 			Pair pair = it.next();
-			if (pair.until <= now) {
+			for (End e : new End[] {pair.a, pair.b}) {
+				if (e.open && now >= e.expire) {
+					e.open = false; // nobody went through in time
+					ServerPlayer owner = server.getPlayerList().getPlayer(pair.owner);
+					if (owner != null && owner.level() == e.level && owner.distanceToSqr(e.pos.x, e.pos.y, e.pos.z) < 128 * 128) {
+						say(owner, "monk.portal.expired");
+					}
+				}
+			}
+			if (!pair.a.open && !pair.b.open) {
 				it.remove();
 				continue;
 			}
@@ -152,16 +183,16 @@ public final class ShadowPortals {
 				End far = nearA ? pair.b : pair.a;
 				far.level.getChunkSource().addTicketAndLoadWithRadius(TicketType.PORTAL, new ChunkPos(BlockPos.containing(far.pos)), 0);
 			}
-			if (nearA) {
-				cross(pair.a, pair.b, now);
+			if (nearA && pair.a.open) {
+				cross(pair, pair.a, pair.b, now);
 			}
-			if (nearB) {
-				cross(pair.b, pair.a, now);
+			if (nearB && pair.b.open) {
+				cross(pair, pair.b, pair.a, now);
 			}
 		}
 	}
 
-	private static void cross(End from, End to, int now) {
+	private static void cross(Pair pair, End from, End to, int now) {
 		AABB door = new AABB(from.pos.x - 0.45, from.pos.y, from.pos.z - 0.45, from.pos.x + 0.45, from.pos.y + 1.9, from.pos.z + 0.45);
 		List<Entity> going = from.level.getEntities((Entity) null, door,
 				e -> e.isAlive() && !e.isSpectator() && !e.isPassenger() && !RECENT.containsKey(e.getUUID()));
@@ -175,6 +206,19 @@ public final class ShadowPortals {
 			}
 			if (e instanceof Player) {
 				to.level.playSound(null, out.x, out.y, out.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 1.2F);
+			}
+			if (pair.idle > 0 && !pair.vanish) {
+				from.expire = Math.min(from.hard, now + pair.idle); // used: the idle time starts again
+			}
+			if (pair.vanish && e.getUUID().equals(pair.owner)) {
+				// the owner went through: this shadow is gone, and (first one only) the one back opens where they arrived
+				from.open = false;
+				if (from == pair.a && pair.back) {
+					to.open = true;
+					to.expire = now + pair.backTicks;
+					to.hard = to.expire;
+				}
+				break;
 			}
 		}
 	}
@@ -200,8 +244,14 @@ public final class ShadowPortals {
 					}
 				}
 			}
-			if (!ends.isEmpty() || p.tickCount % 40 == 0) {
-				ServerPlayNetworking.send(p, new ShadowPortalPayloads.Ends(ends));
+			boolean had = SHOWING.contains(p.getUUID());
+			if (!ends.isEmpty() || had || p.tickCount % 40 == 0) {
+				ServerPlayNetworking.send(p, new ShadowPortalPayloads.Ends(ends)); // an empty list right after a closed door removes it at once
+				if (ends.isEmpty()) {
+					SHOWING.remove(p.getUUID());
+				} else {
+					SHOWING.add(p.getUUID());
+				}
 			}
 		}
 	}
@@ -209,5 +259,6 @@ public final class ShadowPortals {
 	public static void clear() {
 		PAIRS.clear();
 		RECENT.clear();
+		SHOWING.clear();
 	}
 }

@@ -217,7 +217,7 @@ public final class MonkNetwork {
 			say(player, "monk.portal.no_dim");
 			return;
 		}
-		dev.monkmod.logic.ShadowPortals.create(player, dest, new Vec3(p.x(), y, p.z()), ability.params().getInt("seconds"));
+		dev.monkmod.logic.ShadowPortals.create(player, dest, new Vec3(p.x(), y, p.z()), ability);
 	}
 
 	/** Validates and performs a blink. The client only suggests a destination. */
