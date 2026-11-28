@@ -268,6 +268,10 @@ public final class FarTeleport {
 
 	private static boolean hasGround(ServerPlayer p, ServerLevel level, AABB box) {
 		AABB below = new AABB(box.minX, box.minY - 0.6, box.minZ, box.maxX, box.minY, box.maxZ);
-		return !level.noCollision(p, below) || level.containsAnyLiquid(below.inflate(0, 0.01, 0));
+		if (!level.noCollision(p, below) || level.containsAnyLiquid(below.inflate(0, 0.01, 0))) {
+			return true;
+		}
+		net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(box.getCenter().x, box.minY + 0.2, box.getCenter().z);
+		return level.getBlockState(at).is(net.minecraft.tags.BlockTags.CLIMBABLE) || level.getBlockState(at.above()).is(net.minecraft.tags.BlockTags.CLIMBABLE);
 	}
 }

@@ -410,6 +410,15 @@ final class BlinkClient {
 
 	private static Vec3 fits(LocalPlayer player, ClientLevel level, Vec3 feet) {
 		AABB box = player.getBoundingBox().move(feet.subtract(player.position()));
-		return level.noCollision(player, box) ? feet : null;
+		if (level.noCollision(player, box)) {
+			return feet;
+		}
+		// inside a stair step, a slab or a carpet: step up onto it (stairs and half blocks are climbed, not refused)
+		for (double dy = 0.125; dy <= 1.0; dy += 0.125) {
+			if (level.noCollision(player, box.move(0, dy, 0))) {
+				return feet.add(0, dy, 0);
+			}
+		}
+		return null;
 	}
 }

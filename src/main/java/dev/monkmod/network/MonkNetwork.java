@@ -398,6 +398,17 @@ public final class MonkNetwork {
 			}
 		}
 		AABB moved = player.getBoundingBox().move(target.subtract(player.position()));
+		if (!level.noCollision(player, moved)) {
+			// the spot clips a stair step, a slab or a carpet: up onto it (the client does the same when it aims)
+			for (double dy = 0.125; dy <= 1.0; dy += 0.125) {
+				AABB up = moved.move(0, dy, 0);
+				if (level.noCollision(player, up)) {
+					target = target.add(0, dy, 0);
+					moved = up;
+					break;
+				}
+			}
+		}
 		if (!level.noCollision(player, moved) || (!cfg.allowAirTarget && !hasGround(player, level, moved))) {
 			say(player, "monk.blink.no_ground");
 			return false;
@@ -424,7 +435,12 @@ public final class MonkNetwork {
 	/** Something to stand on (a block or water) right below the box. */
 	public static boolean hasGround(net.minecraft.world.entity.Entity entity, net.minecraft.world.level.Level level, AABB box) {
 		AABB below = new AABB(box.minX, box.minY - 0.6, box.minZ, box.maxX, box.minY, box.maxZ);
-		return !level.noCollision(entity, below) || level.containsAnyLiquid(below.inflate(0, 0.01, 0));
+		if (!level.noCollision(entity, below) || level.containsAnyLiquid(below.inflate(0, 0.01, 0))) {
+			return true;
+		}
+		// a ladder, vine or scaffolding is something to hang on to: it counts as ground
+		net.minecraft.core.BlockPos at = net.minecraft.core.BlockPos.containing(box.getCenter().x, box.minY + 0.2, box.getCenter().z);
+		return level.getBlockState(at).is(net.minecraft.tags.BlockTags.CLIMBABLE) || level.getBlockState(at.above()).is(net.minecraft.tags.BlockTags.CLIMBABLE);
 	}
 
 	private static void handleFlySpeed(ServerPlayer player, float speed) {
