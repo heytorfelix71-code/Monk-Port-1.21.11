@@ -76,9 +76,16 @@ public final class MonkTypes {
 						List.of(new Mod(Attributes.KNOCKBACK_RESISTANCE, "knockback", Operation.ADD_VALUE, (pl, s) -> p.getFloat("knockback_resistance") / 10.0)),
 						a -> new Object[]{number(p.getFloat("knockback_resistance"))}),
 				ofFloat("knockback_resistance", 5, 0, 10, "Knockback resistance points (full netherite armor = 4, 10 = no knockback at all)."));
-		ability("strength", "Extra bare-hand damage.",
-				p -> new AttributeAbility("strength", p, Condition.UNARMED,
-						List.of(new Mod(Attributes.ATTACK_DAMAGE, "damage", Operation.ADD_VALUE, (pl, s) -> p.getFloat("damage"))),
+		ability("strength", "Extra bare-hand damage (items that are not weapons or tools in the hand count as bare hands). With a weapon or tool: its own damage plus a flat bonus (see the gameplay settings).",
+				p -> new AttributeAbility("strength", p, Condition.ALWAYS,
+						List.of(new Mod(Attributes.ATTACK_DAMAGE, "damage", Operation.ADD_VALUE, (pl, s) -> {
+							if (s.unarmed()) {
+								return p.getFloat("damage"); // bare hands, or a block / food / other item with no attack of its own
+							}
+							// a weapon or a tool: its own damage plus a flat bonus, bigger from the set level on
+							dev.monkmod.config.MonkConfig.Gameplay g = dev.monkmod.config.MonkConfigManager.config().gameplay;
+							return dev.monkmod.data.MonkAttachments.data(pl).level() >= g.toolBonusLevel ? g.toolBonusHigh : g.toolBonus;
+						})),
 						a -> new Object[]{number(p.getFloat("damage"))}),
 				ofFloat("damage", 1, 0, 2048, "Damage points added to unarmed attacks."));
 		ability("health", "More max health.",

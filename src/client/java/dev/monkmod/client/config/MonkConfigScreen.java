@@ -146,6 +146,9 @@ public final class MonkConfigScreen {
 		MonkConfig.Gameplay gd = def.gameplay;
 		OptionGroup gameplay = OptionGroup.createBuilder().name(t("gameplay")).description(d("gameplay"))
 				.option(bool("gameplay.announce", gd.announceLevelUps, () -> g.announceLevelUps, v -> g.announceLevelUps = v))
+				.option(floatSlider("gameplay.tool_bonus", gd.toolBonus, 0F, 50F, 0.5F, () -> g.toolBonus, v -> g.toolBonus = v))
+				.option(floatSlider("gameplay.tool_bonus_high", gd.toolBonusHigh, 0F, 100F, 0.5F, () -> g.toolBonusHigh, v -> g.toolBonusHigh = v))
+				.option(intSlider("gameplay.tool_bonus_level", gd.toolBonusLevel, 0, 100, 1, () -> g.toolBonusLevel, v -> g.toolBonusLevel = v))
 				.option(bool("gameplay.action_bar", gd.actionBarProgress, () -> g.actionBarProgress, v -> g.actionBarProgress = v))
 				.option(bool("gameplay.meditation_pose", gd.meditationPose, () -> g.meditationPose, v -> g.meditationPose = v))
 				.option(Option.<MonkConfig.AnimationMode>createBuilder().name(t("gameplay.meditation_animation")).description(d("gameplay.meditation_animation"))

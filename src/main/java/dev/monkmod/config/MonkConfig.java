@@ -225,6 +225,11 @@ public final class MonkConfig {
 
 	public static final class Gameplay {
 		public boolean announceLevelUps = true;
+		/** Damage added to a weapon or tool held by a monk with the Strength ability (the item's own damage stays). */
+		public float toolBonus = 2.0F;
+		/** The same, from the monk level below on. */
+		public float toolBonusHigh = 10.0F;
+		public int toolBonusLevel = 20;
 		/** Sneaking perfectly still for a few seconds (empty hands, no armor) sits the character cross-legged in meditation. */
 		public boolean meditationPose = true;
 		/** OWN: the meditation pose of this mod is drawn last, over any animation mod. OFF: the pose is left to the animation mods (Emotecraft, EMF/Fresh Animations...). */
@@ -317,6 +322,9 @@ public final class MonkConfig {
 		gameplay.meditationIdleMinSeconds = clamp(gameplay.meditationIdleMinSeconds, 3, 18000);
 		gameplay.meditationIdleMaxSeconds = clamp(gameplay.meditationIdleMaxSeconds, gameplay.meditationIdleMinSeconds, 18000);
 		gameplay.meditationFloatHeight = Math.max(0.3F, Math.min(4.0F, gameplay.meditationFloatHeight));
+		gameplay.toolBonus = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonus));
+		gameplay.toolBonusHigh = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonusHigh));
+		gameplay.toolBonusLevel = clamp(gameplay.toolBonusLevel, 0, 1000);
 		if (gameplay.pleaMessage == null) {
 			gameplay.pleaMessage = "";
 		}

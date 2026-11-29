@@ -805,5 +805,11 @@
   "monk.config.gameplay.meditation_animation": "Meditation: who animates",
   "monk.config.gameplay.meditation_animation.desc": "OWN (default): the meditation pose of this mod is drawn last, over any animation mod (Not Enough Animations, Touch'n Motion, Smooth animations, Emotecraft...). OFF: this mod does not pose the character at all and leaves it to your animation mods (for example the sitting animations of Fresh Animations through EMF/ETF).",
   "monk.config.gameplay.meditation_animation.own": "Own pose",
-  "monk.config.gameplay.meditation_animation.off": "Left to animation mods"
+  "monk.config.gameplay.meditation_animation.off": "Left to animation mods",
+  "monk.config.gameplay.tool_bonus": "Weapon/tool bonus damage",
+  "monk.config.gameplay.tool_bonus.desc": "Damage added to the weapon or tool a monk with Strength holds (the item's own damage stays): 2 means the item's damage + 2. Items that are not weapons or tools (blocks, food...) count as bare hands.",
+  "monk.config.gameplay.tool_bonus_high": "Weapon/tool bonus damage (high level)",
+  "monk.config.gameplay.tool_bonus_high.desc": "The same bonus from the level below on (10 = the item's damage + 10).",
+  "monk.config.gameplay.tool_bonus_level": "Level of the bigger bonus",
+  "monk.config.gameplay.tool_bonus_level.desc": "The monk level where the bigger weapon/tool bonus starts (20 by default)."
 }

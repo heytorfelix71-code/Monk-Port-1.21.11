@@ -805,5 +805,11 @@
   "monk.config.gameplay.meditation_animation": "Meditação: quem anima",
   "monk.config.gameplay.meditation_animation.desc": "PRÓPRIA (padrão): a pose de meditação deste mod é desenhada por último, por cima de qualquer mod de animação (Not Enough Animations, Touch'n Motion, animações suaves, Emotecraft...). DESLIGADA: este mod não posiciona o personagem e deixa isso para os seus mods de animação (por exemplo as animações de sentar do Fresh Animations via EMF/ETF).",
   "monk.config.gameplay.meditation_animation.own": "Pose própria",
-  "monk.config.gameplay.meditation_animation.off": "Deixar para os mods de animação"
+  "monk.config.gameplay.meditation_animation.off": "Deixar para os mods de animação",
+  "monk.config.gameplay.tool_bonus": "Dano extra com arma/ferramenta",
+  "monk.config.gameplay.tool_bonus.desc": "Dano somado à arma ou ferramenta que um monge com Força segura (o dano do item continua): 2 significa dano do item + 2. Itens que não são armas nem ferramentas (blocos, comida...) contam como mãos vazias.",
+  "monk.config.gameplay.tool_bonus_high": "Dano extra com arma/ferramenta (nível alto)",
+  "monk.config.gameplay.tool_bonus_high.desc": "O mesmo bônus a partir do nível abaixo (10 = dano do item + 10).",
+  "monk.config.gameplay.tool_bonus_level": "Nível do bônus maior",
+  "monk.config.gameplay.tool_bonus_level.desc": "O nível do monge em que o bônus maior com arma/ferramenta começa (20 por padrão)."
 }
