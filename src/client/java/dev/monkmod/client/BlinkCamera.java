@@ -1,7 +1,5 @@
 package dev.monkmod.client;
 
-import java.util.Random;
-
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -9,8 +7,8 @@ import dev.monkmod.config.MonkConfigManager;
 
 /**
  * A camera effect when you blink, only for show, in about a second (set in the settings): the view is pulled (a short zoom IN, then the field of
- * view stretches and eases back, dragging the edges of the picture outwards), a light violet veil washes over the screen, streaks of
- * speed fly along its edges (a stand-in for a blur) and dark violet corners flash and fade.
+ * view stretches and eases back, dragging the edges of the picture outwards), a light violet veil washes over the screen and dark violet
+ * corners flash and fade (the thin streaks along the edges are gone).
  */
 public final class BlinkCamera {
 	/** How long the whole effect lasts (the settings: 1 second by default; it was half a second). */
@@ -121,27 +119,6 @@ public final class BlinkCamera {
 		int veil = (int) (255.0F * Math.min(0.28F, 0.025F * intensity) * fade(Math.min(1.0F, p * 1.6F)));
 		if (veil > 0) {
 			g.fill(0, 0, w, h, (veil << 24) | 0xC8B4FF);
-		}
-
-		// streaks of speed along the edges, like a blur of the picture rushing past (new places every blink)
-		Random rnd = new Random(startedAt);
-		int streaks = 10 + intensity * 3;
-		for (int i = 0; i < streaks; i++) {
-			int side = rnd.nextInt(4);
-			float along = rnd.nextFloat();
-			float length = (0.08F + 0.16F * rnd.nextFloat()) * (0.4F + 0.6F * clamp01(1.0F - p * 1.3F));
-			int thick = 1 + rnd.nextInt(2);
-			int alpha = (int) (255.0F * (0.10F + 0.025F * intensity) * s);
-			int color = (alpha << 24) | (rnd.nextBoolean() ? 0xFFFFFF : 0xD8C0FF);
-			if (alpha <= 0) {
-				continue;
-			}
-			switch (side) {
-				case 0 -> g.fill(0, (int) (along * h), (int) (w * length), (int) (along * h) + thick, color);
-				case 1 -> g.fill(w - (int) (w * length), (int) (along * h), w, (int) (along * h) + thick, color);
-				case 2 -> g.fill((int) (along * w), 0, (int) (along * w) + thick, (int) (h * length), color);
-				default -> g.fill((int) (along * w), h - (int) (h * length), (int) (along * w) + thick, h, color);
-			}
 		}
 
 		// the dark corners: frames of growing size drawn on top of the picture, fading out with the effect

@@ -420,6 +420,21 @@ final class BlinkClient {
 			Direction face = hit.getDirection();
 			VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
 			double top = shape.isEmpty() ? 0.0 : shape.max(Direction.Axis.Y);
+			// Stairs: land ON the step that was aimed at (its own height there), not on the top of the block or in front of it
+			if (level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.StairBlock) {
+				Vec3 hp = hit.getLocation();
+				for (double inward : new double[] {0.3, 0.0, 0.5}) {
+					double sx = hp.x - face.getStepX() * inward;
+					double sz = hp.z - face.getStepZ() * inward;
+					double h = stepHeight(shape, sx - pos.getX(), sz - pos.getZ());
+					if (h >= 0.0) {
+						Vec3 onStep = fits(player, level, new Vec3(sx, pos.getY() + h, sz));
+						if (onStep != null) {
+							return onStep;
+						}
+					}
+				}
+			}
 			// Aiming at the upper half of a wall: climb on top of it.
 			if (face.getAxis() != Direction.Axis.Y && hit.getLocation().y > pos.getY() + top / 2.0) {
 				Vec3 onTop = fits(player, level, new Vec3(pos.getX() + 0.5, pos.getY() + top, pos.getZ() + 0.5));
@@ -449,6 +464,17 @@ final class BlinkClient {
 			}
 		}
 		return r;
+	}
+
+	/** The height of the block's shape right at this point of the block (0..1 each), or -1 where there is nothing: a stair step is lower than the block. */
+	private static double stepHeight(VoxelShape shape, double lx, double lz) {
+		double best = -1.0;
+		for (AABB box : shape.toAabbs()) {
+			if (lx >= box.minX - 1.0E-3 && lx <= box.maxX + 1.0E-3 && lz >= box.minZ - 1.0E-3 && lz <= box.maxZ + 1.0E-3) {
+				best = Math.max(best, box.maxY);
+			}
+		}
+		return best;
 	}
 
 	private static Vec3 fits(LocalPlayer player, ClientLevel level, Vec3 feet) {
