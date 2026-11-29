@@ -6,7 +6,6 @@
     "MouseHandlerMixin",
     "MinecraftMixin",
     "EntityMixin",
-    "PlayerModelMixin",
     "FovMixin",
     "GameRendererInvoker",
     "ModelFeatureRendererMixin",

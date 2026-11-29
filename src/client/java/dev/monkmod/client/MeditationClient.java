@@ -19,7 +19,6 @@ public final class MeditationClient {
 	static void receive(MeditationPayload payload) {
 		Minecraft mc = Minecraft.getInstance();
 		dev.monkmod.MonkMod.LOGGER.info("[meditation] received mode {} for entity {}", payload.mode(), payload.entity());
-		diagnose();
 		if (payload.mode() == 0 || mc.level == null) {
 			POSES.remove(payload.entity());
 			emote(payload.entity(), 0);
@@ -106,56 +105,25 @@ public final class MeditationClient {
 		}
 	}
 
-	private static boolean diagnosed;
-	private static final java.util.Set<String> SEEN = new java.util.HashSet<>();
-
-	/** Once: which of this mod's hooks the game really merged into its classes (a hook that was skipped is never run, and says nothing). */
-	private static void diagnose() {
-		if (diagnosed) {
-			return;
-		}
-		diagnosed = true;
-		for (Class<?> c : new Class<?>[] {net.minecraft.client.renderer.feature.ModelFeatureRenderer.class, PlayerModel.class,
-				net.minecraft.client.renderer.entity.LivingEntityRenderer.class}) {
-			StringBuilder sb = new StringBuilder();
-			for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
-				if (m.getName().contains("monk$")) {
-					sb.append(m.getName()).append(" ");
-				}
-			}
-			dev.monkmod.MonkMod.LOGGER.info("[meditation] hooks merged into {}: {}", c.getSimpleName(), sb.length() == 0 ? "NONE" : sb.toString().trim());
-		}
-	}
-
-	/** Called at the start of every model draw: logs (once each) the model and render-state classes that really reach the renderer. */
-	public static void seen(Object model, Object state, String where) {
-		if (SEEN.size() < 40 && SEEN.add(where + model.getClass().getName() + "/" + state.getClass().getName())) {
-			dev.monkmod.MonkMod.LOGGER.info("[meditation] {}: model {} state {}", where, model.getClass().getName(), state.getClass().getName());
-		}
-	}
-
-	private static boolean loggedApplied;
-	private static boolean loggedMismatch;
-
-	/** Log lines in latest.log that show where the pose gets lost: it was applied, or the model asked for another entity id. */
-	public static void trace(int stateId, int mode) {
-		if (mode != 0 && !loggedApplied) {
-			loggedApplied = true;
-			dev.monkmod.MonkMod.LOGGER.info("[meditation] pose applied to a model (render state id {}, mode {})", stateId, mode);
-		} else if (mode == 0 && !POSES.isEmpty() && !loggedMismatch) {
-			loggedMismatch = true;
-			dev.monkmod.MonkMod.LOGGER.info("[meditation] a model with render state id {} was drawn while the poses are for {}", stateId, POSES.keySet());
-		}
-	}
-
 	/** The sitting posture (the vanilla riding pose + the body lowered) is on for this player: meditating and not switched off in the settings. */
 	public static boolean sits(int entityId) {
 		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0
 				&& !emoteFor(entityId);
 	}
 
+	/** The whole body goes down: sitting with the vanilla pose, or sitting while an emote plays (the emote itself hovers, as it does floating). */
+	public static boolean lowers(int entityId) {
+		if (emoteFor(entityId)) {
+			return emoteMode == 1;
+		}
+		return sits(entityId);
+	}
+
 	/** How far the body goes down (blocks) so the thighs lie on the ground; floating it also breathes up and down a little. */
 	public static double drop(int entityId, float age) {
+		if (emoteFor(entityId)) {
+			return 0.72; // the legs of the emote lie about 0.72 blocks above the feet: this puts them on the ground
+		}
 		return 0.69 + (mode(entityId) == 2 ? Math.sin(age * 0.07) * 0.04 : 0.0);
 	}
 
