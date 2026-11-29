@@ -18,6 +18,22 @@ public final class MeditationEyes {
 	/** Entity id to {age at which the eyes started to close, age at which they started to open (-1 = still closed)}. */
 	private static final Map<Integer, float[]> STATE = new HashMap<>();
 	private static final float TICKS = 7.0F;
+	private static boolean loggedHook;
+	private static boolean loggedDraw;
+	private static boolean loggedEntered;
+
+	/** The injection point itself was reached for a meditating player (what the render looked like). */
+	public static void entered(Object model, boolean sprite, boolean outline, int id) {
+		if (!loggedEntered && MeditationClient.mode(id) != 0) {
+			loggedEntered = true;
+			note("injection reached: model " + model.getClass().getName() + ", sprite " + sprite + ", outline " + outline);
+		}
+	}
+
+	/** One line in latest.log the first time each stage is reached (to find where the eyelids get lost). */
+	public static void note(String what) {
+		dev.monkmod.MonkMod.LOGGER.info("[meditation] eyelids: {}", what);
+	}
 
 	private MeditationEyes() {
 	}
@@ -54,9 +70,17 @@ public final class MeditationEyes {
 	/** Draws the eyelids of this player, if they are (still) closing or closed. Called right after the model was drawn, with the same vertex consumer. */
 	public static void draw(PlayerModel model, AvatarRenderState state, PoseStack.Pose base, VertexConsumer vc, int light, int overlay, int color) {
 		boolean on = MeditationClient.mode(state.id) != 0 && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes;
+		if (!loggedHook && MeditationClient.mode(state.id) != 0) {
+			loggedHook = true;
+			note("hook reached for a meditating player (setting on: " + on + ", invisible: " + state.isInvisible + ")");
+		}
 		float p = progress(state.id, on, state.ageInTicks);
 		if (p <= 0.02F || state.isInvisible) {
 			return;
+		}
+		if (!loggedDraw) {
+			loggedDraw = true;
+			note("drawing (progress " + p + ")");
 		}
 		PoseStack ps = new PoseStack();
 		ps.last().set(base);

@@ -41,11 +41,15 @@ public abstract class ModelFeatureRendererMixin {
 			shift = At.Shift.AFTER, ordinal = 0), require = 0)
 	private <S> void monk$eyes(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer consumer, OutlineBufferSource outline,
 			MultiBufferSource.BufferSource buffers, CallbackInfo ci) {
+		if (submit.state() instanceof AvatarRenderState s0) {
+			dev.monkmod.client.MeditationEyes.entered(submit.model(), submit.sprite() != null, type.isOutline(), s0.id);
+		}
 		if (submit.model() instanceof PlayerModel model && submit.state() instanceof AvatarRenderState state && submit.sprite() == null && !type.isOutline()) {
 			try {
 				dev.monkmod.client.MeditationEyes.draw(model, state, submit.pose(), consumer, submit.lightCoords(), submit.overlayCoords(), submit.tintedColor());
 			} catch (RuntimeException e) {
 				// something in the model is not what this expects (a replaced model): no eyelids, no crash
+				dev.monkmod.client.MeditationEyes.note("failed: " + e);
 			}
 		}
 	}
