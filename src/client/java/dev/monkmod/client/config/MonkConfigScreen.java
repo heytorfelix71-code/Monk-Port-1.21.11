@@ -384,6 +384,11 @@ public final class MonkConfigScreen {
 				MonkConfig.Blink b = cfg.blink;
 				MonkConfig.Blink bd = def.blink;
 				list.add(logSlider("blink.range", bd.range, 1F, 29_999_984F, () -> b.range, v -> b.range = v));
+				list.add(bool("blink.paralyze", bd.paralyze, () -> b.paralyze, v -> b.paralyze = v));
+				list.add(floatSlider("blink.paralyze_seconds", bd.paralyzeSeconds, 0F, 20F, 0.5F, () -> b.paralyzeSeconds, v -> b.paralyzeSeconds = v));
+				list.add(floatSlider("blink.paralyze_max_seconds", bd.paralyzeMaxSeconds, 0F, 20F, 0.5F, () -> b.paralyzeMaxSeconds, v -> b.paralyzeMaxSeconds = v));
+				list.add(floatSlider("blink.paralyze_radius", bd.paralyzeRadius, 1F, 16F, 0.5F, () -> b.paralyzeRadius, v -> b.paralyzeRadius = v));
+				list.add(bool("blink.paralyze_bosses", bd.paralyzeBosses, () -> b.paralyzeBosses, v -> b.paralyzeBosses = v));
 				list.add(floatSlider("blink.min_range", bd.minRange, 0.5F, 16F, 0.5F, () -> b.minRange, v -> b.minRange = v));
 				list.add(intSlider("blink.cooldown", bd.cooldownTicks, 0, 400, 5, () -> b.cooldownTicks, v -> b.cooldownTicks = v));
 				list.add(floatSlider("blink.fall_damage", bd.fallDamage, 0F, 20F, 0.5F, () -> b.fallDamage, v -> b.fallDamage = v));

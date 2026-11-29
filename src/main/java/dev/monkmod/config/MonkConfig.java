@@ -129,6 +129,15 @@ public final class MonkConfig {
 		/** A quick camera effect when you blink: the view is pulled (the field of view stretches) and dark corners flash. */
 		public boolean cameraEffect = true;
 		public int cameraEffectIntensity = 5;
+		/** Mobs and players near where you arrive are paralyzed for a moment (so they can't hit you at once). */
+		public boolean paralyze = true;
+		public float paralyzeSeconds = 2.0F;
+		/** The same at the top monk level. */
+		public float paralyzeMaxSeconds = 4.0F;
+		/** How near the arrival (blocks). */
+		public float paralyzeRadius = 5.0F;
+		/** Bosses (Wither, Ender Dragon, Warden...) are paralyzed too. */
+		public boolean paralyzeBosses = false;
 		/** How much the preview line bends upward like a thrown arc (0 = straight, 100 = high arc). */
 		public int previewCurve = 35;
 		/** Translucent copy of your own player model where you will land. */
@@ -370,6 +379,9 @@ public final class MonkConfig {
 		blink.soundVolume = clamp(blink.soundVolume, 0, 100);
 		blink.teleportParticleIntensity = clamp(blink.teleportParticleIntensity, 1, 10);
 		blink.cameraEffectIntensity = clamp(blink.cameraEffectIntensity, 1, 10);
+		blink.paralyzeSeconds = Math.max(0F, Math.min(60F, blink.paralyzeSeconds));
+		blink.paralyzeMaxSeconds = Math.max(0F, Math.min(60F, blink.paralyzeMaxSeconds));
+		blink.paralyzeRadius = Math.max(1F, Math.min(32F, blink.paralyzeRadius));
 		if (configVersion >= 2 && configVersion < 3) {
 			// 2.9.0: the blink goes up to 5000 blocks; whoever had the old maximum gets the new one
 			if (blink.range >= 255F) {

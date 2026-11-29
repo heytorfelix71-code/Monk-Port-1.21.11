@@ -430,6 +430,7 @@ public final class MonkNetwork {
 		// sees or hears the blink (only the player moving).
 		Vec3 from = player.position();
 		player.teleportTo(target.x, target.y, target.z);
+		dev.monkmod.logic.MonkParalysis.around(player, target); // whoever is next to the arrival can't hit you at once
 		if (ServerPlayNetworking.canSend(player, BlinkDonePayload.TYPE)) {
 			ServerPlayNetworking.send(player, new BlinkDonePayload(from.x, from.y, from.z, target.x, target.y, target.z));
 		}

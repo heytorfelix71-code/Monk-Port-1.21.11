@@ -825,5 +825,15 @@
   "monk.config.gameplay.resilience_damage": "Toughness: less damage",
   "monk.config.gameplay.resilience_damage.desc": "Share of the damage taken less at the full level, without armor (0.2 = 20% less, even from what ignores armor, like the Warden's sonic boom).",
   "monk.config.gameplay.resilience_knockback": "Toughness: knockback resistance",
-  "monk.config.gameplay.resilience_knockback.desc": "Knockback resistance added at the full level, without armor (0.3 = 30%)."
+  "monk.config.gameplay.resilience_knockback.desc": "Knockback resistance added at the full level, without armor (0.3 = 30%).",
+  "monk.config.blink.paralyze": "Paralyze near the arrival",
+  "monk.config.blink.paralyze.desc": "Mobs and players near where you arrive are paralyzed for a moment, so they can't hit you the instant you appear behind them. A paralyzed mob doesn't even see you.",
+  "monk.config.blink.paralyze_seconds": "Paralysis: seconds",
+  "monk.config.blink.paralyze_seconds.desc": "How long they stay paralyzed (2 by default).",
+  "monk.config.blink.paralyze_max_seconds": "Paralysis: seconds at the top level",
+  "monk.config.blink.paralyze_max_seconds.desc": "How long at the top monk level (4 by default).",
+  "monk.config.blink.paralyze_radius": "Paralysis: radius",
+  "monk.config.blink.paralyze_radius.desc": "How near the arrival spot, in blocks.",
+  "monk.config.blink.paralyze_bosses": "Paralysis: also bosses",
+  "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden and other bosses are paralyzed too (off by default)."
 }
