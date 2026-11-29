@@ -155,7 +155,7 @@ public final class MeditationEyes {
 		}
 		float eased = p * p * (3.0F - 2.0F * p);
 		for (ModelPart part : parts) {
-			part.yScale *= 1.0F - 0.95F * eased;
+			part.yScale += (1.0F - part.yScale) * eased; // the pack's own blink: its blink value (0 = open, 1 = shut) is the height of these parts
 		}
 	}
 }
