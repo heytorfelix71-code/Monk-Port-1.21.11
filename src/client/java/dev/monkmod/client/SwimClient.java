@@ -2,27 +2,51 @@ package dev.monkmod.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.phys.Vec3;
 
 import dev.monkmod.ability.PassiveAbilities;
 import dev.monkmod.level.AbilitySet;
 
 /**
- * Monk swimming (water breathing abilities): faster swimming and no sinking. Sneak makes you go down
- * until you press jump once; then you stay at that depth again. Pure movement, no potion effect.
+ * Monk swimming (water breathing abilities): faster swimming and "never sink".
+ * Never sink is switched ON by double-tapping jump (one tap is enough for a monk with the fly ability, whose double tap starts flying;
+ * that monk also gets it automatically on entering the water). One tap of sneak switches it OFF (you sink while it is off) and only jump
+ * switches it on again. It also goes off when half of the body is out of the water. Pure movement, no potion effect.
  */
 final class SwimClient {
-	private static boolean sinking;
+	/** Two jump presses closer than this many ticks are a double tap. */
+	private static final int DOUBLE_TAP_TICKS = 7;
+
+	private static boolean holding;
+	/** After sneak (or a high dive) the fly-ability monk doesn't get it automatically again until jump is pressed. */
+	private static boolean autoBlocked;
 	private static double anchorY = Double.NaN;
 	private static boolean jumpWasDown;
 	private static boolean sneakWasDown;
+	private static long ticks;
+	private static long lastJumpPress = -1000;
 
 	private SwimClient() {
 	}
 
-	/** After a high dive: keep going down until jump is pressed. */
+	/** After a high dive: you go down and never-sink stays off until you switch it on. */
 	static void startSinking() {
-		sinking = true;
+		setHolding(false);
+		autoBlocked = true;
+	}
+
+	private static void setHolding(boolean on) {
+		if (holding == on) {
+			return;
+		}
+		holding = on;
+		anchorY = Double.NaN;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) {
+			mc.player.displayClientMessage(Component.translatable(on ? "monk.swim.hold_on" : "monk.swim.hold_off"), true);
+		}
 	}
 
 	private static PassiveAbilities.WaterBreathing ability() {
@@ -36,6 +60,7 @@ final class SwimClient {
 		if (player == null || client.isPaused()) {
 			return;
 		}
+		ticks++;
 		boolean jump = client.options.keyJump.isDown();
 		boolean jumpPressed = jump && !jumpWasDown;
 		jumpWasDown = jump;
@@ -44,7 +69,8 @@ final class SwimClient {
 		boolean sneakPressed = sneak && !sneakWasDown;
 		sneakWasDown = sneak;
 		if (ability == null || !player.isInWater() || player.isPassenger() || player.getAbilities().flying || player.isSpectator()) {
-			sinking = false;
+			holding = false;
+			autoBlocked = false;
 			anchorY = Double.NaN;
 			dev.monkmod.logic.MonkHooks.clientLetGo = false;
 			return;
@@ -66,13 +92,39 @@ final class SwimClient {
 		}
 
 		if (ability.params().getBool("hold_depth")) {
-			// Shift sinks only while it is held; jump (space) never sinks. No toggle: let go of Shift and you hold your depth again.
-			sinking = sneak && !jump;
-			dev.monkmod.logic.MonkHooks.clientLetGo = sinking;
-			if (sinking && !jump && !player.onGround() && water.sinkSpeed > 0) {
-				motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
+			// at least half of the body in the water, or it is not "swimming" any more: the ability switches off
+			boolean deep = player.getFluidHeight(FluidTags.WATER) >= player.getBbHeight() * 0.5;
+			boolean flyMonk = ClientMonkState.abilities().has("fly");
+			if (!deep) {
+				holding = false;
+				autoBlocked = false;
+				anchorY = Double.NaN;
+			} else {
+				if (sneakPressed) {
+					setHolding(false); // one tap of sneak: you sink again
+					autoBlocked = true;
+				}
+				if (jumpPressed) {
+					if (flyMonk) {
+						autoBlocked = false;
+						setHolding(true);
+					} else if (ticks - lastJumpPress <= DOUBLE_TAP_TICKS) {
+						lastJumpPress = -1000;
+						setHolding(true);
+					} else {
+						lastJumpPress = ticks;
+					}
+				}
+				if (flyMonk && !autoBlocked && !holding && !sneak) {
+					setHolding(true); // with the fly ability it is automatic, as it always was
+				}
 			}
-			if (sinking || jump || player.isSwimming() || player.onGround()) {
+			dev.monkmod.logic.MonkHooks.clientLetGo = !holding;
+			if (!holding) {
+				if (sneak && !jump && !player.onGround() && water.sinkSpeed > 0) {
+					motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
+				}
+			} else if (jump || player.isSwimming() || player.onGround()) {
 				anchorY = player.getY(); // moving on purpose: follow
 			} else {
 				if (Double.isNaN(anchorY)) {
