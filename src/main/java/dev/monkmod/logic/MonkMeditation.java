@@ -139,8 +139,8 @@ public final class MonkMeditation {
 				}
 			}
 		} else if (s.sitting) {
-			// a seated monk who then leaves the keys alone long enough floats up from the seat
-			s.idle = sneak ? 0 : s.idle + 1;
+			// sitting on the ground and floating are two different meditations: a seated monk NEVER floats up from the seat (only a standing, idle one does)
+			s.idle = 0;
 		}
 
 		if (!s.floating && g.meditationFloat && data.level() >= g.meditationFloatLevel && s.idle >= threshold(g, s) && p.onGround()
@@ -170,6 +170,9 @@ public final class MonkMeditation {
 		if (mode == 1) {
 			int top = Math.max(1, MonkConfigManager.table().maxLevel());
 			lift = (float) (Math.max(0.0F, MonkConfigManager.config().gameplay.meditationSitLiftMax) * Math.min(1.0, MonkAttachments.data(p).level() / (double) top));
+		}
+		if (changed && mode == 1) {
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] sitting: hover {} blocks (level {})", lift, MonkAttachments.data(p).level());
 		}
 		MeditationPayload payload = new MeditationPayload(p.getId(), mode, lift);
 		for (ServerPlayer other : PlayerLookup.tracking(p)) {

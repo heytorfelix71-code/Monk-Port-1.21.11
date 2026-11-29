@@ -88,12 +88,12 @@ public final class MeditationEyes {
 		model.head.translateAndRotate(ps);
 		PoseStack.Pose pose = ps.last();
 		float eased = p * p * (3.0F - 2.0F * p);
-		float top = -4.5F; // the head spans y -8 (top) to 0 (chin); the eyes of a skin are in rows 4 and 5
-		float bottom = top + 2.4F * eased;
-		float z = -4.6F; // a little in front of the face (and of the 3D eyes of face packs)
+		float top = -4.9F; // the head spans y -8 (top) to 0 (chin); the eyes of a skin are in rows 4 and 5
+		float bottom = top + 3.0F * eased;
+		float z = -5.3F; // a little in front of the face (and of the 3D eyes of face packs)
 		for (int side = -1; side <= 1; side += 2) {
-			float x0 = side * 0.5F;
-			float x1 = side * 3.5F;
+			float x0 = side * 0.2F;
+			float x1 = side * 3.9F;
 			quad(vc, pose, x0, x1, top, bottom, z, 10.5F, 14.5F, light, overlay, color); // the skin
 			if (p > 0.3F) { // the lash line on the lower edge
 				quad(vc, pose, x0, x1, bottom - 0.4F, bottom, z - 0.02F, 12.5F, 3.5F, light, overlay, color);
