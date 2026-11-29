@@ -1,0 +1,39 @@
+package dev.monkmod.mixin.client;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.Avatar;
+
+import dev.monkmod.client.MeditationClient;
+
+/**
+ * Meditation, the way animation packs and mods (Fresh Animations / EMF, Emotecraft, Player Animation Library...) cannot undo: the render state says
+ * "sitting" (the game's riding pose, which those packs animate too) and the whole body is moved down, since the rider is normally lifted by a seat.
+ * MeditationClient then puts the cross-legged pose over it when nothing replaces the model.
+ */
+@Mixin(value = AvatarRenderer.class, priority = 10000)
+public abstract class AvatarRendererMixin {
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"),
+			require = 0)
+	private void monk$sit(Avatar entity, AvatarRenderState state, float partial, CallbackInfo ci) {
+		if (MeditationClient.sits(entity.getId())) {
+			state.isPassenger = true;
+			state.isCrouching = false;
+		}
+	}
+
+	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"),
+			require = 0)
+	private void monk$lower(AvatarRenderState state, PoseStack poseStack, float bodyRot, float scale, CallbackInfo ci) {
+		if (MeditationClient.sits(state.id)) {
+			poseStack.translate(0.0, -MeditationClient.drop(state.id, state.ageInTicks), 0.0);
+		}
+	}
+}

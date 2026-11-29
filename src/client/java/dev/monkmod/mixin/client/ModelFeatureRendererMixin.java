@@ -24,6 +24,14 @@ import dev.monkmod.client.MeditationClient;
  */
 @Mixin(value = ModelFeatureRenderer.class, priority = 10000)
 public abstract class ModelFeatureRendererMixin {
+	@Inject(method = "renderModel", at = @At("HEAD"), require = 0)
+	private <S> void monk$seen(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer consumer, OutlineBufferSource outline,
+			MultiBufferSource.BufferSource buffers, CallbackInfo ci) {
+		if (submit.state() instanceof AvatarRenderState) {
+			MeditationClient.seen(submit.model(), submit.state(), "renderModel");
+		}
+	}
+
 	@Inject(method = "renderModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V", shift = At.Shift.AFTER),
 			require = 0)
 	private <S> void monk$meditate(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer consumer, OutlineBufferSource outline,
@@ -31,7 +39,7 @@ public abstract class ModelFeatureRendererMixin {
 		if (submit.model() instanceof PlayerModel model && submit.state() instanceof AvatarRenderState state) {
 			int mode = MeditationClient.mode(state.id);
 			MeditationClient.trace(state.id, mode);
-			if (mode != 0) {
+			if (mode != 0 && !MeditationClient.emoteFor(state.id)) {
 				MeditationClient.pose(model, mode, state.ageInTicks);
 			}
 		}

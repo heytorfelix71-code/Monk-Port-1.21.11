@@ -26,6 +26,8 @@ import dev.monkmod.network.MeditationPayload;
 public final class MonkMeditation {
 	/** The scoreboard tag of a floating player: saved with them, so a crash can never leave someone without gravity. */
 	private static final String TAG = "monk_floating";
+	/** Blocks per tick of the way down after floating (slow falling alone was about half of this). */
+	private static final double DESCENT = 0.16;
 
 	private static final class State {
 		boolean wasSneak;
@@ -40,6 +42,8 @@ public final class MonkMeditation {
 		boolean floating;
 		double baseY;
 		boolean warned;
+		/** Ticks left of the quicker descent after floating. */
+		int descend;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -57,6 +61,19 @@ public final class MonkMeditation {
 	public static void tick(ServerPlayer p, MonkData data) {
 		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
 		State s = STATES.computeIfAbsent(p.getUUID(), u -> new State());
+		if (s.descend > 0) { // coming down from the float: faster than slow falling, until the ground (or water, flying...)
+			if (p.onGround() || p.isInWater() || p.isInLava() || p.getAbilities().flying || p.isFallFlying() || p.isPassenger()) {
+				s.descend = 0;
+			} else {
+				s.descend--;
+				p.resetFallDistance();
+				net.minecraft.world.phys.Vec3 v = p.getDeltaMovement();
+				if (v.y > -DESCENT) {
+					p.setDeltaMovement(v.x, -DESCENT, v.z);
+					p.hurtMarked = true;
+				}
+			}
+		}
 		if (!g.meditationPose && !g.meditationFloat) {
 			if (s.floating || s.sitting || s.mode != 0) {
 				end(p, s);
@@ -164,7 +181,8 @@ public final class MonkMeditation {
 			s.floating = false;
 			p.setNoGravity(false);
 			p.resetFallDistance();
-			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 140, 0, false, false, false));
+			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 140, 0, false, false, false)); // the landing stays harmless
+			s.descend = 100;
 		}
 		p.removeTag(TAG);
 		s.sitting = false;

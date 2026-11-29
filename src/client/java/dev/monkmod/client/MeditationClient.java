@@ -19,15 +19,91 @@ public final class MeditationClient {
 	static void receive(MeditationPayload payload) {
 		Minecraft mc = Minecraft.getInstance();
 		dev.monkmod.MonkMod.LOGGER.info("[meditation] received mode {} for entity {}", payload.mode(), payload.entity());
+		diagnose();
 		if (payload.mode() == 0 || mc.level == null) {
 			POSES.remove(payload.entity());
+			emote(payload.entity(), 0);
 			return;
 		}
 		POSES.put(payload.entity(), new long[] {payload.mode(), mc.level.getGameTime() + 100});
+		emote(payload.entity(), payload.mode());
 	}
 
 	static void reset() {
 		POSES.clear();
+		emoteMode = 0;
+	}
+
+	/** 0 = no Emotecraft emote started by this mod for the local player, else the meditation mode it was started for. */
+	private static int emoteMode;
+	private static boolean emoteBroken;
+
+	/** The local player's meditation is shown by an Emotecraft emote (so this mod's own pose and lowering stay out of the way). */
+	public static boolean emoteFor(int entityId) {
+		Minecraft mc = Minecraft.getInstance();
+		return emoteMode != 0 && mc.player != null && mc.player.getId() == entityId;
+	}
+
+	/**
+	 * Plays (and stops) the Emotecraft emote named in the settings for the local player's meditation. Emotecraft is reached by reflection so it
+	 * stays optional; whatever goes wrong (no Emotecraft, no emote with that name) leaves this mod's own pose in charge.
+	 */
+	private static void emote(int entityId, int mode) {
+		Minecraft mc = Minecraft.getInstance();
+		if (emoteBroken || mc.player == null || mc.player.getId() != entityId) {
+			return;
+		}
+		if (mode == emoteMode) {
+			return;
+		}
+		try {
+			Class<?> api = Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI");
+			if (emoteMode != 0) {
+				api.getMethod("stopEmote").invoke(null);
+				emoteMode = 0;
+			}
+			if (mode == 0) {
+				return;
+			}
+			dev.monkmod.config.MonkConfig.Gameplay g = dev.monkmod.config.MonkConfigManager.config().gameplay;
+			String wanted = (mode == 2 ? g.meditationEmoteFloat : g.meditationEmoteSit);
+			if (wanted == null || wanted.isBlank()
+					|| g.meditationAnimation != dev.monkmod.config.MonkConfig.AnimationMode.OWN) {
+				return;
+			}
+			wanted = wanted.trim().toLowerCase(java.util.Locale.ROOT);
+			Object best = null;
+			String bestName = null;
+			for (Object anim : (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null)) {
+				String name = String.valueOf(anim.getClass().getMethod("getNameOrId").invoke(anim)).toLowerCase(java.util.Locale.ROOT);
+				if (name.equals(wanted)) {
+					best = anim;
+					break;
+				}
+				boolean all = true;
+				for (String word : wanted.split("\\s+")) {
+					all &= name.contains(word);
+				}
+				if (all && (bestName == null || name.length() < bestName.length())) {
+					best = anim;
+					bestName = name;
+				}
+			}
+			if (best == null) {
+				dev.monkmod.MonkMod.LOGGER.info("[meditation] no Emotecraft emote called \"{}\" (the pose of this mod is used)", wanted);
+				return;
+			}
+			Object played = api.getMethod("playEmote", best.getClass()).invoke(null, best);
+			if (Boolean.TRUE.equals(played)) {
+				emoteMode = mode;
+				dev.monkmod.MonkMod.LOGGER.info("[meditation] playing the Emotecraft emote \"{}\"", wanted);
+			}
+		} catch (ClassNotFoundException e) {
+			emoteBroken = true; // no Emotecraft
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			emoteBroken = true;
+			dev.monkmod.MonkMod.LOGGER.warn("[meditation] the Emotecraft emote could not be played: {}", e.toString());
+		}
 	}
 
 	private static boolean diagnosed;
@@ -70,6 +146,17 @@ public final class MeditationClient {
 			loggedMismatch = true;
 			dev.monkmod.MonkMod.LOGGER.info("[meditation] a model with render state id {} was drawn while the poses are for {}", stateId, POSES.keySet());
 		}
+	}
+
+	/** The sitting posture (the vanilla riding pose + the body lowered) is on for this player: meditating and not switched off in the settings. */
+	public static boolean sits(int entityId) {
+		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0
+				&& !emoteFor(entityId);
+	}
+
+	/** How far the body goes down (blocks) so the thighs lie on the ground; floating it also breathes up and down a little. */
+	public static double drop(int entityId, float age) {
+		return 0.69 + (mode(entityId) == 2 ? Math.sin(age * 0.07) * 0.04 : 0.0);
 	}
 
 	/** 0 = not meditating, 1 = sitting, 2 = floating. */
@@ -122,7 +209,7 @@ public final class MeditationClient {
 		flat(m.rightLeg, -1.9F, 0.0F);
 		flat(m.leftLeg, 1.9F, 0.0F);
 		m.head.xRot = Math.max(-0.4F, Math.min(0.4F, m.head.xRot)); // the head still looks around (a little)
-		float lower = 11.0F + (mode == 2 ? (float) Math.sin(age * 0.07F) * 0.6F : 0.0F);
+		float lower = 0.0F; // the whole body goes down in AvatarRendererMixin
 		m.body.y = lower;
 		m.body.xRot = 0.0F;
 		m.body.yRot = 0.0F;

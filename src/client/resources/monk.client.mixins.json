@@ -9,7 +9,8 @@
     "PlayerModelMixin",
     "FovMixin",
     "GameRendererInvoker",
-    "ModelFeatureRendererMixin"
+    "ModelFeatureRendererMixin",
+    "AvatarRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
