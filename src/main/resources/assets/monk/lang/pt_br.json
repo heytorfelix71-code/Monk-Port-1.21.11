@@ -644,6 +644,8 @@
   "monk.config.water.let_go_columns.desc": "Depois de agachar, as colunas de bolhas dos blocos de magma te puxam para baixo normalmente.",
   "monk.config.water.sink_speed": "Velocidade de afundar",
   "monk.config.water.sink_speed.desc": "Velocidade extra para baixo enquanto você está solto (0 = só a gravidade normal da água).",
+  "monk.config.water.dive_speed": "Velocidade de mergulho",
+  "monk.config.water.dive_speed.desc": "Empurrão extra para baixo enquanto você nada olhando para baixo (0 = normal do jogo). Quanto mais você olha para baixo, mais forte; olhando direto para baixo ele também segura o avanço para frente, e você desce reto até o fundo.",
   "monk.config.gameplay.back_dodge": "Desviar pelas costas",
   "monk.config.gameplay.back_dodge.desc": "Desligado: flechas e outros projéteis pelas costas sempre te acertam, em todos os níveis (vale mais que a opção de cada nível).",
   "monk.config.gameplay.back_catch": "Pegar projéteis pelas costas",

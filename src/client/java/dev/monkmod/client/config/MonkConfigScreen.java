@@ -406,6 +406,7 @@ public final class MonkConfigScreen {
 				list.add(bool("water.let_go_currents", wd.letGoCurrents, () -> w.letGoCurrents, v -> w.letGoCurrents = v));
 				list.add(bool("water.let_go_columns", wd.letGoColumns, () -> w.letGoColumns, v -> w.letGoColumns = v));
 				list.add(floatSlider("water.sink_speed", wd.sinkSpeed, 0F, 0.3F, 0.01F, () -> w.sinkSpeed, v -> w.sinkSpeed = v));
+				list.add(floatSlider("water.dive_speed", wd.diveSpeed, 0F, 0.3F, 0.01F, () -> w.diveSpeed, v -> w.diveSpeed = v));
 			}
 			case "catch_arrows" -> {
 				MonkConfig.Gameplay gp = cfg.gameplay;

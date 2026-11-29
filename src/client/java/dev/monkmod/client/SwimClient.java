@@ -91,6 +91,17 @@ final class SwimClient {
 			motion = new Vec3(motion.x, Math.min(0.6, motion.y + up), motion.z);
 		}
 
+		// Diving: swimming while looking down pushes you down harder, and the more you look down the less you drift forward
+		// (looking straight down you go straight down; look a little down and you still move forward as you dive)
+		if (water.diveSpeed > 0 && player.isSwimming() && !jump) {
+			double pitch = player.getLookAngle().y;
+			if (pitch < -0.3) {
+				double t = Math.min(1.0, (-pitch - 0.3) / 0.7);
+				double drift = 1.0 - 0.2 * t * t;
+				motion = new Vec3(motion.x * drift, Math.max(-0.8, motion.y - water.diveSpeed * (0.3 + 0.7 * t)), motion.z * drift);
+			}
+		}
+
 		if (ability.params().getBool("hold_depth")) {
 			// at least half of the body in the water, or it is not "swimming" any more: the ability switches off
 			boolean deep = player.getFluidHeight(FluidTags.WATER) >= player.getBbHeight() * 0.5;
