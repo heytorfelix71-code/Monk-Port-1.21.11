@@ -211,7 +211,9 @@ public final class MonkTypes {
 				ofInt("platform_seconds", 30, 0, 3600, "A platform disappears this many seconds after the last one left it; while someone is on it, it stays (0 = it stays forever)."),
 				ofBool("safe_arrival", true, "Whatever comes through a door gets a few seconds of slow falling and fire resistance, so a fall or lava never kills it."));
 		ability("mob_sense", "See mobs through walls (red = hostile, blue = passive). Toggle with its key (. by default); off at the start.", p -> new SimpleAbility("mob_sense", p));
-		ability("tame_animals", "Pet animals to calm them or make them fall in love.", p -> new SimpleAbility("tame_animals", p));
+		ability("tame_animals", "Pet animals to calm them or make them fall in love (right click, or two left clicks, with an empty hand).", p -> new SimpleAbility("tame_animals", p),
+				ofBool("left_double_click", true, "Two left clicks in a row on the same animal, with an empty hand, pet it too (a single left click with an empty hand then doesn't hurt animals)."),
+				ofInt("double_click_ticks", 10, 2, 60, "How close the two left clicks must be, in ticks (10 = half a second)."));
 		ability("water_walking", "Walk on water (sneak to sink).", p -> new SimpleAbility("water_walking", p),
 				ofFloat("height", 0.89, 0.6, 1.0, "Height of your feet above the bottom of the water block (0.89 = right on the surface, 1 = one pixel above)."),
 				ofBool("lift", true, "Walking in from the shore or dropping in from low height puts you back on the surface."),

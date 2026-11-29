@@ -190,8 +190,9 @@ public final class FarTeleport {
 						}
 						for (int yy = top; yy >= bottom; yy--) {
 							Vec3 at = new Vec3(cx + dx + 0.5, yy, cz + dz + 0.5);
-							if (fits(level, p, at, groundOnly)) {
-								return at;
+							Vec3 stood = stand(level, p, at, groundOnly);
+							if (stood != null) {
+								return stood;
 							}
 						}
 					}
@@ -228,14 +229,16 @@ public final class FarTeleport {
 			int from = (int) Math.max(level.getMinY() + 1, Math.min(level.getMaxY() - 2, y));
 			for (int yy = from; yy >= level.getMinY() + 1; yy--) {
 				Vec3 at = new Vec3(cx + 0.5, yy, cz + 0.5);
-				if (fits(level, p, at, groundOnly)) {
-					return at;
+				Vec3 stood = stand(level, p, at, groundOnly);
+				if (stood != null) {
+					return stood;
 				}
 			}
 			for (int yy = from + 1; yy <= level.getMaxY() - 2; yy++) {
 				Vec3 at = new Vec3(cx + 0.5, yy, cz + 0.5);
-				if (fits(level, p, at, groundOnly)) {
-					return at;
+				Vec3 stood = stand(level, p, at, groundOnly);
+				if (stood != null) {
+					return stood;
 				}
 			}
 			return null;
@@ -251,11 +254,33 @@ public final class FarTeleport {
 					int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, px, pz);
 					for (int yy = top; yy <= Math.min(level.getMaxY() - 2, top + 6); yy++) {
 						Vec3 at = new Vec3(px + 0.5, yy, pz + 0.5);
-						if (fits(level, p, at, groundOnly)) {
-							return at;
+						Vec3 stood = stand(level, p, at, groundOnly);
+						if (stood != null) {
+							return stood;
 						}
 					}
 				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A spot to stand on at this height, or settled down just below it: the feet must fit, and with groundOnly something must be under them.
+	 * Thin floors (trapdoors, carpets, slabs, snow) sit lower than the 0.6 blocks the ground check reaches from a whole-number height, so the
+	 * spot is lowered in small steps until it rests on them. Null when there is no such spot.
+	 */
+	private static Vec3 stand(ServerLevel level, ServerPlayer p, Vec3 at, boolean groundOnly) {
+		AABB box = p.getBoundingBox().move(at.subtract(p.position()));
+		if (!level.noCollision(p, box)) {
+			return null;
+		}
+		if (!groundOnly || hasGround(p, level, box)) {
+			return at;
+		}
+		for (int i = 1; i <= 16; i++) { // up to one block, in 1/16 steps
+			if (!level.noCollision(p, box.move(0, -i / 16.0, 0))) {
+				return at.add(0, -(i - 1) / 16.0, 0);
 			}
 		}
 		return null;

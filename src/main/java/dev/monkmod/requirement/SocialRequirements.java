@@ -57,7 +57,7 @@ public final class SocialRequirements {
 				return null;
 			}
 			MonkInteractions.calmCreeper(target);
-			MonkInteractions.say(player, target, "monk.blush");
+			MonkInteractions.plea(player, target);
 			grant(player, data);
 			return InteractionResult.SUCCESS;
 		}

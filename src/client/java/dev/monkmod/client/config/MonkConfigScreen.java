@@ -371,6 +371,12 @@ public final class MonkConfigScreen {
 				list.add(intSlider("blink.climb_height", bd.climbHeight, 0, 255, 1, () -> b.climbHeight, v -> b.climbHeight = v));
 				list.add(intSlider("blink.ground_depth", bd.groundSearchDepth, 0, 64, 1, () -> b.groundSearchDepth, v -> b.groundSearchDepth = v));
 			}
+			case "kiss_creeper" -> {
+				MonkConfig.Gameplay gk = cfg.gameplay;
+				list.add(Option.<String>createBuilder().name(t("gameplay.plea_message")).description(d("gameplay.plea_message"))
+						.binding(def.gameplay.pleaMessage, () -> gk.pleaMessage, v -> gk.pleaMessage = v)
+						.controller(StringControllerBuilder::create).build());
+			}
 			case "blindness" -> {
 				MonkConfig.Gameplay g = cfg.gameplay;
 				list.add(bool("blindness.none", def.gameplay.noBlindness, () -> g.noBlindness, v -> g.noBlindness = v));

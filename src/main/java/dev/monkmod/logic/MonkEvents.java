@@ -89,6 +89,7 @@ public final class MonkEvents {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			MonkPlayers.remove(handler.getPlayer());
 			dev.monkmod.network.MonkNetwork.forget(handler.getPlayer());
+			LAST_CLICK.remove(handler.getPlayer().getUUID());
 		});
 		ServerPlayerEvents.JOIN.register(MonkLogic::resync);
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> MonkLogic.resync(newPlayer));
@@ -133,6 +134,12 @@ public final class MonkEvents {
 			return true;
 		});
 
+		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || sp.isSpectator() || hand != InteractionHand.MAIN_HAND) {
+				return InteractionResult.PASS;
+			}
+			return onLeftClickAnimal(sp, entity);
+		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide() || !(player instanceof ServerPlayer sp) || sp.isSpectator()) {
 				return InteractionResult.PASS;
@@ -240,25 +247,56 @@ public final class MonkEvents {
 		}
 		AbilitySet abilities = state.abilities();
 		if (target.getType() == EntityType.CREEPER && abilities.has("kiss_creeper") && !MonkAttachments.isCalmed(target)) {
-			MonkInteractions.say(player, target, "monk.blush");
+			MonkInteractions.plea(player, target);
 			MonkInteractions.calmCreeper(target);
 			return InteractionResult.SUCCESS;
 		}
 		if (target instanceof Animal animal && abilities.has("tame_animals")) {
-			boolean fleeing = animal.getLastHurtByMob() != null;
-			if (fleeing) {
-				animal.setLastHurtByMob(null);
-				animal.getNavigation().stop();
-				MonkInteractions.say(player, target, "monk.heart");
-				return InteractionResult.SUCCESS;
-			}
-			if (!animal.isInLove() && animal.getAge() == 0 && animal.canFallInLove()) {
-				animal.setInLove(player);
-				MonkInteractions.say(player, target, "monk.heart");
-				return InteractionResult.SUCCESS;
-			}
+			return pet(player, animal);
 		}
 		return InteractionResult.PASS;
+	}
+
+	/** Petting an animal (Tame Animals): calms one that flees, or makes a grown one fall in love. PASS when nothing happened. */
+	private static InteractionResult pet(ServerPlayer player, Animal animal) {
+		if (animal.getLastHurtByMob() != null) {
+			animal.setLastHurtByMob(null);
+			animal.getNavigation().stop();
+			MonkInteractions.say(player, animal, "monk.heart");
+			return InteractionResult.SUCCESS;
+		}
+		if (!animal.isInLove() && animal.getAge() == 0 && animal.canFallInLove()) {
+			animal.setInLove(player);
+			MonkInteractions.say(player, animal, "monk.heart");
+			return InteractionResult.SUCCESS;
+		}
+		return InteractionResult.PASS;
+	}
+
+	/** Last left click of each player on an animal: [entity id, server tick]. */
+	private static final java.util.Map<java.util.UUID, int[]> LAST_CLICK = new java.util.HashMap<>();
+
+	/**
+	 * Tame Animals with the left mouse button: two clicks in a row on the same animal (empty hand) pet it. The first click is
+	 * swallowed, so it doesn't hurt the animal.
+	 */
+	private static InteractionResult onLeftClickAnimal(ServerPlayer player, Entity target) {
+		if (!(target instanceof Animal animal) || !player.getMainHandItem().isEmpty()) {
+			return InteractionResult.PASS;
+		}
+		dev.monkmod.ability.SimpleAbility ability = MonkPlayers.get(player).abilities().get("tame_animals", dev.monkmod.ability.SimpleAbility.class);
+		if (ability == null || !ability.params().getBool("left_double_click")) {
+			return InteractionResult.PASS;
+		}
+		int tick = player.level().getServer().getTickCount();
+		int[] last = LAST_CLICK.get(player.getUUID());
+		if (last != null && last[0] == animal.getId() && tick - last[1] <= Math.max(2, ability.params().getInt("double_click_ticks"))) {
+			LAST_CLICK.remove(player.getUUID());
+			pet(player, animal);
+		} else {
+			LAST_CLICK.put(player.getUUID(), new int[] {animal.getId(), tick});
+		}
+		return InteractionResult.FAIL;
 	}
 
 	private static void trackSkeletonArrow(Entity arrow) {

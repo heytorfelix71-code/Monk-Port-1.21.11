@@ -214,6 +214,11 @@ public final class MonkConfig {
 
 	public static final class Gameplay {
 		public boolean announceLevelUps = true;
+		/**
+		 * What the creeper says after the Gentle Plea ("please don't explode"). Empty = the built-in text, translated into the language of each
+		 * player. Your own text is shown as it is; to have one per language write "en_us=Please...|pt_br=Por favor..." (the first one is the fallback).
+		 */
+		public String pleaMessage = "";
 		/** The "Blindness" level gives no blindness at all. */
 		public boolean noBlindness = false;
 		/** Catch Arrows: dodge projectiles coming from behind. Off = for every level, whatever levels.json says. */
@@ -268,6 +273,13 @@ public final class MonkConfig {
 		if (performance == null) performance = new Performance();
 		if (flight == null) flight = new Flight();
 		if (water == null) water = new Water();
+		if (gameplay.pleaMessage == null) {
+			gameplay.pleaMessage = "";
+		}
+		gameplay.pleaMessage = gameplay.pleaMessage.replaceAll("\\p{Cntrl}", " ").trim();
+		if (gameplay.pleaMessage.length() > 400) {
+			gameplay.pleaMessage = gameplay.pleaMessage.substring(0, 400);
+		}
 		if (water.sneakMode == null) water.sneakMode = SneakMode.TAP;
 		water.sinkSpeed = Math.max(0F, Math.min(1F, water.sinkSpeed));
 		water.diveSpeed = Math.max(0F, Math.min(0.3F, water.diveSpeed));
