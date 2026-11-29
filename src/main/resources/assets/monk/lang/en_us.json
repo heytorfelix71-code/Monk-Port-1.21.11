@@ -844,7 +844,7 @@
   "monk.config.blink.invulnerable_seconds": "Untouchable after blinking: seconds",
   "monk.config.blink.invulnerable_seconds.desc": "After a blink nothing can hurt you for this long: sonic booms, explosions, dragon breath, wither skulls, ghast fireballs, arrows... (1 by default; 0 = off).",
   "monk.config.gameplay.meditation_emote_sit": "Meditation emote (sitting)",
-  "monk.config.gameplay.meditation_emote_sit.desc": "Name of an Emotecraft emote to play while you sit in meditation. Empty = the pose of this mod. Needs Emotecraft; a name that does not exist does nothing.",
+  "monk.config.gameplay.meditation_emote_sit.desc": "Name (as shown in Emotecraft, not the file name) of the emote to play while you sit in meditation (\"Meditation (sit)\" by default). Empty = the pose of this mod. Needs Emotecraft.",
   "monk.config.gameplay.meditation_emote_float": "Meditation emote (floating)",
-  "monk.config.gameplay.meditation_emote_float.desc": "Name of an Emotecraft emote to play while you float in meditation (\"meditation fly\" by default). Empty = the pose of this mod. Needs Emotecraft."
+  "monk.config.gameplay.meditation_emote_float.desc": "Name of an Emotecraft emote to play while you float in meditation (\"Meditation\" by default). Empty = the pose of this mod. Needs Emotecraft."
 }

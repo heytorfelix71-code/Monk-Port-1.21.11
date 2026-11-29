@@ -261,9 +261,9 @@ public final class MonkConfig {
 		public AnimationMode meditationAnimation = AnimationMode.OWN;
 		public int meditationSitSeconds = 3;
 		/** Name of an Emotecraft emote to play while sitting in meditation (empty = the pose of this mod). Needs Emotecraft; an unknown name does nothing. */
-		public String meditationEmoteSit = "";
+		public String meditationEmoteSit = "Meditation (sit)";
 		/** Name of an Emotecraft emote to play while floating in meditation (empty = the pose of this mod). */
-		public String meditationEmoteFloat = "meditation fly";
+		public String meditationEmoteFloat = "Meditation";
 		/** From the level below, a monk who does not play for a few minutes floats in meditation until they play again. */
 		public boolean meditationFloat = true;
 		public int meditationFloatLevel = 20;
@@ -335,6 +335,9 @@ public final class MonkConfig {
 		if (performance == null) performance = new Performance();
 		if (flight == null) flight = new Flight();
 		if (water == null) water = new Water();
+		if ("meditation fly".equalsIgnoreCase(gameplay.meditationEmoteFloat)) {
+			gameplay.meditationEmoteFloat = "Meditation"; // the earlier default: the emote file meditation_fly.json is NAMED "Meditation"
+		}
 		if (gameplay.meditationEmoteSit == null) {
 			gameplay.meditationEmoteSit = "";
 		}

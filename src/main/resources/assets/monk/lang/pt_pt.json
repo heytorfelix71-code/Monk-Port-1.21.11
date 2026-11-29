@@ -844,7 +844,7 @@
   "monk.config.blink.invulnerable_seconds": "Intocável após o blink: segundos",
   "monk.config.blink.invulnerable_seconds.desc": "Depois de um blink nada consegue te ferir por este tempo: tiro do Warden, explosões, bafo do dragão, caveiras do Wither, bolas de fogo do Ghast, flechas... (1 por padrão; 0 = desligado).",
   "monk.config.gameplay.meditation_emote_sit": "Emote de meditação (sentado)",
-  "monk.config.gameplay.meditation_emote_sit.desc": "Nome de um emote do Emotecraft para tocar enquanto você medita sentado. Vazio = a pose deste mod. Precisa do Emotecraft; um nome que não existe não faz nada.",
+  "monk.config.gameplay.meditation_emote_sit.desc": "Nome (como aparece no Emotecraft, não o nome do arquivo) do emote para tocar enquanto você medita sentado (\"Meditation (sit)\" por padrão). Vazio = a pose deste mod. Precisa do Emotecraft.",
   "monk.config.gameplay.meditation_emote_float": "Emote de meditação (flutuando)",
-  "monk.config.gameplay.meditation_emote_float.desc": "Nome de um emote do Emotecraft para tocar enquanto você flutua em meditação (\"meditation fly\" por padrão). Vazio = a pose deste mod. Precisa do Emotecraft."
+  "monk.config.gameplay.meditation_emote_float.desc": "Nome de um emote do Emotecraft para tocar enquanto você flutua em meditação (\"Meditation\" por padrão). Vazio = a pose deste mod. Precisa do Emotecraft."
 }
