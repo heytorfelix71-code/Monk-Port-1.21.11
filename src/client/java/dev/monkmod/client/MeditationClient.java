@@ -30,6 +30,7 @@ public final class MeditationClient {
 
 	static void reset() {
 		POSES.clear();
+		MeditationEyes.reset();
 		emoteMode = 0;
 	}
 

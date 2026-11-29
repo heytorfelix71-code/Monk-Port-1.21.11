@@ -35,5 +35,18 @@ public abstract class ModelFeatureRendererMixin {
 			}
 		}
 	}
-}
 
+	/** The eyelids of a meditating player: drawn right after the model, with the very same vertex consumer (so nothing else has to be fetched). */
+	@Inject(method = "renderModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V",
+			shift = At.Shift.AFTER, ordinal = 0), require = 0)
+	private <S> void monk$eyes(SubmitNodeStorage.ModelSubmit<S> submit, RenderType type, VertexConsumer consumer, OutlineBufferSource outline,
+			MultiBufferSource.BufferSource buffers, CallbackInfo ci) {
+		if (submit.model() instanceof PlayerModel model && submit.state() instanceof AvatarRenderState state && submit.sprite() == null && !type.isOutline()) {
+			try {
+				dev.monkmod.client.MeditationEyes.draw(model, state, submit.pose(), consumer, submit.lightCoords(), submit.overlayCoords(), submit.tintedColor());
+			} catch (RuntimeException e) {
+				// something in the model is not what this expects (a replaced model): no eyelids, no crash
+			}
+		}
+	}
+}

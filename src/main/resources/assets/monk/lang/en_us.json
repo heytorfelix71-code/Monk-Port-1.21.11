@@ -848,5 +848,7 @@
   "monk.config.gameplay.meditation_emote_float": "Meditation emote (floating)",
   "monk.config.gameplay.meditation_emote_float.desc": "Name of an Emotecraft emote to play while you float in meditation (\"Meditation\" by default). Empty = the pose of this mod. Needs Emotecraft.",
   "monk.config.gameplay.meditation_sit_lift": "Sitting: hover height at the top level",
-  "monk.config.gameplay.meditation_sit_lift.desc": "While you sit in meditation (Shift held still) the character rises a little more with every level, up to this many blocks at the top level (0 = always on the ground)."
+  "monk.config.gameplay.meditation_sit_lift.desc": "While you sit in meditation (Shift held still) the character rises a little more with every level, up to this many blocks at the top level (0 = always on the ground).",
+  "monk.config.gameplay.meditation_close_eyes": "Meditation: close the eyes",
+  "monk.config.gameplay.meditation_close_eyes.desc": "The character closes its eyes (with a short animation) when it goes into meditation and opens them when it ends. Works over face packs such as Just Expressions."
 }

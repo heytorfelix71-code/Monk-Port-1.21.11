@@ -260,6 +260,8 @@ public final class MonkConfig {
 		/** OWN: the meditation pose of this mod is drawn last, over any animation mod. OFF: the pose is left to the animation mods (Emotecraft, EMF/Fresh Animations...). */
 		public AnimationMode meditationAnimation = AnimationMode.OWN;
 		public int meditationSitSeconds = 3;
+		/** The eyes close (with a little animation) when the character goes into meditation and open when it ends. */
+		public boolean meditationCloseEyes = true;
 		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
 		public float meditationSitLiftMax = 0.8F;
 		/** Name of an Emotecraft emote to play while sitting in meditation (empty = the pose of this mod). Needs Emotecraft; an unknown name does nothing. */
