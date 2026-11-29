@@ -32,6 +32,40 @@ public final class MeditationClient {
 		POSES.clear();
 		MeditationEyes.reset();
 		emoteMode = 0;
+		restoreCheckPose();
+	}
+
+	/** Emotecraft's own "check pose" setting as it was before this mod switched it off for the meditation (null = not switched). */
+	private static Boolean savedCheckPose;
+
+	/**
+	 * Emotecraft stops an emote the moment the player enters an "invalid pose" (crouching) when its "check pose" setting is on: that is why the
+	 * meditation emote vanished while Shift was held to sit. While this mod's meditation emote plays, that check is switched off, and the
+	 * setting is put back when the meditation ends (or the game ends).
+	 */
+	private static void checkPose(boolean wanted) {
+		try {
+			Object config = Class.forName("io.github.kosmx.emotes.PlatformTools").getMethod("getConfig").invoke(null);
+			Object entry = config.getClass().getField("checkPose").get(config);
+			java.lang.reflect.Field value = entry.getClass().getDeclaredField("value");
+			value.setAccessible(true);
+			if (!wanted && savedCheckPose == null) {
+				savedCheckPose = (Boolean) value.get(entry);
+				value.set(entry, Boolean.FALSE);
+				Runtime.getRuntime().addShutdownHook(new Thread(() -> restoreCheckPose()));
+			} else if (wanted && savedCheckPose != null) {
+				value.set(entry, savedCheckPose);
+				savedCheckPose = null;
+			}
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			dev.monkmod.MonkMod.LOGGER.warn("[meditation] could not change Emotecraft's check-pose setting: {}", e.toString());
+		}
+	}
+
+	private static void restoreCheckPose() {
+		if (savedCheckPose != null) {
+			checkPose(true);
+		}
 	}
 
 	/** 0 = no Emotecraft emote started by this mod for the local player, else the meditation mode it was started for. */
@@ -61,6 +95,7 @@ public final class MeditationClient {
 			if (emoteMode != 0) {
 				api.getMethod("stopEmote").invoke(null);
 				emoteMode = 0;
+				checkPose(true);
 			}
 			if (mode == 0) {
 				return;
@@ -93,10 +128,13 @@ public final class MeditationClient {
 				dev.monkmod.MonkMod.LOGGER.info("[meditation] no Emotecraft emote called \"{}\" (the pose of this mod is used)", wanted);
 				return;
 			}
+			checkPose(false);
 			Object played = api.getMethod("playEmote", best.getClass()).invoke(null, best);
 			if (Boolean.TRUE.equals(played)) {
 				emoteMode = mode;
 				dev.monkmod.MonkMod.LOGGER.info("[meditation] playing the Emotecraft emote \"{}\"", wanted);
+			} else {
+				checkPose(true);
 			}
 		} catch (ClassNotFoundException e) {
 			emoteBroken = true; // no Emotecraft
