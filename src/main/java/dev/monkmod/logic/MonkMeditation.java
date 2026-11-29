@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
 import dev.monkmod.config.MonkConfig;
 import dev.monkmod.config.MonkConfigManager;
+import dev.monkmod.data.MonkAttachments;
 import dev.monkmod.data.MonkData;
 import dev.monkmod.network.MeditationPayload;
 
@@ -164,7 +165,13 @@ public final class MonkMeditation {
 		}
 		s.resend = 0;
 		dev.monkmod.MonkMod.LOGGER.info("[meditation] announcing mode {} for entity {}", mode, p.getId());
-		MeditationPayload payload = new MeditationPayload(p.getId(), mode);
+		// sitting: the higher the level, the higher the monk hovers over the ground, up to the limit in the settings
+		float lift = 0.0F;
+		if (mode == 1) {
+			int top = Math.max(1, MonkConfigManager.table().maxLevel());
+			lift = (float) (Math.max(0.0F, MonkConfigManager.config().gameplay.meditationSitLiftMax) * Math.min(1.0, MonkAttachments.data(p).level() / (double) top));
+		}
+		MeditationPayload payload = new MeditationPayload(p.getId(), mode, lift);
 		for (ServerPlayer other : PlayerLookup.tracking(p)) {
 			if (ServerPlayNetworking.canSend(other, MeditationPayload.TYPE)) {
 				ServerPlayNetworking.send(other, payload);

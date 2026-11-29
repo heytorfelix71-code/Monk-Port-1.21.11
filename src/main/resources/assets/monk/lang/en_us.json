@@ -846,5 +846,7 @@
   "monk.config.gameplay.meditation_emote_sit": "Meditation emote (sitting)",
   "monk.config.gameplay.meditation_emote_sit.desc": "Name (as shown in Emotecraft) of the emote to play while you sit in meditation (\"Meditation\" by default, the same as floating: it is lowered to the ground). Empty = the pose of this mod. Needs Emotecraft.",
   "monk.config.gameplay.meditation_emote_float": "Meditation emote (floating)",
-  "monk.config.gameplay.meditation_emote_float.desc": "Name of an Emotecraft emote to play while you float in meditation (\"Meditation\" by default). Empty = the pose of this mod. Needs Emotecraft."
+  "monk.config.gameplay.meditation_emote_float.desc": "Name of an Emotecraft emote to play while you float in meditation (\"Meditation\" by default). Empty = the pose of this mod. Needs Emotecraft.",
+  "monk.config.gameplay.meditation_sit_lift": "Sitting: hover height at the top level",
+  "monk.config.gameplay.meditation_sit_lift.desc": "While you sit in meditation (Shift held still) the character rises a little more with every level, up to this many blocks at the top level (0 = always on the ground)."
 }

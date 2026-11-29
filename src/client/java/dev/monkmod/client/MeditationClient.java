@@ -24,7 +24,7 @@ public final class MeditationClient {
 			emote(payload.entity(), 0);
 			return;
 		}
-		POSES.put(payload.entity(), new long[] {payload.mode(), mc.level.getGameTime() + 100});
+		POSES.put(payload.entity(), new long[] {payload.mode(), mc.level.getGameTime() + 100, Float.floatToIntBits(payload.lift())});
 		emote(payload.entity(), payload.mode());
 	}
 
@@ -121,10 +121,12 @@ public final class MeditationClient {
 
 	/** How far the body goes down (blocks) so the thighs lie on the ground; floating it also breathes up and down a little. */
 	public static double drop(int entityId, float age) {
+		long[] pose = POSES.get(entityId);
+		double lift = pose != null && pose.length > 2 && pose[0] == 1 ? Float.intBitsToFloat((int) pose[2]) : 0.0; // sitting monks hover more with the level
 		if (emoteFor(entityId)) {
-			return 0.72; // the legs of the emote lie about 0.72 blocks above the feet: this puts them on the ground
+			return Math.max(0.0, 0.72 - lift); // the legs of the emote lie about 0.72 blocks above the feet: this puts them on the ground
 		}
-		return 0.69 + (mode(entityId) == 2 ? Math.sin(age * 0.07) * 0.04 : 0.0);
+		return Math.max(0.0, 0.69 - lift) + (mode(entityId) == 2 ? Math.sin(age * 0.07) * 0.04 : 0.0);
 	}
 
 	/** 0 = not meditating, 1 = sitting, 2 = floating. */

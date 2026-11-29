@@ -260,6 +260,8 @@ public final class MonkConfig {
 		/** OWN: the meditation pose of this mod is drawn last, over any animation mod. OFF: the pose is left to the animation mods (Emotecraft, EMF/Fresh Animations...). */
 		public AnimationMode meditationAnimation = AnimationMode.OWN;
 		public int meditationSitSeconds = 3;
+		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
+		public float meditationSitLiftMax = 0.8F;
 		/** Name of an Emotecraft emote to play while sitting in meditation (empty = the pose of this mod). Needs Emotecraft; an unknown name does nothing. */
 		public String meditationEmoteSit = "Meditation";
 		/** Name of an Emotecraft emote to play while floating in meditation (empty = the pose of this mod). */
@@ -347,6 +349,7 @@ public final class MonkConfig {
 		if (gameplay.meditationAnimation == null) {
 			gameplay.meditationAnimation = AnimationMode.OWN;
 		}
+		gameplay.meditationSitLiftMax = Math.max(0F, Math.min(3F, gameplay.meditationSitLiftMax));
 		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 300);
 		gameplay.meditationFloatLevel = clamp(gameplay.meditationFloatLevel, 0, 1000);
 		gameplay.meditationIdleMinMinutes = clamp(gameplay.meditationIdleMinMinutes, 1, 300);
