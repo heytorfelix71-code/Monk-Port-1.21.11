@@ -30,6 +30,34 @@ public final class MeditationClient {
 		POSES.clear();
 	}
 
+	private static boolean diagnosed;
+	private static final java.util.Set<String> SEEN = new java.util.HashSet<>();
+
+	/** Once: which of this mod's hooks the game really merged into its classes (a hook that was skipped is never run, and says nothing). */
+	private static void diagnose() {
+		if (diagnosed) {
+			return;
+		}
+		diagnosed = true;
+		for (Class<?> c : new Class<?>[] {net.minecraft.client.renderer.feature.ModelFeatureRenderer.class, PlayerModel.class,
+				net.minecraft.client.renderer.entity.LivingEntityRenderer.class}) {
+			StringBuilder sb = new StringBuilder();
+			for (java.lang.reflect.Method m : c.getDeclaredMethods()) {
+				if (m.getName().contains("monk$")) {
+					sb.append(m.getName()).append(" ");
+				}
+			}
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] hooks merged into {}: {}", c.getSimpleName(), sb.length() == 0 ? "NONE" : sb.toString().trim());
+		}
+	}
+
+	/** Called at the start of every model draw: logs (once each) the model and render-state classes that really reach the renderer. */
+	public static void seen(Object model, Object state, String where) {
+		if (SEEN.size() < 40 && SEEN.add(where + model.getClass().getName() + "/" + state.getClass().getName())) {
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] {}: model {} state {}", where, model.getClass().getName(), state.getClass().getName());
+		}
+	}
+
 	private static boolean loggedApplied;
 	private static boolean loggedMismatch;
 
@@ -118,3 +146,4 @@ public final class MeditationClient {
 		m.leftArm.zRot = -0.05F;
 	}
 }
+
