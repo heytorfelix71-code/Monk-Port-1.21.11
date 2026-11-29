@@ -175,6 +175,8 @@ public final class MonkConfig {
 		public float sinkSpeed = 0.03F;
 		/** Swimming while looking down pushes you down by this much per tick (0 = vanilla); looking straight down it also stops the drift forward. */
 		public float diveSpeed = 0.05F;
+		/** Swimming while looking up pushes you up by this much per tick (0 = vanilla); looking straight up it also stops the drift forward. */
+		public float riseSpeed = 0.05F;
 	}
 
 	public static final class Flight {
@@ -283,6 +285,7 @@ public final class MonkConfig {
 		if (water.sneakMode == null) water.sneakMode = SneakMode.TAP;
 		water.sinkSpeed = Math.max(0F, Math.min(1F, water.sinkSpeed));
 		water.diveSpeed = Math.max(0F, Math.min(0.3F, water.diveSpeed));
+		water.riseSpeed = Math.max(0F, Math.min(0.3F, water.riseSpeed));
 		if (blink.previewMode == null) blink.previewMode = PreviewMode.FULL;
 		if (!blink.previewParticles) {
 			blink.previewMode = PreviewMode.OFF;

@@ -651,6 +651,8 @@
   "monk.config.water.sink_speed.desc": "Extra downward speed while you let go (0 = only the normal water gravity).",
   "monk.config.water.dive_speed": "Diving speed",
   "monk.config.water.dive_speed.desc": "Extra downward push while you swim looking down (0 = vanilla). The more you look down the stronger it is, and looking straight down it also holds back the drift forward, so you can go straight to the bottom.",
+  "monk.config.water.rise_speed": "Rising speed",
+  "monk.config.water.rise_speed.desc": "Extra upward push while you swim looking up (0 = vanilla). The more you look up the stronger it is, and looking straight up it also holds back the drift forward, so you can go straight up to the surface.",
   "monk.config.gameplay.back_dodge": "Dodge projectiles from behind",
   "monk.config.gameplay.back_dodge.desc": "Off: arrows and other projectiles from behind always hit you, at every level (overrides the per-level option).",
   "monk.config.gameplay.back_catch": "Catch projectiles from behind",

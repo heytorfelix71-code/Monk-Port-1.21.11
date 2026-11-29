@@ -358,6 +358,9 @@ public final class MonkHooks {
 	/** Set by the client while the local monk has let go of their depth underwater (sneak). */
 	public static volatile boolean clientLetGo;
 
+	/** Set by the client while "never sink" is switched on: magma bubble columns can't pull the local monk down, whatever the level. */
+	public static volatile boolean clientHolding;
+
 	/** The monk let go of their depth: sneak tapped (client) or held (server / other players). */
 	public static boolean letGo(Player player) {
 		return player.level().isClientSide() ? clientLetGo || player.isShiftKeyDown() : player.isShiftKeyDown();
@@ -381,6 +384,9 @@ public final class MonkHooks {
 	public static float columnResist(Player player) {
 		if (letGo(player) && MonkConfigManager.config().water.letGoColumns) {
 			return 0.0F;
+		}
+		if (player.level().isClientSide() && clientHolding) {
+			return 1.0F; // never sink on: the column's pull never wins (before, it only resisted as much as the level allows)
 		}
 		AbilitySet set = MonkAccess.abilities(player);
 		float best = 0.0F;

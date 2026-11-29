@@ -73,6 +73,7 @@ final class SwimClient {
 			autoBlocked = false;
 			anchorY = Double.NaN;
 			dev.monkmod.logic.MonkHooks.clientLetGo = false;
+			dev.monkmod.logic.MonkHooks.clientHolding = false;
 			return;
 		}
 		dev.monkmod.config.MonkConfig.Water water = dev.monkmod.config.MonkConfigManager.config().water;
@@ -101,6 +102,20 @@ final class SwimClient {
 				motion = new Vec3(motion.x * drift, Math.max(-0.8, motion.y - water.diveSpeed * (0.3 + 0.7 * t)), motion.z * drift);
 			}
 		}
+
+		// Rising: the same help the other way. Swimming while looking up pushes you up harder, and looking straight up you go straight up.
+		if (water.riseSpeed > 0 && player.isSwimming() && !sneak) {
+			double pitch = player.getLookAngle().y;
+			if (pitch > 0.3) {
+				double t = Math.min(1.0, (pitch - 0.3) / 0.7);
+				double drift = 1.0 - 0.2 * t * t;
+				motion = new Vec3(motion.x * drift, Math.min(0.8, motion.y + water.riseSpeed * (0.3 + 0.7 * t)), motion.z * drift);
+			}
+		}
+
+		// keys that move you sideways or forwards: swimming with one of them held is moving on purpose
+		boolean moveKeys = client.options.keyUp.isDown() || client.options.keyDown.isDown() || client.options.keyLeft.isDown()
+				|| client.options.keyRight.isDown();
 
 		if (ability.params().getBool("hold_depth")) {
 			// at least half of the body in the water, or it is not "swimming" any more: the ability switches off
@@ -131,12 +146,15 @@ final class SwimClient {
 				}
 			}
 			dev.monkmod.logic.MonkHooks.clientLetGo = !holding;
+			dev.monkmod.logic.MonkHooks.clientHolding = holding;
 			if (!holding) {
 				if (sneak && !jump && !player.onGround() && water.sinkSpeed > 0) {
 					motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
 				}
-			} else if (jump || player.isSwimming() || player.onGround()) {
-				anchorY = player.getY(); // moving on purpose: follow
+			} else if (jump || player.onGround() || (player.isSwimming() && moveKeys)) {
+				// moving on purpose: follow. A swimmer who lets go of the movement keys keeps the depth (the swimming pose used to hold
+				// on for a while and let you sink slowly, which looked like "never sink" had switched off)
+				anchorY = player.getY();
 			} else {
 				if (Double.isNaN(anchorY)) {
 					anchorY = player.getY();
