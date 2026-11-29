@@ -129,6 +129,8 @@ public final class MonkConfig {
 		/** A quick camera effect when you blink: the view is pulled (the field of view stretches) and dark corners flash. */
 		public boolean cameraEffect = true;
 		public int cameraEffectIntensity = 5;
+		/** The camera effect also bends and blurs the picture (a post-processing shader, like a warp of the air). */
+		public boolean cameraDistortion = true;
 		/** Mobs and players near where you arrive are paralyzed for a moment (so they can't hit you at once). */
 		public boolean paralyze = true;
 		public float paralyzeSeconds = 2.0F;

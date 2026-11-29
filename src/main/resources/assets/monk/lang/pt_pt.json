@@ -838,5 +838,7 @@
   "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden e outros chefes também ficam paralisados (desligado por padrão).",
   "monk.meditation.sit": "Meditando... (ande, pule, corra ou agache de novo para levantar)",
   "monk.meditation.need": "Para meditar: mãos vazias (nada em nenhuma das mãos) e sem armadura",
-  "monk.meditation.float": "Meditando... (mexa-se para voltar)"
+  "monk.meditation.float": "Meditando... (mexa-se para voltar)",
+  "monk.config.blink.camera_distortion": "Efeito de câmera: distorção",
+  "monk.config.blink.camera_distortion.desc": "Enquanto a câmera é puxada, a imagem em volta é entortada e desfocada (o mundo arrastado para o meio, uma ondulação, riscos e cores separadas), como a velocidade do Flash. Usa um shader de pós-processamento do jogo; desligue se o seu pacote de shaders ou o seu PC não gostar."
 }

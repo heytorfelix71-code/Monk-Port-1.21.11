@@ -94,6 +94,7 @@ public final class MonkModClient implements ClientModInitializer {
 			DoubleJumpClient.tick(client);
 			SwimClient.tick(client);
 			MonkControls.tick(client);
+			BlinkCamera.frame(); // also ends the distortion when the HUD is hidden (F1)
 		});
 		// Blink shadow: your own see-through model at the landing spot (only drawn on your client).
 		net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(BlinkShadow::render);

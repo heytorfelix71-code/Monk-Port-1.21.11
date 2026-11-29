@@ -20,6 +20,48 @@ public final class BlinkCamera {
 	private BlinkCamera() {
 	}
 
+	private static final int STEPS = 12;
+	private static int currentStep = -1;
+	private static boolean broken;
+
+	/** The distortion: the game's post-processing effect for this frame (one of 12 strengths of our own effect), cleared when it is over. */
+	private static void distortion(float strength) {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		if (broken || mc.gameRenderer == null) {
+			return;
+		}
+		net.minecraft.resources.Identifier now = mc.gameRenderer.currentPostEffect();
+		boolean ours = now != null && "monk".equals(now.getNamespace()) && now.getPath().startsWith("blink_warp_");
+		if (now != null && !ours) {
+			return; // another effect (spectating a creeper...) is on: leave it alone
+		}
+		boolean on = MonkConfigManager.config().blink.cameraDistortion && strength > 0.02F;
+		try {
+			if (!on) {
+				if (ours) {
+					mc.gameRenderer.clearPostEffect();
+				}
+				currentStep = -1;
+				return;
+			}
+			int step = Math.max(0, Math.min(STEPS - 1, Math.round(strength * (STEPS - 1))));
+			if (step != currentStep || !ours) {
+				currentStep = step;
+				((dev.monkmod.mixin.client.GameRendererInvoker) mc.gameRenderer).monk$setPostEffect(dev.monkmod.MonkMod.id("blink_warp_" + step));
+			}
+		} catch (RuntimeException e) {
+			broken = true; // anything odd (a shader pack that does not allow it...): no distortion, no crash
+			dev.monkmod.MonkMod.LOGGER.warn("The blink distortion is switched off: {}", e.toString());
+		}
+	}
+
+	/** Called every frame: keeps the distortion in step with the effect (also while the HUD is hidden it ends properly). */
+	public static void frame() {
+		float p = progress();
+		distortion(p < 0.0F || !MonkConfigManager.config().blink.cameraEffect ? 0.0F
+				: Math.min(1.0F, intensity / 10.0F * 1.2F) * (float) Math.pow(1.0F - p, 1.5)); // it hits at once and eases out
+	}
+
 	public static void start(int amount) {
 		intensity = Math.max(1, Math.min(10, amount));
 		startedAt = System.nanoTime() / 1_000_000L;
@@ -60,6 +102,7 @@ public final class BlinkCamera {
 
 	/** The veil, the streaks and the dark corners, drawn over the picture. */
 	public static void render(GuiGraphics g, DeltaTracker delta) {
+		frame();
 		if (!MonkConfigManager.config().blink.cameraEffect) {
 			return;
 		}

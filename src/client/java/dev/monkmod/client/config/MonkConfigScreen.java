@@ -233,6 +233,7 @@ public final class MonkConfigScreen {
 				.option(intSlider("blink.fx_intensity", bd.teleportParticleIntensity, 1, 10, 1, () -> b.teleportParticleIntensity, v -> b.teleportParticleIntensity = v))
 				.option(bool("blink.camera", bd.cameraEffect, () -> b.cameraEffect, v -> b.cameraEffect = v))
 				.option(intSlider("blink.camera_intensity", bd.cameraEffectIntensity, 1, 10, 1, () -> b.cameraEffectIntensity, v -> b.cameraEffectIntensity = v))
+				.option(bool("blink.camera_distortion", bd.cameraDistortion, () -> b.cameraDistortion, v -> b.cameraDistortion = v))
 				.build();
 		OptionGroup shadow = OptionGroup.createBuilder().name(t("blink_shadow")).description(d("blink_shadow"))
 				.option(Option.<MonkConfig.ShadowMode>createBuilder().name(t("blink.shadow_mode")).description(d("blink.shadow_mode"))
