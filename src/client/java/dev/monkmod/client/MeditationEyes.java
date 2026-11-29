@@ -56,6 +56,18 @@ public final class MeditationEyes {
 	private static final java.util.Map<PlayerModel, java.util.List<ModelPart>> BLINKERS = new java.util.WeakHashMap<>();
 	private static final java.util.Map<PlayerModel, Long> SEARCHED = new java.util.WeakHashMap<>();
 	private static boolean noted;
+	private static boolean dumped;
+
+	/** The names and classes of the part tree (a few dozen lines, once, when no blink parts were found): to see where a face pack keeps its eyes. */
+	private static void describe(ModelPart part, String name, int depth, int[] budget) {
+		if (depth > 7 || budget[0]-- <= 0) {
+			return;
+		}
+		note("tree " + "  ".repeat(depth) + name + " [" + part.getClass().getSimpleName() + "]");
+		for (java.util.Map.Entry<String, ModelPart> child : ((dev.monkmod.mixin.client.ModelPartAccessor) (Object) part).monk$children().entrySet()) {
+			describe(child.getValue(), child.getKey(), depth + 1, budget);
+		}
+	}
 
 	private static void collect(ModelPart part, String name, int depth, java.util.List<ModelPart> out) {
 		if (depth > 12) {
@@ -84,7 +96,15 @@ public final class MeditationEyes {
 		Long last = SEARCHED.get(model);
 		if (parts == null || (parts.isEmpty() && (last == null || now - last > 2000L))) {
 			parts = new java.util.ArrayList<>();
-			collect(model.head, "head", 0, parts);
+			collect(model.root(), "root", 0, parts); // EMF replaces the model's root: its face parts hang from there, not from the vanilla head field
+			if (parts.isEmpty()) {
+				collect(model.head, "head", 0, parts);
+			}
+			if (parts.isEmpty() && !dumped) {
+				dumped = true;
+				int[] budget = {70};
+				describe(model.root(), "root", 0, budget);
+			}
 			BLINKERS.put(model, parts);
 			SEARCHED.put(model, now);
 			if (!noted) {
