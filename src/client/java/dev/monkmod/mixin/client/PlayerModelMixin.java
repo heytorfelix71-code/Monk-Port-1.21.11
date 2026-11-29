@@ -16,6 +16,7 @@ public abstract class PlayerModelMixin {
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"), require = 0)
 	private void monk$meditate(AvatarRenderState state, CallbackInfo ci) {
 		int mode = MeditationClient.mode(state.id);
+		MeditationClient.trace(state.id, mode);
 		if (mode != 0) {
 			MeditationClient.pose((PlayerModel) (Object) this, mode, state.ageInTicks);
 		}

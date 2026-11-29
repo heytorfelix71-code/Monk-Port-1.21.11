@@ -112,9 +112,11 @@ public final class MonkMeditation {
 				if (p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && MonkAccess.unarmored(p)) {
 					s.sitting = true;
 					s.idle = 0;
+					dev.monkmod.MonkMod.LOGGER.info("[meditation] {} sits (sneaking still)", p.getName().getString());
 					p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
 				} else if (!s.warned) {
 					s.warned = true; // once per sneak: why nothing happens
+					dev.monkmod.MonkMod.LOGGER.info("[meditation] {} sneaked still but hands are not empty or armor is worn", p.getName().getString());
 					p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.need"), true);
 				}
 			}
@@ -128,6 +130,7 @@ public final class MonkMeditation {
 			s.sitting = false;
 			s.floating = true;
 			s.baseY = p.getY();
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] {} floats (idle)", p.getName().getString());
 			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.float"), true);
 			p.addTag(TAG);
 			p.setNoGravity(true);
@@ -143,6 +146,7 @@ public final class MonkMeditation {
 			return;
 		}
 		s.resend = 0;
+		dev.monkmod.MonkMod.LOGGER.info("[meditation] announcing mode {} for entity {}", mode, p.getId());
 		MeditationPayload payload = new MeditationPayload(p.getId(), mode);
 		for (ServerPlayer other : PlayerLookup.tracking(p)) {
 			if (ServerPlayNetworking.canSend(other, MeditationPayload.TYPE)) {
@@ -178,6 +182,7 @@ public final class MonkMeditation {
 		} else if (p.onGround()) {
 			s.sitting = true;
 			s.idle = 0;
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] {} sits (/monk meditate)", p.getName().getString());
 			announce(p, s, 1);
 			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
 		}

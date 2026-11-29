@@ -18,6 +18,7 @@ public final class MeditationClient {
 
 	static void receive(MeditationPayload payload) {
 		Minecraft mc = Minecraft.getInstance();
+		dev.monkmod.MonkMod.LOGGER.info("[meditation] received mode {} for entity {}", payload.mode(), payload.entity());
 		if (payload.mode() == 0 || mc.level == null) {
 			POSES.remove(payload.entity());
 			return;
@@ -27,6 +28,20 @@ public final class MeditationClient {
 
 	static void reset() {
 		POSES.clear();
+	}
+
+	private static boolean loggedApplied;
+	private static boolean loggedMismatch;
+
+	/** Log lines in latest.log that show where the pose gets lost: it was applied, or the model asked for another entity id. */
+	public static void trace(int stateId, int mode) {
+		if (mode != 0 && !loggedApplied) {
+			loggedApplied = true;
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] pose applied to a model (render state id {}, mode {})", stateId, mode);
+		} else if (mode == 0 && !POSES.isEmpty() && !loggedMismatch) {
+			loggedMismatch = true;
+			dev.monkmod.MonkMod.LOGGER.info("[meditation] a model with render state id {} was drawn while the poses are for {}", stateId, POSES.keySet());
+		}
 	}
 
 	/** 0 = not meditating, 1 = sitting, 2 = floating. */
