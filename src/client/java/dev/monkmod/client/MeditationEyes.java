@@ -77,7 +77,7 @@ public final class MeditationEyes {
 		if (age < l[4]) {
 			l[2] = age - 100.0F; // the clock went back (a reload): calm again
 		}
-		if (Math.abs(net.minecraft.util.Mth.wrapDegrees(abs - l[0])) + Math.abs(pitch - l[1]) > 0.2F) {
+		if (Math.abs(net.minecraft.util.Mth.wrapDegrees(abs - l[0])) + Math.abs(pitch - l[1]) > 0.35F) {
 			l[2] = age;
 		}
 		boolean calm = age - l[2] > 25.0F;
@@ -94,6 +94,16 @@ public final class MeditationEyes {
 		return l == null ? 0.0F : l[3];
 	}
 	private static boolean dumped;
+	private static int debugLines;
+	private static boolean lastCalm;
+	private static float lastSet = -1.0F;
+
+	/** A few lines in latest.log about the eyes (to see whether the game / the animation mod undoes what is written to the blink parts). */
+	private static void debug(String what) {
+		if (debugLines++ < 60) {
+			note(what);
+		}
+	}
 
 	/** The names and classes of the part tree (a few dozen lines, once, when no blink parts were found): to see where a face pack keeps its eyes. */
 	private static void describe(ModelPart part, String name, int depth, int[] budget) {
@@ -129,6 +139,10 @@ public final class MeditationEyes {
 		}
 		boolean enabled = meditating && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes;
 		boolean on = enabled && calm(state);
+		if (enabled && on != lastCalm) {
+			lastCalm = on;
+			debug(on ? "still: the eyes should close" : "the camera moves: the eyes should open");
+		}
 		float p = progress(state.id, on, state.ageInTicks);
 		if (state.isInvisible || (!enabled && p <= 0.01F)) {
 			return; // not meditating (and the eyes have finished opening): the pack blinks by itself
@@ -155,6 +169,10 @@ public final class MeditationEyes {
 			}
 		}
 		float eased = p * p * (3.0F - 2.0F * p);
+		if (!parts.isEmpty() && lastSet >= 0.0F && Math.abs(parts.get(0).yScale - lastSet) > 0.05F && debugLines < 60) {
+			debug("the animation mod changed the blink value: I had set " + lastSet + ", found " + parts.get(0).yScale);
+		}
+		lastSet = eased;
 		for (ModelPart part : parts) {
 			// the height of the pack's blink parts IS its blink value (0 = open, 1 = shut). While meditating it is forced: still = shut (1), moving = open (0),
 			// whatever the pack would have done (with the head down it keeps the eyes nearly shut by itself, so it cannot be left alone while moving)
