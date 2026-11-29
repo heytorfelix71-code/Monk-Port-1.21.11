@@ -10,7 +10,8 @@
     "GameRendererInvoker",
     "ModelFeatureRendererMixin",
     "AvatarRendererMixin",
-    "LocalPlayerMixin"
+    "LocalPlayerMixin",
+    "ModelPartAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
