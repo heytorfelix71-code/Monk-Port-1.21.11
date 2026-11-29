@@ -127,10 +127,11 @@ public final class MeditationEyes {
 		if (!meditating) {
 			LOOKS.remove(state.id);
 		}
-		boolean on = meditating && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes && calm(state);
+		boolean enabled = meditating && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes;
+		boolean on = enabled && calm(state);
 		float p = progress(state.id, on, state.ageInTicks);
-		if (p <= 0.01F || state.isInvisible) {
-			return;
+		if (state.isInvisible || (!enabled && p <= 0.01F)) {
+			return; // not meditating (and the eyes have finished opening): the pack blinks by itself
 		}
 		long now = System.currentTimeMillis();
 		java.util.List<ModelPart> parts = BLINKERS.get(model);
@@ -155,7 +156,9 @@ public final class MeditationEyes {
 		}
 		float eased = p * p * (3.0F - 2.0F * p);
 		for (ModelPart part : parts) {
-			part.yScale += (1.0F - part.yScale) * eased; // the pack's own blink: its blink value (0 = open, 1 = shut) is the height of these parts
+			// the height of the pack's blink parts IS its blink value (0 = open, 1 = shut). While meditating it is forced: still = shut (1), moving = open (0),
+			// whatever the pack would have done (with the head down it keeps the eyes nearly shut by itself, so it cannot be left alone while moving)
+			part.yScale = eased;
 		}
 	}
 }
