@@ -133,6 +133,8 @@ public final class MonkConfig {
 		public boolean cameraDistortion = true;
 		/** Mobs and players near where you arrive are paralyzed for a moment (so they can't hit you at once). */
 		public boolean paralyze = true;
+		/** After a blink nothing can hurt you for this many seconds (beams, explosions, breath, skulls, fireballs...); 0 = off. */
+		public float invulnerableSeconds = 1.0F;
 		public float paralyzeSeconds = 2.0F;
 		/** The same at the top monk level. */
 		public float paralyzeMaxSeconds = 4.0F;
@@ -382,6 +384,7 @@ public final class MonkConfig {
 		blink.teleportParticleIntensity = clamp(blink.teleportParticleIntensity, 1, 10);
 		blink.cameraEffectIntensity = clamp(blink.cameraEffectIntensity, 1, 10);
 		blink.paralyzeSeconds = Math.max(0F, Math.min(60F, blink.paralyzeSeconds));
+		blink.invulnerableSeconds = Math.max(0F, Math.min(10F, blink.invulnerableSeconds));
 		blink.paralyzeMaxSeconds = Math.max(0F, Math.min(60F, blink.paralyzeMaxSeconds));
 		blink.paralyzeRadius = Math.max(1F, Math.min(32F, blink.paralyzeRadius));
 		if (configVersion >= 2 && configVersion < 3) {

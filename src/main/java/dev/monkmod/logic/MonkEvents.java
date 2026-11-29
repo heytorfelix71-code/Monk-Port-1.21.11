@@ -230,6 +230,10 @@ public final class MonkEvents {
 		}
 		MonkData data = MonkAttachments.data(player);
 		MonkPlayerState state = MonkPlayers.get(player);
+		// right after a blink nothing touches you: beams, explosions, dragon breath, wither skulls, fireballs (only the void and /kill still do)
+		if (state.blinkInvulnerableUntil > player.level().getGameTime() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
 		MonkRequirement req = next(player, data);
 		if (req != null && !req.allowDamage(player, data, state, source, amount)) {
 			return false;

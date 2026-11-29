@@ -439,6 +439,7 @@ public final class MonkNetwork {
 			player.hurtServer(level, player.damageSources().fall(), cfg.fallDamage);
 		}
 		state.blinkReadyAt = now + cfg.cooldownTicks;
+		state.blinkInvulnerableUntil = level.getGameTime() + Math.round(20.0F * cfg.invulnerableSeconds); // untouchable right after the jump
 		return true;
 	}
 

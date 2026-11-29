@@ -32,6 +32,8 @@ public final class MonkPlayerState {
 	public long lavaReadyAt;
 	public long lavaImmuneUntil;
 	public long blinkReadyAt;
+	/** Game time until which a blink keeps the player untouchable. */
+	public long blinkInvulnerableUntil;
 	/** Server tick of the last time this player dealt or took damage (out-of-combat regeneration). */
 	public int lastCombatTick;
 	/** Server tick from which the time stop can be used again. */

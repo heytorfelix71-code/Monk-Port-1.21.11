@@ -378,6 +378,7 @@ public final class MonkConfigScreen {
 				MonkConfig.Blink bd = def.blink;
 				list.add(logSlider("blink.range", bd.range, 1F, 29_999_984F, () -> b.range, v -> b.range = v));
 				list.add(bool("blink.paralyze", bd.paralyze, () -> b.paralyze, v -> b.paralyze = v));
+				list.add(floatSlider("blink.invulnerable_seconds", bd.invulnerableSeconds, 0F, 5F, 0.25F, () -> b.invulnerableSeconds, v -> b.invulnerableSeconds = v));
 				list.add(floatSlider("blink.paralyze_seconds", bd.paralyzeSeconds, 0F, 20F, 0.5F, () -> b.paralyzeSeconds, v -> b.paralyzeSeconds = v));
 				list.add(floatSlider("blink.paralyze_max_seconds", bd.paralyzeMaxSeconds, 0F, 20F, 0.5F, () -> b.paralyzeMaxSeconds, v -> b.paralyzeMaxSeconds = v));
 				list.add(floatSlider("blink.paralyze_radius", bd.paralyzeRadius, 1F, 16F, 0.5F, () -> b.paralyzeRadius, v -> b.paralyzeRadius = v));

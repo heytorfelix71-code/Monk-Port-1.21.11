@@ -840,5 +840,7 @@
   "monk.meditation.need": "To meditate: empty hands (nothing in either hand) and no armor",
   "monk.meditation.float": "Meditating... (move to come back)",
   "monk.config.blink.camera_distortion": "Camera effect: distortion",
-  "monk.config.blink.camera_distortion.desc": "While the camera is pulled, the picture around is bent and blurred (the world dragged towards the middle, a ripple, streaks and split colors), like the Flash's speed. Uses a post-processing shader of the game; turn it off if your shader pack or your PC doesn't like it."
+  "monk.config.blink.camera_distortion.desc": "While the camera is pulled, the picture around is bent and blurred (the world dragged towards the middle, a ripple, streaks and split colors), like the Flash's speed. Uses a post-processing shader of the game; turn it off if your shader pack or your PC doesn't like it.",
+  "monk.config.blink.invulnerable_seconds": "Untouchable after blinking: seconds",
+  "monk.config.blink.invulnerable_seconds.desc": "After a blink nothing can hurt you for this long: sonic booms, explosions, dragon breath, wither skulls, ghast fireballs, arrows... (1 by default; 0 = off)."
 }
