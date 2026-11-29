@@ -159,6 +159,17 @@ public final class MeditationClient {
 		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0;
 	}
 
+	/**
+	 * The meditation emote holds the head still; looking around should still turn it: the player's own look (yaw against the body, pitch) is
+	 * added to what the emote (and the animation mods) did to the head, after they have all finished.
+	 */
+	public static void look(PlayerModel model, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+		float yaw = net.minecraft.util.Mth.clamp(state.yRot, -75.0F, 75.0F) * ((float) Math.PI / 180.0F);
+		float pitch = net.minecraft.util.Mth.clamp(state.xRot, -55.0F, 55.0F) * ((float) Math.PI / 180.0F);
+		model.head.yRot += yaw;
+		model.head.xRot += pitch;
+	}
+
 	/** The whole body goes down: sitting with the vanilla pose, or sitting while an emote plays (the emote itself hovers, as it does floating). */
 	public static boolean lowers(int entityId) {
 		if (emoteFor(entityId)) {

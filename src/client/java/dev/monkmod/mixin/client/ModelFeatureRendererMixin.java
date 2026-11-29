@@ -30,6 +30,9 @@ public abstract class ModelFeatureRendererMixin {
 			MultiBufferSource.BufferSource buffers, CallbackInfo ci) {
 		if (submit.model() instanceof PlayerModel model && submit.state() instanceof AvatarRenderState state) {
 			dev.monkmod.client.MeditationEyes.close(model, state); // the eyes close/open (if the face has blink parts)
+			if (MeditationClient.emoteFor(state.id)) {
+				MeditationClient.look(model, state); // the emote holds the head still: it follows the camera again
+			}
 			int mode = MeditationClient.mode(state.id);
 			if (mode != 0 && !MeditationClient.emoteFor(state.id)) {
 				MeditationClient.pose(model, mode, state.ageInTicks);

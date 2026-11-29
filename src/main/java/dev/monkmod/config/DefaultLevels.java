@@ -56,28 +56,33 @@ public final class DefaultLevels {
 				ab("regeneration").p("delay", 2400).p("interval", 60).p("amount", 1.0),
 				ab("catch_arrows").p("catch_chance", 0.4));
 		level(f, "blaze", req("walk_fire").p("distance", 30.0),
-				ab("fire_resistance").p("multiplier", 0.5),
+				ab("fire_resistance").p("multiplier", 0.35),
 				ab("lava_protection"),
 				ab("swift").p("increase", 0.6));
 		level(f, "ghast", req("break_block").p("block", "minecraft:obsidian").p("number", 4),
+				ab("fire_resistance").p("multiplier", 0.3),
 				ab("mining").p("harvest_level", 3).p("speed_increase", 5.0),
 				ab("armor").p("armor", 9.0),
 				ab("iron_body").p("multiplier", 0.9).p("armor_toughness", 3.0));
 		level(f, "creeper", req("kiss_creeper"),
+				ab("fire_resistance").p("multiplier", 0.26),
 				ab("kiss_creeper"),
 				ab("explosion_resistance").p("multiplier", 0.5),
 				ab("hunger").p("hunger_chance", 0.75),
 				ab("counter_attack").p("chance", 0.25));
 		level(f, "evil_eye", req("wither_stare").p("stare_time", 400),
+				ab("fire_resistance").p("multiplier", 0.22),
 				ab("withering_stare"),
 				ab("water_breathing_full").p("swim_speed", 0.5).p("swim_boost", 0.06).p("swim_up", 0.035).p("column_resist", 0.75));
 		level(f, "ocelot", req("fall").p("distance", 50.0),
+				ab("fire_resistance").p("multiplier", 0.17),
 				ab("feather_fall").p("multiplier", 0.2),
 				ab("catch_arrows").p("catch_chance", 0.55),
 				ab("armor").p("armor", 13.0),
 				ab("iron_body").p("multiplier", 0.8).p("armor_toughness", 6.0),
 				ab("swift").p("increase", 0.8));
 		level(f, "bed", req("bedrock_sleep"),
+				ab("fire_resistance").p("multiplier", 0.13),
 				ab("mining").p("harvest_level", 5).p("speed_increase", 8.0),
 				ab("strength").p("damage", 5.0),
 				ab("blindness"),
@@ -86,16 +91,20 @@ public final class DefaultLevels {
 				ab("counter_attack").p("chance", 0.3));
 		LevelsFile.LevelEntry blind = level(f, "blind_eye", req("kill_blind").p("kills", 10),
 				ab("strength").p("damage", 8.0),
+				ab("fire_resistance").p("multiplier", 0.09),
 				ab("swift").p("increase", 1.0),
 				ab("catch_arrows").p("catch_chance", 0.7));
 		blind.remove.add("blindness");
 		level(f, "wither", req("kill_entity_type").p("kills", 1).p("entity_type", "minecraft:wither"),
+				ab("fire_resistance").p("multiplier", 0.04),
 				ab("potion_immunity"),
 				ab("shadow_portal"),
 				ab("armor").p("armor", 18.0),
 				ab("iron_body").p("multiplier", 0.7).p("armor_toughness", 10.0),
 				ab("water_breathing_full").p("swim_speed", 0.7).p("swim_boost", 0.08).p("swim_up", 0.05).p("column_resist", 1.0));
 		level(f, "ascend", req("void_fall"),
+				ab("fire_resistance").p("multiplier", 0.0),
+				ab("lava_protection").p("infinite", true),
 				ab("fly"),
 				ab("time_stop"),
 				ab("regeneration").p("delay", 1800).p("interval", 40).p("amount", 1.0),

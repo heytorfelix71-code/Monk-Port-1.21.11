@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
  * Each requirement / ability entry is {"type": "...", ...parameters}; abilities may also carry "enabled": false.
  */
 public final class LevelsFile {
-	public static final int CURRENT_VERSION = 16;
+	public static final int CURRENT_VERSION = 17;
 
 	public int config_version = CURRENT_VERSION;
 	public List<LevelEntry> levels = new ArrayList<>();
@@ -191,8 +191,56 @@ public final class LevelsFile {
 				}
 			}
 		}
+		if (config_version < 17 && levels.size() > 1) {
+			// 2.44.0: fire and lava protection grow with the levels. The old default gave full immunity the moment the Blaze level was reached
+			// (fire resistance 0 and always-immune lava protection); now the damage is cut a lot at first and the immunity is complete at the top level.
+			LevelEntry blaze = null;
+			for (LevelEntry e : levels) {
+				if ("monk:icon/blaze".equals(e.icon)) {
+					blaze = e;
+				}
+			}
+			JsonObject fire = blaze == null ? null : abilityOf(blaze, "fire_resistance");
+			JsonObject lava = blaze == null ? null : abilityOf(blaze, "lava_protection");
+			if (fire != null && lava != null && fire.has("multiplier") && fire.get("multiplier").getAsDouble() == 0.0
+					&& lava.has("infinite") && lava.get("infinite").getAsBoolean()) {
+				int from = levels.indexOf(blaze);
+				int top = levels.size() - 1;
+				fire.addProperty("multiplier", 0.35);
+				lava.addProperty("infinite", false);
+				for (int i = from + 1; i <= top; i++) {
+					LevelEntry e = levels.get(i);
+					if (e.add == null) {
+						e.add = new ArrayList<>();
+					}
+					e.add.removeIf(a -> a.has("type") && "fire_resistance".equals(a.get("type").getAsString()));
+					JsonObject next = new JsonObject();
+					next.addProperty("type", "fire_resistance");
+					next.addProperty("multiplier", Math.round(0.35 * (1.0 - (i - from) / (double) (top - from)) * 100.0) / 100.0);
+					e.add.add(next);
+				}
+				LevelEntry last = levels.get(top);
+				last.add.removeIf(a -> a.has("type") && "lava_protection".equals(a.get("type").getAsString()));
+				JsonObject always = new JsonObject();
+				always.addProperty("type", "lava_protection");
+				always.addProperty("infinite", true);
+				last.add.add(always);
+				rebalanced = true; // the old file is backed up
+			}
+		}
 		config_version = CURRENT_VERSION;
 		return true;
+	}
+
+	private static JsonObject abilityOf(LevelEntry e, String type) {
+		if (e.add != null) {
+			for (JsonObject a : e.add) {
+				if (a.has("type") && type.equals(a.get("type").getAsString())) {
+					return a;
+				}
+			}
+		}
+		return null;
 	}
 
 	/** 2.8.2: "Iron Skin" (armor_toughness) became part of Iron Body. */
