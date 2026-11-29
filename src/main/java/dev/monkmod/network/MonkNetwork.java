@@ -33,6 +33,7 @@ public final class MonkNetwork {
 		PayloadTypeRegistry.playS2C().register(StatePayload.TYPE, StatePayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(ProgressPayload.TYPE, ProgressPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(BlinkDonePayload.TYPE, BlinkDonePayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(MeditationPayload.TYPE, MeditationPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(AimPayload.TYPE, AimPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AimPayload.TYPE, (payload, context) ->
 				dev.monkmod.logic.Aim.set(context.player(), payload.x(), payload.y(), payload.z()));

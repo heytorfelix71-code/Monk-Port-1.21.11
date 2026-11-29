@@ -5,7 +5,8 @@
   "client": [
     "MouseHandlerMixin",
     "MinecraftMixin",
-    "EntityMixin"
+    "EntityMixin",
+    "PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -77,11 +77,13 @@ public final class MonkModClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(StatePayload.TYPE, (payload, context) -> ClientMonkState.apply(payload));
 		ClientPlayNetworking.registerGlobalReceiver(dev.monkmod.network.BlinkDonePayload.TYPE, (payload, context) -> BlinkClient.onDone(payload));
+		ClientPlayNetworking.registerGlobalReceiver(dev.monkmod.network.MeditationPayload.TYPE, (payload, context) -> MeditationClient.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(ProgressPayload.TYPE, (payload, context) -> MonkHud.onProgress(payload.progress(), payload.max()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			ClientMonkState.reset();
 			MonkHud.reset();
 			CrosshairAim.reset();
+			MeditationClient.reset();
 		});
 
 		ClientTickEvents.END_CLIENT_TICK.register(CrosshairAim::tick); // the crosshair first: everything below aims from it

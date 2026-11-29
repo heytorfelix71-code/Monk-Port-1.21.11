@@ -147,6 +147,13 @@ public final class MonkConfigScreen {
 		OptionGroup gameplay = OptionGroup.createBuilder().name(t("gameplay")).description(d("gameplay"))
 				.option(bool("gameplay.announce", gd.announceLevelUps, () -> g.announceLevelUps, v -> g.announceLevelUps = v))
 				.option(bool("gameplay.action_bar", gd.actionBarProgress, () -> g.actionBarProgress, v -> g.actionBarProgress = v))
+				.option(bool("gameplay.meditation_pose", gd.meditationPose, () -> g.meditationPose, v -> g.meditationPose = v))
+				.option(intSlider("gameplay.meditation_sit_seconds", gd.meditationSitSeconds, 1, 30, 1, () -> g.meditationSitSeconds, v -> g.meditationSitSeconds = v))
+				.option(bool("gameplay.meditation_float", gd.meditationFloat, () -> g.meditationFloat, v -> g.meditationFloat = v))
+				.option(intSlider("gameplay.meditation_float_level", gd.meditationFloatLevel, 0, 100, 1, () -> g.meditationFloatLevel, v -> g.meditationFloatLevel = v))
+				.option(intSlider("gameplay.meditation_idle_min", gd.meditationIdleMinMinutes, 1, 300, 1, () -> g.meditationIdleMinMinutes, v -> g.meditationIdleMinMinutes = v))
+				.option(intSlider("gameplay.meditation_idle_max", gd.meditationIdleMaxMinutes, 1, 300, 1, () -> g.meditationIdleMaxMinutes, v -> g.meditationIdleMaxMinutes = v))
+				.option(floatSlider("gameplay.meditation_height", gd.meditationFloatHeight, 0.5F, 3F, 0.1F, () -> g.meditationFloatHeight, v -> g.meditationFloatHeight = v))
 				.option(bool("gameplay.info_everyone", gd.infoCommandForEveryone, () -> g.infoCommandForEveryone, v -> g.infoCommandForEveryone = v))
 				.build();
 		return List.of(

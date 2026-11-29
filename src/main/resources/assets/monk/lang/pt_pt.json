@@ -780,5 +780,19 @@
   "monk.config.gameplay.rewind_day": "Rebobinar: a hora do dia também",
   "monk.config.gameplay.rewind_day.desc": "O sol e a lua também voltam enquanto rebobina.",
   "monk.config.blink.screen_depth": "Mirar pelo que o ecrã mostra",
-  "monk.config.blink.screen_depth.desc": "O blink vai para o ponto exato sob a mira como o ecrã mostra: terreno distante (Voxy), uma árvore no topo da montanha, uma ilha no céu. Lê a profundidade de um píxel. Desliga sozinho se a profundidade não puder ser lida (alguns shaders)."
+  "monk.config.blink.screen_depth.desc": "O blink vai para o ponto exato sob a mira como o ecrã mostra: terreno distante (Voxy), uma árvore no topo da montanha, uma ilha no céu. Lê a profundidade de um píxel. Desliga sozinho se a profundidade não puder ser lida (alguns shaders).",
+  "monk.config.gameplay.meditation_pose": "Pose de meditação",
+  "monk.config.gameplay.meditation_pose.desc": "Agachar parado por alguns segundos (mãos vazias, sem armadura) senta o personagem de pernas cruzadas no chão, com as mãos sobre os joelhos. Todos veem.",
+  "monk.config.gameplay.meditation_sit_seconds": "Pose de meditação: segundos parado",
+  "monk.config.gameplay.meditation_sit_seconds.desc": "Quantos segundos você precisa ficar agachado e parado até o personagem sentar.",
+  "monk.config.gameplay.meditation_float": "Meditação flutuando",
+  "monk.config.gameplay.meditation_float.desc": "A partir do nível abaixo, um monge que não joga (sem teclas, mouse ou golpes) por alguns minutos começa a meditar sozinho, flutuando no ar. Voltar a jogar (andar, olhar em volta, uma tecla, um golpe) desfaz a pose e ele desce suavemente.",
+  "monk.config.gameplay.meditation_float_level": "Meditação flutuando: nível",
+  "monk.config.gameplay.meditation_float_level.desc": "O nível do monge em que a meditação flutuando começa.",
+  "monk.config.gameplay.meditation_idle_min": "Meditação flutuando: espera mínima (min)",
+  "monk.config.gameplay.meditation_idle_min.desc": "Menor tempo sem jogar até o monge meditar sozinho, em minutos (até 5 horas). A espera é um tempo aleatório entre este valor e o da próxima opção.",
+  "monk.config.gameplay.meditation_idle_max": "Meditação flutuando: espera máxima (min)",
+  "monk.config.gameplay.meditation_idle_max.desc": "Maior tempo sem jogar até o monge meditar sozinho, em minutos (até 5 horas).",
+  "monk.config.gameplay.meditation_height": "Meditação flutuando: altura",
+  "monk.config.gameplay.meditation_height.desc": "A que altura o monge flutuando sobe, em blocos."
 }

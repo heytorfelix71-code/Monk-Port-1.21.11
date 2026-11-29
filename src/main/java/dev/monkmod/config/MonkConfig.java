@@ -216,6 +216,17 @@ public final class MonkConfig {
 
 	public static final class Gameplay {
 		public boolean announceLevelUps = true;
+		/** Sneaking perfectly still for a few seconds (empty hands, no armor) sits the character cross-legged in meditation. */
+		public boolean meditationPose = true;
+		public int meditationSitSeconds = 3;
+		/** From the level below, a monk who does not play for a few minutes floats in meditation until they play again. */
+		public boolean meditationFloat = true;
+		public int meditationFloatLevel = 20;
+		/** The wait is a random time between these two (minutes, up to 5 hours). */
+		public int meditationIdleMinMinutes = 3;
+		public int meditationIdleMaxMinutes = 5;
+		/** How high the floating monk rises (blocks). */
+		public float meditationFloatHeight = 1.2F;
 		/**
 		 * What the creeper says after the Gentle Plea ("please don't explode"). Empty = the built-in text, translated into the language of each
 		 * player. Your own text is shown as it is; to have one per language write "en_us=Please...|pt_br=Por favor..." (the first one is the fallback).
@@ -275,6 +286,11 @@ public final class MonkConfig {
 		if (performance == null) performance = new Performance();
 		if (flight == null) flight = new Flight();
 		if (water == null) water = new Water();
+		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 60);
+		gameplay.meditationFloatLevel = clamp(gameplay.meditationFloatLevel, 0, 1000);
+		gameplay.meditationIdleMinMinutes = clamp(gameplay.meditationIdleMinMinutes, 1, 300);
+		gameplay.meditationIdleMaxMinutes = clamp(gameplay.meditationIdleMaxMinutes, gameplay.meditationIdleMinMinutes, 300);
+		gameplay.meditationFloatHeight = Math.max(0.3F, Math.min(4.0F, gameplay.meditationFloatHeight));
 		if (gameplay.pleaMessage == null) {
 			gameplay.pleaMessage = "";
 		}

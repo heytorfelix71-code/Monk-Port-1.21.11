@@ -32,6 +32,7 @@ public final class MonkLogic {
 		LevelTable table = MonkConfigManager.table();
 
 		state.refreshEquipment(player);
+		MonkMeditation.tick(player, data);
 		if (state.appliedLevel != data.level() || state.appliedTableVersion != table.version()) {
 			applyLevel(player, data, state, table);
 		}
