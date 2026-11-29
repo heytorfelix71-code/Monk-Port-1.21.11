@@ -49,6 +49,11 @@ public final class MonkCommand {
 								.then(Commands.argument("player", EntityArgument.player())
 										.requires(MonkCommand::isAdmin)
 										.executes(ctx -> info(ctx, EntityArgument.getPlayer(ctx, "player")))))
+						.then(Commands.literal("meditate")
+								.executes(ctx -> {
+									dev.monkmod.logic.MonkMeditation.toggle(ctx.getSource().getPlayerOrException());
+									return 1;
+								}))
 						.then(Commands.literal("setlevel")
 								.requires(MonkCommand::isAdmin)
 								.then(Commands.argument("level", IntegerArgumentType.integer(-1))

@@ -39,6 +39,7 @@ public final class MonkMeditation {
 		boolean sitting;
 		boolean floating;
 		double baseY;
+		boolean warned;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -104,10 +105,18 @@ public final class MonkMeditation {
 				s.idle = sneak ? 0 : s.idle + 1;
 				s.stillSneak = sneak ? s.stillSneak + 1 : 0;
 			}
-			if (g.meditationPose && sneak && s.stillSneak >= Math.max(1, g.meditationSitSeconds) * 20
-					&& p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && MonkAccess.unarmored(p)) {
-				s.sitting = true;
-				s.idle = 0;
+			if (!sneak) {
+				s.warned = false;
+			}
+			if (g.meditationPose && sneak && s.stillSneak >= Math.max(1, g.meditationSitSeconds) * 20) {
+				if (p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && MonkAccess.unarmored(p)) {
+					s.sitting = true;
+					s.idle = 0;
+					p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
+				} else if (!s.warned) {
+					s.warned = true; // once per sneak: why nothing happens
+					p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.need"), true);
+				}
 			}
 		} else if (s.sitting) {
 			// a seated monk who then leaves the keys alone long enough floats up from the seat
@@ -119,6 +128,7 @@ public final class MonkMeditation {
 			s.sitting = false;
 			s.floating = true;
 			s.baseY = p.getY();
+			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.float"), true);
 			p.addTag(TAG);
 			p.setNoGravity(true);
 		}
@@ -157,6 +167,20 @@ public final class MonkMeditation {
 		s.stillSneak = 0;
 		s.idle = 0;
 		s.roll = Math.random();
+	}
+
+	/** /monk meditate: sits (or gets up) at once, to try the pose without waiting; the keys end it as usual. */
+	public static void toggle(ServerPlayer p) {
+		State s = STATES.computeIfAbsent(p.getUUID(), u -> new State());
+		if (s.sitting || s.floating) {
+			end(p, s);
+			announce(p, s, 0);
+		} else if (p.onGround()) {
+			s.sitting = true;
+			s.idle = 0;
+			announce(p, s, 1);
+			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
+		}
 	}
 
 	/** The player left the game: never leave them without gravity. */

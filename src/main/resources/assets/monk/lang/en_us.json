@@ -835,5 +835,8 @@
   "monk.config.blink.paralyze_radius": "Paralysis: radius",
   "monk.config.blink.paralyze_radius.desc": "How near the arrival spot, in blocks.",
   "monk.config.blink.paralyze_bosses": "Paralysis: also bosses",
-  "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden and other bosses are paralyzed too (off by default)."
+  "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden and other bosses are paralyzed too (off by default).",
+  "monk.meditation.sit": "Meditating... (walk, jump, run or sneak again to get up)",
+  "monk.meditation.need": "To meditate: empty hands (nothing in either hand) and no armor",
+  "monk.meditation.float": "Meditating... (move to come back)"
 }

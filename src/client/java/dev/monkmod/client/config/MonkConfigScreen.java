@@ -146,9 +146,6 @@ public final class MonkConfigScreen {
 		MonkConfig.Gameplay gd = def.gameplay;
 		OptionGroup gameplay = OptionGroup.createBuilder().name(t("gameplay")).description(d("gameplay"))
 				.option(bool("gameplay.announce", gd.announceLevelUps, () -> g.announceLevelUps, v -> g.announceLevelUps = v))
-				.option(floatSlider("gameplay.tool_bonus", gd.toolBonus, 0F, 50F, 0.5F, () -> g.toolBonus, v -> g.toolBonus = v))
-				.option(floatSlider("gameplay.tool_bonus_high", gd.toolBonusHigh, 0F, 100F, 0.5F, () -> g.toolBonusHigh, v -> g.toolBonusHigh = v))
-				.option(intSlider("gameplay.tool_bonus_level", gd.toolBonusLevel, 0, 100, 1, () -> g.toolBonusLevel, v -> g.toolBonusLevel = v))
 				.option(bool("gameplay.action_bar", gd.actionBarProgress, () -> g.actionBarProgress, v -> g.actionBarProgress = v))
 				.option(bool("gameplay.meditation_pose", gd.meditationPose, () -> g.meditationPose, v -> g.meditationPose = v))
 				.option(Option.<MonkConfig.AnimationMode>createBuilder().name(t("gameplay.meditation_animation")).description(d("gameplay.meditation_animation"))
@@ -396,6 +393,14 @@ public final class MonkConfigScreen {
 				list.add(floatSlider("blink.top_tolerance", bd.topTolerance, 0.5F, 4F, 0.25F, () -> b.topTolerance, v -> b.topTolerance = v));
 				list.add(intSlider("blink.climb_height", bd.climbHeight, 0, 255, 1, () -> b.climbHeight, v -> b.climbHeight = v));
 				list.add(intSlider("blink.ground_depth", bd.groundSearchDepth, 0, 64, 1, () -> b.groundSearchDepth, v -> b.groundSearchDepth = v));
+			}
+			case "strength" -> {
+				// with a weapon or tool in the hand: its own damage plus a flat bonus, bigger from the set level on
+				MonkConfig.Gameplay gs = cfg.gameplay;
+				MonkConfig.Gameplay gsd = def.gameplay;
+				list.add(floatSlider("gameplay.tool_bonus", gsd.toolBonus, 0F, 50F, 0.5F, () -> gs.toolBonus, v -> gs.toolBonus = v));
+				list.add(floatSlider("gameplay.tool_bonus_high", gsd.toolBonusHigh, 0F, 100F, 0.5F, () -> gs.toolBonusHigh, v -> gs.toolBonusHigh = v));
+				list.add(intSlider("gameplay.tool_bonus_level", gsd.toolBonusLevel, 0, 100, 1, () -> gs.toolBonusLevel, v -> gs.toolBonusLevel = v));
 			}
 			case "iron_body" -> {
 				// the toughness a monk grows into (a little more life, less damage and more knockback resistance, full at level 20)

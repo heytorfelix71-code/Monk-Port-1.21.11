@@ -835,5 +835,8 @@
   "monk.config.blink.paralyze_radius": "Paralisia: raio",
   "monk.config.blink.paralyze_radius.desc": "Quão perto do ponto de chegada, em blocos.",
   "monk.config.blink.paralyze_bosses": "Paralisia: também chefes",
-  "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden e outros chefes também ficam paralisados (desligado por padrão)."
+  "monk.config.blink.paralyze_bosses.desc": "Wither, Ender Dragon, Warden e outros chefes também ficam paralisados (desligado por padrão).",
+  "monk.meditation.sit": "Meditando... (ande, pule, corra ou agache de novo para levantar)",
+  "monk.meditation.need": "Para meditar: mãos vazias (nada em nenhuma das mãos) e sem armadura",
+  "monk.meditation.float": "Meditando... (mexa-se para voltar)"
 }
