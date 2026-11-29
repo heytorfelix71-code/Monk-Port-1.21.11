@@ -338,8 +338,8 @@ public final class MonkConfig {
 		if ("meditation fly".equalsIgnoreCase(gameplay.meditationEmoteFloat)) {
 			gameplay.meditationEmoteFloat = "Meditation"; // the earlier default: the emote file meditation_fly.json is NAMED "Meditation"
 		}
-		if (gameplay.meditationEmoteSit == null) {
-			gameplay.meditationEmoteSit = "";
+		if (gameplay.meditationEmoteSit == null || gameplay.meditationEmoteSit.isBlank()) {
+			gameplay.meditationEmoteSit = "Meditation (sit)"; // 2.39.0 saved an empty one by default: sitting uses the emote too (set the animation to OFF to switch it all off)
 		}
 		if (gameplay.meditationEmoteFloat == null) {
 			gameplay.meditationEmoteFloat = "";
