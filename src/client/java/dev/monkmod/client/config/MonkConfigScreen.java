@@ -240,6 +240,7 @@ public final class MonkConfigScreen {
 				.option(bool("blink.fx", bd.teleportParticles, () -> b.teleportParticles, v -> b.teleportParticles = v))
 				.option(intSlider("blink.fx_intensity", bd.teleportParticleIntensity, 1, 10, 1, () -> b.teleportParticleIntensity, v -> b.teleportParticleIntensity = v))
 				.option(bool("blink.camera", bd.cameraEffect, () -> b.cameraEffect, v -> b.cameraEffect = v))
+				.option(floatSlider("blink.camera_seconds", bd.cameraEffectSeconds, 0.2F, 4F, 0.1F, () -> b.cameraEffectSeconds, v -> b.cameraEffectSeconds = v))
 				.option(intSlider("blink.camera_intensity", bd.cameraEffectIntensity, 1, 10, 1, () -> b.cameraEffectIntensity, v -> b.cameraEffectIntensity = v))
 				.option(bool("blink.camera_distortion", bd.cameraDistortion, () -> b.cameraDistortion, v -> b.cameraDistortion = v))
 				.build();

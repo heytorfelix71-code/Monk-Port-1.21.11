@@ -850,5 +850,7 @@
   "monk.config.gameplay.meditation_sit_lift": "Sitting: hover height at the top level",
   "monk.config.gameplay.meditation_sit_lift.desc": "While you sit in meditation (Shift held still) the character rises a little more with every level, up to this many blocks at the top level (0 = always on the ground).",
   "monk.config.gameplay.meditation_close_eyes": "Meditation: close the eyes",
-  "monk.config.gameplay.meditation_close_eyes.desc": "The character closes its eyes (with a short animation) when it goes into meditation and opens them when it ends. Works over face packs such as Just Expressions."
+  "monk.config.gameplay.meditation_close_eyes.desc": "The character closes its eyes (with a short animation) when it goes into meditation and opens them when it ends. Works over face packs such as Just Expressions.",
+  "monk.config.blink.camera_seconds": "Camera effect: seconds",
+  "monk.config.blink.camera_seconds.desc": "How long the camera effects of the blink last: the zoom, the pull, the veil, the streaks, the dark corners and the distortion (1 second by default; it was 0.5)."
 }

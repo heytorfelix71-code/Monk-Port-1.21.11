@@ -8,12 +8,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import dev.monkmod.config.MonkConfigManager;
 
 /**
- * A quick camera effect when you blink, only for show, in about half a second: the view is pulled (a short zoom IN, then the field of
+ * A camera effect when you blink, only for show, in about a second (set in the settings): the view is pulled (a short zoom IN, then the field of
  * view stretches and eases back, dragging the edges of the picture outwards), a light violet veil washes over the screen, streaks of
  * speed fly along its edges (a stand-in for a blur) and dark violet corners flash and fade.
  */
 public final class BlinkCamera {
-	private static final long DURATION_MS = 500L;
+	/** How long the whole effect lasts (the settings: 1 second by default; it was half a second). */
+	private static long durationMs() {
+		return Math.max(100L, (long) (MonkConfigManager.config().blink.cameraEffectSeconds * 1000.0F));
+	}
 	private static long startedAt;
 	private static int intensity;
 
@@ -72,7 +75,7 @@ public final class BlinkCamera {
 		if (intensity <= 0) {
 			return -1.0F;
 		}
-		float p = (System.nanoTime() / 1_000_000L - startedAt) / (float) DURATION_MS;
+		float p = (System.nanoTime() / 1_000_000L - startedAt) / (float) durationMs();
 		return p < 0.0F || p >= 1.0F ? -1.0F : p;
 	}
 

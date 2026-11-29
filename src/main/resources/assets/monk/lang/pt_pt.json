@@ -850,5 +850,7 @@
   "monk.config.gameplay.meditation_sit_lift": "Sentado: altura da levitação no nível máximo",
   "monk.config.gameplay.meditation_sit_lift.desc": "Enquanto você medita sentado (Shift parado) o personagem sobe um pouco mais a cada nível, até esta quantidade de blocos no nível máximo (0 = sempre no chão).",
   "monk.config.gameplay.meditation_close_eyes": "Meditação: fechar os olhos",
-  "monk.config.gameplay.meditation_close_eyes.desc": "O personagem fecha os olhos (com uma animação curta) ao entrar em meditação e abre quando termina. Funciona sobre packs de rosto como o Just Expressions."
+  "monk.config.gameplay.meditation_close_eyes.desc": "O personagem fecha os olhos (com uma animação curta) ao entrar em meditação e abre quando termina. Funciona sobre packs de rosto como o Just Expressions.",
+  "monk.config.blink.camera_seconds": "Efeitos da câmera: segundos",
+  "monk.config.blink.camera_seconds.desc": "Quanto tempo duram os efeitos de câmera do blink: o zoom, o puxão, o véu, as listras, os cantos escuros e a distorção (1 segundo por padrão; era 0,5)."
 }

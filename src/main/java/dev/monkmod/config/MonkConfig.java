@@ -129,6 +129,8 @@ public final class MonkConfig {
 		/** A quick camera effect when you blink: the view is pulled (the field of view stretches) and dark corners flash. */
 		public boolean cameraEffect = true;
 		public int cameraEffectIntensity = 5;
+		/** How long the camera effect lasts, in seconds (it was 0.5; 1.0 now). */
+		public float cameraEffectSeconds = 1.0F;
 		/** The camera effect also bends and blurs the picture (a post-processing shader, like a warp of the air). */
 		public boolean cameraDistortion = true;
 		/** Mobs and players near where you arrive are paralyzed for a moment (so they can't hit you at once). */
@@ -401,6 +403,7 @@ public final class MonkConfig {
 		blink.soundVolume = clamp(blink.soundVolume, 0, 100);
 		blink.teleportParticleIntensity = clamp(blink.teleportParticleIntensity, 1, 10);
 		blink.cameraEffectIntensity = clamp(blink.cameraEffectIntensity, 1, 10);
+		blink.cameraEffectSeconds = Math.max(0.2F, Math.min(4.0F, blink.cameraEffectSeconds));
 		blink.paralyzeSeconds = Math.max(0F, Math.min(60F, blink.paralyzeSeconds));
 		blink.invulnerableSeconds = Math.max(0F, Math.min(10F, blink.invulnerableSeconds));
 		blink.paralyzeMaxSeconds = Math.max(0F, Math.min(60F, blink.paralyzeMaxSeconds));
