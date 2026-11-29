@@ -126,6 +126,9 @@ public final class MonkConfig {
 		public boolean teleportParticles = true;
 		/** How many: 1 (a few) to 10 (a cloud). */
 		public int teleportParticleIntensity = 5;
+		/** A quick camera effect when you blink: the view is pulled (the field of view stretches) and dark corners flash. */
+		public boolean cameraEffect = true;
+		public int cameraEffectIntensity = 5;
 		/** How much the preview line bends upward like a thrown arc (0 = straight, 100 = high arc). */
 		public int previewCurve = 35;
 		/** Translucent copy of your own player model where you will land. */
@@ -353,6 +356,7 @@ public final class MonkConfig {
 		blink.shadowOpacity = clamp(blink.shadowOpacity, 10, 100);
 		blink.soundVolume = clamp(blink.soundVolume, 0, 100);
 		blink.teleportParticleIntensity = clamp(blink.teleportParticleIntensity, 1, 10);
+		blink.cameraEffectIntensity = clamp(blink.cameraEffectIntensity, 1, 10);
 		if (configVersion >= 2 && configVersion < 3) {
 			// 2.9.0: the blink goes up to 5000 blocks; whoever had the old maximum gets the new one
 			if (blink.range >= 255F) {

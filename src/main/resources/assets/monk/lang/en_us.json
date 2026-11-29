@@ -811,5 +811,9 @@
   "monk.config.gameplay.tool_bonus_high": "Weapon/tool bonus damage (high level)",
   "monk.config.gameplay.tool_bonus_high.desc": "The same bonus from the level below on (10 = the item's damage + 10).",
   "monk.config.gameplay.tool_bonus_level": "Level of the bigger bonus",
-  "monk.config.gameplay.tool_bonus_level.desc": "The monk level where the bigger weapon/tool bonus starts (20 by default)."
+  "monk.config.gameplay.tool_bonus_level.desc": "The monk level where the bigger weapon/tool bonus starts (20 by default).",
+  "monk.config.blink.camera": "Camera effect",
+  "monk.config.blink.camera.desc": "A quick effect when you blink, only for show: the view is pulled (the field of view stretches for an instant) and dark violet corners flash and fade. Off: none.",
+  "monk.config.blink.camera_intensity": "Camera effect: strength",
+  "monk.config.blink.camera_intensity.desc": "From 1 (a light tug) to 10 (a strong pull)."
 }

@@ -6,7 +6,8 @@
     "MouseHandlerMixin",
     "MinecraftMixin",
     "EntityMixin",
-    "PlayerModelMixin"
+    "PlayerModelMixin",
+    "FovMixin"
   ],
   "injectors": {
     "defaultRequire": 1

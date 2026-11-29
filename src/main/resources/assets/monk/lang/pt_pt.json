@@ -811,5 +811,9 @@
   "monk.config.gameplay.tool_bonus_high": "Dano extra com arma/ferramenta (nível alto)",
   "monk.config.gameplay.tool_bonus_high.desc": "O mesmo bônus a partir do nível abaixo (10 = dano do item + 10).",
   "monk.config.gameplay.tool_bonus_level": "Nível do bônus maior",
-  "monk.config.gameplay.tool_bonus_level.desc": "O nível do monge em que o bônus maior com arma/ferramenta começa (20 por padrão)."
+  "monk.config.gameplay.tool_bonus_level.desc": "O nível do monge em que o bônus maior com arma/ferramenta começa (20 por padrão).",
+  "monk.config.blink.camera": "Efeito de câmera",
+  "monk.config.blink.camera.desc": "Um efeito rápido ao piscar, só de enfeite: a visão é puxada (o campo de visão estica por um instante) e os cantos da tela escurecem em violeta e somem. Desligado: nenhum.",
+  "monk.config.blink.camera_intensity": "Efeito de câmera: força",
+  "monk.config.blink.camera_intensity.desc": "De 1 (um puxão leve) a 10 (um puxão forte)."
 }

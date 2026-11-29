@@ -42,6 +42,9 @@ final class BlinkClient {
 		if (level == null) {
 			return;
 		}
+		if (cfg.cameraEffect) {
+			BlinkCamera.start(cfg.cameraEffectIntensity);
+		}
 		if (cfg.teleportParticles) {
 			teleportParticles(level, p, Math.max(1, Math.min(10, cfg.teleportParticleIntensity)));
 		}

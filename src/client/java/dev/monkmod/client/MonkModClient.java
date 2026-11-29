@@ -104,6 +104,7 @@ public final class MonkModClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ShadowPortalClient.reset());
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MonkMod.id("progress"), MonkHud::render);
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MonkMod.id("mob_sense"), MobSense::renderDots);
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MonkMod.id("blink_camera"), BlinkCamera::render);
 		// Water breathing with "hide_bubbles": no air bubbles above the hotbar.
 		HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, vanilla -> (graphics, tick) -> {
 			if (!hideAirBubbles()) {
