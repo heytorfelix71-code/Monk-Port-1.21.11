@@ -113,10 +113,10 @@ public final class MeditationClient {
 			// start once after they are written)
 			String[] tries = wanted.startsWith("monk meditation") ? new String[] {wanted, mode == 2 ? "meditation" : "meditation (sit)", "meditation"}
 					: new String[] {wanted};
-			Object best = null;
+			Object best = wanted.startsWith("monk meditation") ? MonkEmotes.animation(mode) : null; // the Monk's own animation, read straight into Emotecraft
 			String used = wanted;
 			java.util.Collection<?> all = (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null);
-			for (String candidate : tries) {
+			for (String candidate : best != null ? new String[0] : tries) {
 				for (Object anim : all) {
 					String name = String.valueOf(anim.getClass().getMethod("getNameOrId").invoke(anim)).toLowerCase(java.util.Locale.ROOT);
 					if (name.equals(candidate)) {

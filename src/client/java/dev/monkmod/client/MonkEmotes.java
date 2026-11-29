@@ -27,6 +27,32 @@ public final class MonkEmotes {
 	private MonkEmotes() {
 	}
 
+	private static final java.util.Map<Integer, Object> CACHE = new java.util.HashMap<>();
+
+	/**
+	 * The Monk's own animation for this meditation mode (1 = sit, 2 = float) as an Emotecraft animation, made right here from the description above
+	 * with Emotecraft's own reader (nothing has to be in the emotes folder and nothing has to be reloaded). Null when Emotecraft cannot read it.
+	 */
+	public static Object animation(int mode) {
+		if (CACHE.containsKey(mode)) {
+			return CACHE.get(mode);
+		}
+		Object result = null;
+		try {
+			String json = mode == 2 ? build(FLOAT, "Floating cross-legged in the air. " + VERSION, -1.0, 1.2) : build(SIT, "Sitting cross-legged on the ground. " + VERSION, 7.5, 0.5);
+			java.util.Map<?, ?> read = (java.util.Map<?, ?>) Class.forName("io.github.kosmx.emotes.server.serializer.UniversalEmoteSerializer")
+					.getMethod("readData", java.io.InputStream.class, String.class)
+					.invoke(null, new java.io.ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), mode == 2 ? "monk_meditation_float.json" : "monk_meditation_sit.json");
+			if (!read.isEmpty()) {
+				result = read.values().iterator().next();
+			}
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			MonkMod.LOGGER.warn("[meditation] Emotecraft could not read the Monk's own emote: {}", e.toString());
+		}
+		CACHE.put(mode, result);
+		return result;
+	}
+
 	public static void install() {
 		try {
 			Path dir = FabricLoader.getInstance().getGameDir().resolve("emotes");

@@ -56,7 +56,6 @@ public final class MonkModClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		MonkEmotes.install(); // the Monk's own meditation emotes (Emotecraft plays them)
 		blinkKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.monk.blink", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORY));
 		nightVisionKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.monk.night_vision", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORY));
 		mobSenseKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.monk.mob_sense", InputConstants.Type.KEYSYM, InputConstants.KEY_PERIOD, CATEGORY));
