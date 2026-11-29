@@ -267,9 +267,9 @@ public final class MonkConfig {
 		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
 		public float meditationSitLiftMax = 0.8F;
 		/** Name of an Emotecraft emote to play while sitting in meditation (empty = the pose of this mod). Needs Emotecraft; an unknown name does nothing. */
-		public String meditationEmoteSit = "Meditation";
+		public String meditationEmoteSit = "Monk Meditation (sit)";
 		/** Name of an Emotecraft emote to play while floating in meditation (empty = the pose of this mod). */
-		public String meditationEmoteFloat = "Meditation";
+		public String meditationEmoteFloat = "Monk Meditation (float)";
 		/** From the level below, a monk who does not play for a few minutes floats in meditation until they play again. */
 		public boolean meditationFloat = true;
 		public int meditationFloatLevel = 20;
@@ -341,14 +341,15 @@ public final class MonkConfig {
 		if (performance == null) performance = new Performance();
 		if (flight == null) flight = new Flight();
 		if (water == null) water = new Water();
-		if ("meditation fly".equalsIgnoreCase(gameplay.meditationEmoteFloat)) {
-			gameplay.meditationEmoteFloat = "Meditation"; // the earlier default: the emote file meditation_fly.json is NAMED "Meditation"
+		// 2.45.0: the meditation uses the Monk's own emotes ("Monk Meditation (sit)" / "(float)", written by this mod); an empty setting or one of the
+		// older choices (somebody else's "Meditation" emote) becomes the Monk's own. Set the animation to OFF to switch the emotes off.
+		if (gameplay.meditationEmoteSit == null || gameplay.meditationEmoteSit.isBlank() || "Meditation".equalsIgnoreCase(gameplay.meditationEmoteSit)
+				|| "Meditation (sit)".equalsIgnoreCase(gameplay.meditationEmoteSit)) {
+			gameplay.meditationEmoteSit = "Monk Meditation (sit)";
 		}
-		if (gameplay.meditationEmoteSit == null || gameplay.meditationEmoteSit.isBlank() || "Meditation (sit)".equalsIgnoreCase(gameplay.meditationEmoteSit)) {
-			gameplay.meditationEmoteSit = "Meditation"; // the same emote as floating (the one of the screenshot); sitting just lowers it to the ground // 2.39.0 saved an empty one by default: sitting uses the emote too (set the animation to OFF to switch it all off)
-		}
-		if (gameplay.meditationEmoteFloat == null) {
-			gameplay.meditationEmoteFloat = "";
+		if (gameplay.meditationEmoteFloat == null || gameplay.meditationEmoteFloat.isBlank() || "Meditation".equalsIgnoreCase(gameplay.meditationEmoteFloat)
+				|| "meditation fly".equalsIgnoreCase(gameplay.meditationEmoteFloat)) {
+			gameplay.meditationEmoteFloat = "Monk Meditation (float)";
 		}
 		if (gameplay.meditationAnimation == null) {
 			gameplay.meditationAnimation = AnimationMode.OWN;

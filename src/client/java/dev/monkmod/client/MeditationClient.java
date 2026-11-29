@@ -71,6 +71,8 @@ public final class MeditationClient {
 	/** 0 = no Emotecraft emote started by this mod for the local player, else the meditation mode it was started for. */
 	private static int emoteMode;
 	private static boolean emoteBroken;
+	/** The emote playing is one of the Monk's own (it already sits on the ground / floats by itself): only a small adjustment is made. */
+	private static boolean emoteOwn;
 
 	/** The local player's meditation is shown by an Emotecraft emote (so this mod's own pose and lowering stay out of the way). */
 	public static boolean emoteFor(int entityId) {
@@ -107,27 +109,32 @@ public final class MeditationClient {
 				return;
 			}
 			wanted = wanted.trim().toLowerCase(java.util.Locale.ROOT);
+			// the Monk's own emotes first; the older choices of the settings ("Meditation"...) only if the own ones are not loaded yet (the game has to
+			// start once after they are written)
+			String[] tries = wanted.startsWith("monk meditation") ? new String[] {wanted, mode == 2 ? "meditation" : "meditation (sit)", "meditation"}
+					: new String[] {wanted};
 			Object best = null;
-			String bestName = null;
-			for (Object anim : (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null)) {
-				String name = String.valueOf(anim.getClass().getMethod("getNameOrId").invoke(anim)).toLowerCase(java.util.Locale.ROOT);
-				if (name.equals(wanted)) {
-					best = anim;
+			String used = wanted;
+			java.util.Collection<?> all = (java.util.Collection<?>) api.getMethod("clientEmoteList").invoke(null);
+			for (String candidate : tries) {
+				for (Object anim : all) {
+					String name = String.valueOf(anim.getClass().getMethod("getNameOrId").invoke(anim)).toLowerCase(java.util.Locale.ROOT);
+					if (name.equals(candidate)) {
+						best = anim;
+						used = candidate;
+						break;
+					}
+				}
+				if (best != null) {
 					break;
-				}
-				boolean all = true;
-				for (String word : wanted.split("\\s+")) {
-					all &= name.contains(word);
-				}
-				if (all && (bestName == null || name.length() < bestName.length())) {
-					best = anim;
-					bestName = name;
 				}
 			}
 			if (best == null) {
 				dev.monkmod.MonkMod.LOGGER.info("[meditation] no Emotecraft emote called \"{}\" (the pose of this mod is used)", wanted);
 				return;
 			}
+			wanted = used;
+			emoteOwn = used.startsWith("monk meditation");
 			checkPose(false);
 			Object played = api.getMethod("playEmote", best.getClass()).invoke(null, best);
 			if (Boolean.TRUE.equals(played)) {
@@ -184,7 +191,10 @@ public final class MeditationClient {
 		long[] pose = POSES.get(entityId);
 		double lift = pose != null && pose.length > 2 && pose[0] == 1 ? Float.intBitsToFloat((int) pose[2]) : 0.0; // sitting monks hover more with the level
 		if (emoteFor(entityId)) {
-			return Math.max(0.0, 0.72 - lift); // the legs of the emote lie about 0.72 blocks above the feet: this puts them on the ground
+				if (emoteOwn) {
+					return 0.16 - lift; // the Monk's sitting emote already sits (7.5 pixels down); a little more brings it to the ground, and the level lifts it
+				}
+				return Math.max(0.0, 0.72 - lift); // the legs of an older emote ("Meditation") lie about 0.72 blocks above the feet: this puts them on the ground
 		}
 		return Math.max(0.0, 0.69 - lift) + (mode(entityId) == 2 ? Math.sin(age * 0.07) * 0.04 : 0.0);
 	}

@@ -1,0 +1,93 @@
+package dev.monkmod.client;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import dev.monkmod.MonkMod;
+
+/**
+ * The Monk's own meditation animations: two emotes written by this mod (nobody else's work) into the game's "emotes" folder, where Emotecraft
+ * loads them: "Monk Meditation (sit)" (cross-legged on the ground, hands on the knees, the whole body lowered) and "Monk Meditation (float)"
+ * (the same pose in the air, breathing). Emotecraft is only the engine that plays them, over Fresh Animations / EMF, which erase anything
+ * written straight into the model. They are rewritten when this mod's version of them changes, so edit a copy under another name.
+ */
+public final class MonkEmotes {
+	public static final String SIT = "Monk Meditation (sit)";
+	public static final String FLOAT = "Monk Meditation (float)";
+	private static final String VERSION = "Monk emote v1";
+
+	private MonkEmotes() {
+	}
+
+	public static void install() {
+		try {
+			Path dir = FabricLoader.getInstance().getGameDir().resolve("emotes");
+			Files.createDirectories(dir);
+			write(dir.resolve("monk_meditation_sit.json"), build(SIT, "Sitting cross-legged on the ground. " + VERSION, 7.5, 0.5));
+			write(dir.resolve("monk_meditation_float.json"), build(FLOAT, "Floating cross-legged in the air. " + VERSION, -1.0, 1.2));
+		} catch (IOException | RuntimeException e) {
+			MonkMod.LOGGER.warn("[meditation] could not write the Monk emotes: {}", e.toString());
+		}
+	}
+
+	private static void write(Path file, String text) throws IOException {
+		if (Files.exists(file) && text.equals(Files.readString(file, StandardCharsets.UTF_8))) {
+			return;
+		}
+		Files.writeString(file, text, StandardCharsets.UTF_8);
+		MonkMod.LOGGER.info("[meditation] wrote the emote file {} (Emotecraft loads it when the game starts)", file.getFileName());
+	}
+
+	/** One loop of 6 seconds: a slow breath (everything rises a little and settles). shift = how far down the whole body goes (pixels). */
+	private static String build(String name, String description, double shift, double breath) {
+		JsonObject root = new JsonObject();
+		root.addProperty("name", name);
+		root.addProperty("author", "Monk mod");
+		root.addProperty("description", description);
+		JsonObject emote = new JsonObject();
+		emote.addProperty("isLoop", "true");
+		emote.addProperty("returnTick", 0);
+		emote.addProperty("beginTick", 0);
+		emote.addProperty("endTick", 120);
+		emote.addProperty("stopTick", 121);
+		emote.addProperty("degrees", false);
+		JsonArray moves = new JsonArray();
+		for (int tick : new int[] {0, 30, 60, 90, 120}) {
+			double s = shift + (tick == 30 || tick == 90 ? -breath : 0.0);
+			double lean = tick == 30 || tick == 90 ? -0.03 : 0.0;
+			JsonObject move = new JsonObject();
+			move.addProperty("tick", tick);
+			move.addProperty("easing", "EASEINOUTQUAD");
+			move.addProperty("turn", 0);
+			move.add("head", bone(0, s, 0, 0.18 + lean, 0, 0));
+			move.add("torso", bone(0, s, 0, lean, 0, 0));
+			move.add("rightArm", bone(-5, 2 + s, 0, -0.95, 0.0, 0.05));
+			move.add("leftArm", bone(5, 2 + s, 0, -0.95, 0.0, -0.05));
+			move.add("rightLeg", bone(-1.9, 12 + s, 0, -1.45, -0.55, 0.0));
+			move.add("leftLeg", bone(1.9, 12 + s, 0, -1.45, 0.55, 0.0));
+			moves.add(move);
+		}
+		emote.add("moves", moves);
+		root.add("emote", emote);
+		return new GsonBuilder().setPrettyPrinting().create().toJson(root);
+	}
+
+	private static JsonObject bone(double x, double y, double z, double pitch, double yaw, double roll) {
+		JsonObject b = new JsonObject();
+		b.addProperty("x", x);
+		b.addProperty("y", y);
+		b.addProperty("z", z);
+		b.addProperty("pitch", pitch);
+		b.addProperty("yaw", yaw);
+		b.addProperty("roll", roll);
+		return b;
+	}
+}
