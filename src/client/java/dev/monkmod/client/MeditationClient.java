@@ -166,8 +166,9 @@ public final class MeditationClient {
 	public static void look(PlayerModel model, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
 		float yaw = net.minecraft.util.Mth.clamp(state.yRot, -75.0F, 75.0F) * ((float) Math.PI / 180.0F);
 		float pitch = net.minecraft.util.Mth.clamp(state.xRot, -55.0F, 55.0F) * ((float) Math.PI / 180.0F);
-		model.head.yRot += yaw;
-		model.head.xRot += pitch;
+		float follow = MeditationEyes.headBlend(state.id); // moving the mouse: the head follows; still for a while: it looks down, concentrating
+		model.head.yRot += yaw * follow;
+		model.head.xRot += pitch * follow + 0.3F * (1.0F - follow);
 	}
 
 	/** The whole body goes down: sitting with the vanilla pose, or sitting while an emote plays (the emote itself hovers, as it does floating). */

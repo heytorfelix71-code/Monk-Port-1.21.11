@@ -18,6 +18,7 @@ public final class MeditationEyes {
 	private static final float TICKS = 7.0F;
 
 	static void reset() {
+		LOOKS.clear();
 		STATE.clear();
 		BLINKERS.clear();
 		SEARCHED.clear();
@@ -56,6 +57,42 @@ public final class MeditationEyes {
 	private static final java.util.Map<PlayerModel, java.util.List<ModelPart>> BLINKERS = new java.util.WeakHashMap<>();
 	private static final java.util.Map<PlayerModel, Long> SEARCHED = new java.util.WeakHashMap<>();
 	private static boolean noted;
+
+	/** Entity id to {absolute head yaw, pitch, age when the head last moved, how much the head follows the camera (0..1), age of the last call}. */
+	private static final java.util.Map<Integer, float[]> LOOKS = new HashMap<>();
+
+	/**
+	 * True when the player has not turned the head for a while (about a second): then the eyes close and the head goes back to looking down,
+	 * concentrating; moving the head (the mouse) opens the eyes and the head follows the camera again. Also keeps the head blend up to date.
+	 */
+	static boolean calm(AvatarRenderState s) {
+		float abs = s.bodyRot + s.yRot;
+		float pitch = s.xRot;
+		float age = s.ageInTicks;
+		float[] l = LOOKS.get(s.id);
+		if (l == null) {
+			LOOKS.put(s.id, new float[] {abs, pitch, age - 100.0F, 0.0F, age}); // the meditation starts calm: eyes closed, head down
+			return true;
+		}
+		if (age < l[4]) {
+			l[2] = age - 100.0F; // the clock went back (a reload): calm again
+		}
+		if (Math.abs(net.minecraft.util.Mth.wrapDegrees(abs - l[0])) + Math.abs(pitch - l[1]) > 0.2F) {
+			l[2] = age;
+		}
+		boolean calm = age - l[2] > 25.0F;
+		l[3] += ((calm ? 0.0F : 1.0F) - l[3]) * Math.min(1.0F, Math.max(0.0F, age - l[4]) * 0.15F);
+		l[0] = abs;
+		l[1] = pitch;
+		l[4] = age;
+		return calm;
+	}
+
+	/** 0 = the head looks down in concentration, 1 = it follows the camera. */
+	static float headBlend(int id) {
+		float[] l = LOOKS.get(id);
+		return l == null ? 0.0F : l[3];
+	}
 	private static boolean dumped;
 
 	/** The names and classes of the part tree (a few dozen lines, once, when no blink parts were found): to see where a face pack keeps its eyes. */
@@ -86,7 +123,11 @@ public final class MeditationEyes {
 	 * its blink value is their height) after the pack has animated them, and open again when the meditation ends. A face without those parts is left alone.
 	 */
 	public static void close(PlayerModel model, AvatarRenderState state) {
-		boolean on = MeditationClient.mode(state.id) != 0 && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes;
+		boolean meditating = MeditationClient.mode(state.id) != 0;
+		if (!meditating) {
+			LOOKS.remove(state.id);
+		}
+		boolean on = meditating && dev.monkmod.config.MonkConfigManager.config().gameplay.meditationCloseEyes && calm(state);
 		float p = progress(state.id, on, state.ageInTicks);
 		if (p <= 0.01F || state.isInvisible) {
 			return;
