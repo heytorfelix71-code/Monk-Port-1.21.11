@@ -112,6 +112,15 @@ public final class MeditationClient {
 				&& !emoteFor(entityId);
 	}
 
+	/**
+	 * A meditating player does not look "crouching" to the animation mods: Shift is held to sit, and EMF (Fresh Animations) plays its sneaking
+	 * animation over the emote while the game says the player crouches (it reads Entity.isCrouching). Only what the animations ask: movement
+	 * and the real pose are not touched.
+	 */
+	public static boolean suppressCrouch(int entityId) {
+		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0;
+	}
+
 	/** The whole body goes down: sitting with the vanilla pose, or sitting while an emote plays (the emote itself hovers, as it does floating). */
 	public static boolean lowers(int entityId) {
 		if (emoteFor(entityId)) {
