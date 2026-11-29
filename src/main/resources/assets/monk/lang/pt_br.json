@@ -794,5 +794,6 @@
   "monk.config.gameplay.meditation_idle_max": "Meditação flutuando: espera máxima (min)",
   "monk.config.gameplay.meditation_idle_max.desc": "Maior tempo sem jogar até o monge meditar sozinho, em minutos (até 5 horas).",
   "monk.config.gameplay.meditation_height": "Meditação flutuando: altura",
-  "monk.config.gameplay.meditation_height.desc": "A que altura o monge flutuando sobe, em blocos."
+  "monk.config.gameplay.meditation_height.desc": "A que altura o monge flutuando sobe, em blocos.",
+  "monk.counter.returned": "Devolvido: %s"
 }

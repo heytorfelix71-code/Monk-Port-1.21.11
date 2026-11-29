@@ -293,7 +293,7 @@ public final class CombatAbilities {
 		 * True = it must not hit the player.
 		 */
 		public boolean tryReturn(ServerPlayer player, MonkPlayerState state, net.minecraft.world.entity.projectile.Projectile projectile) {
-			if (!projectiles || projectile instanceof net.minecraft.world.entity.projectile.FishingHook || !projectile.isAlive()
+			if (!projectiles || projectile instanceof net.minecraft.world.entity.projectile.FishingHook || projectile instanceof net.minecraft.world.entity.projectile.ShulkerBullet || !projectile.isAlive()
 					|| (emptyHand && !state.unarmed()) || player.getRandom().nextFloat() >= Math.min(1.0F, chance * projectileFactor)) {
 				return false;
 			}
@@ -315,6 +315,7 @@ public final class CombatAbilities {
 			projectile.setDeltaMovement(velocity);
 			projectile.hurtMarked = true;
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, projectile.getX(), projectile.getY(), projectile.getZ(), 12, 0.2, 0.2, 0.2, 0.3);
+			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.counter.returned", projectile.getType().getDescription()), true);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,
 					net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.4F);
 			return true;
