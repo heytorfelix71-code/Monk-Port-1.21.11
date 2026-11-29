@@ -39,11 +39,49 @@ final class BlinkClient {
 		ClientLevel level = client.level;
 		dev.monkmod.config.MonkConfig.Blink cfg = MonkConfigManager.config().blink;
 		float volume = cfg.sound ? Math.max(0, Math.min(100, cfg.soundVolume)) / 100.0F : 0.0F;
-		if (level == null || volume <= 0) {
+		if (level == null) {
+			return;
+		}
+		if (cfg.teleportParticles) {
+			teleportParticles(level, p, Math.max(1, Math.min(10, cfg.teleportParticleIntensity)));
+		}
+		if (volume <= 0) {
 			return;
 		}
 		level.playLocalSound(p.fx(), p.fy(), p.fz(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, volume, 1.0F, false);
 		level.playLocalSound(p.tx(), p.ty(), p.tz(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, volume, 1.0F, false);
+	}
+
+	/**
+	 * The purple particles of an enderman teleporting, where you leave (swirling out) and where you arrive (swirling in), plus a few along
+	 * the way. Spawned on this client only: nobody else sees them. intensity 1 to 10.
+	 */
+	private static void teleportParticles(ClientLevel level, dev.monkmod.network.BlinkDonePayload p, int intensity) {
+		net.minecraft.util.RandomSource rnd = level.getRandom();
+		burst(level, rnd, p.fx(), p.fy(), p.fz(), intensity * 8);
+		burst(level, rnd, p.tx(), p.ty(), p.tz(), intensity * 8);
+		Vec3 from = new Vec3(p.fx(), p.fy() + 1.0, p.fz());
+		Vec3 to = new Vec3(p.tx(), p.ty() + 1.0, p.tz());
+		double length = from.distanceTo(to);
+		int points = (int) Math.min(24, length / 2.0);
+		for (int i = 1; i < points; i++) {
+			Vec3 at = from.lerp(to, i / (double) points);
+			for (int k = 0; k < 1 + intensity / 3; k++) {
+				level.addParticle(net.minecraft.core.particles.ParticleTypes.PORTAL, at.x + (rnd.nextDouble() - 0.5) * 0.6, at.y + (rnd.nextDouble() - 0.5) * 0.8,
+						at.z + (rnd.nextDouble() - 0.5) * 0.6, (rnd.nextDouble() - 0.5) * 0.4, rnd.nextDouble() * 0.3, (rnd.nextDouble() - 0.5) * 0.4);
+			}
+		}
+	}
+
+	private static void burst(ClientLevel level, net.minecraft.util.RandomSource rnd, double x, double y, double z, int count) {
+		for (int i = 0; i < count; i++) {
+			level.addParticle(net.minecraft.core.particles.ParticleTypes.PORTAL, x + (rnd.nextDouble() - 0.5) * 0.7, y + rnd.nextDouble() * 1.9 - 0.2,
+					z + (rnd.nextDouble() - 0.5) * 0.7, (rnd.nextDouble() - 0.5) * 2.0, -rnd.nextDouble(), (rnd.nextDouble() - 0.5) * 2.0);
+		}
+		for (int i = 0; i < count / 4; i++) {
+			level.addParticle(net.minecraft.core.particles.ParticleTypes.REVERSE_PORTAL, x + (rnd.nextDouble() - 0.5) * 0.6, y + rnd.nextDouble() * 1.8,
+					z + (rnd.nextDouble() - 0.5) * 0.6, (rnd.nextDouble() - 0.5) * 0.2, rnd.nextDouble() * 0.1, (rnd.nextDouble() - 0.5) * 0.2);
+		}
 	}
 
 		/** The point the screen shows under the crosshair when it is farther than what this client has as blocks (or nothing was found). */

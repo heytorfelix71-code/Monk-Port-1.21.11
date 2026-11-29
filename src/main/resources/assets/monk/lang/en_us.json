@@ -795,5 +795,11 @@
   "monk.config.gameplay.meditation_idle_max.desc": "Longest time without playing before the monk meditates alone, in minutes (up to 5 hours).",
   "monk.config.gameplay.meditation_height": "Floating meditation: height",
   "monk.config.gameplay.meditation_height.desc": "How high the floating monk rises, in blocks.",
-  "monk.counter.returned": "Sent back: %s"
+  "monk.counter.returned": "Sent back: %s",
+  "monk.config.blink_fx": "Blink: teleport particles",
+  "monk.config.blink_fx.desc": "The purple particles of an enderman teleporting, where you leave and where you arrive (only you see them).",
+  "monk.config.blink.fx": "Teleport particles",
+  "monk.config.blink.fx.desc": "On: enderman-like particles where you leave, along the way and where you arrive. Off: none.",
+  "monk.config.blink.fx_intensity": "Teleport particles: amount",
+  "monk.config.blink.fx_intensity.desc": "How many particles, from 1 (a few) to 10 (a cloud). Lower it if your game slows down."
 }

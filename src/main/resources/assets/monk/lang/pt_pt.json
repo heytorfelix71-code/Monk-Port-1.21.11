@@ -795,5 +795,11 @@
   "monk.config.gameplay.meditation_idle_max.desc": "Maior tempo sem jogar até o monge meditar sozinho, em minutos (até 5 horas).",
   "monk.config.gameplay.meditation_height": "Meditação flutuando: altura",
   "monk.config.gameplay.meditation_height.desc": "A que altura o monge flutuando sobe, em blocos.",
-  "monk.counter.returned": "Devolvido: %s"
+  "monk.counter.returned": "Devolvido: %s",
+  "monk.config.blink_fx": "Blink: partículas de teletransporte",
+  "monk.config.blink_fx.desc": "As partículas roxas de um enderman se teletransportando, de onde você sai e onde chega (só você vê).",
+  "monk.config.blink.fx": "Partículas de teletransporte",
+  "monk.config.blink.fx.desc": "Ligado: partículas de enderman de onde você sai, pelo caminho e onde você chega. Desligado: nenhuma.",
+  "monk.config.blink.fx_intensity": "Partículas de teletransporte: quantidade",
+  "monk.config.blink.fx_intensity.desc": "Quantas partículas, de 1 (poucas) a 10 (uma nuvem). Diminua se o jogo ficar lento."
 }

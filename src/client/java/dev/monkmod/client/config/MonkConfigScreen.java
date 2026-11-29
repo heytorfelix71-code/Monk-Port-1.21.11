@@ -223,6 +223,10 @@ public final class MonkConfigScreen {
 				.option(bool("blink.sound", bd.sound, () -> b.sound, v -> b.sound = v))
 				.option(intSlider("blink.sound_volume", bd.soundVolume, 0, 100, 5, () -> b.soundVolume, v -> b.soundVolume = v))
 				.build();
+		OptionGroup teleportFx = OptionGroup.createBuilder().name(t("blink_fx")).description(d("blink_fx"))
+				.option(bool("blink.fx", bd.teleportParticles, () -> b.teleportParticles, v -> b.teleportParticles = v))
+				.option(intSlider("blink.fx_intensity", bd.teleportParticleIntensity, 1, 10, 1, () -> b.teleportParticleIntensity, v -> b.teleportParticleIntensity = v))
+				.build();
 		OptionGroup shadow = OptionGroup.createBuilder().name(t("blink_shadow")).description(d("blink_shadow"))
 				.option(Option.<MonkConfig.ShadowMode>createBuilder().name(t("blink.shadow_mode")).description(d("blink.shadow_mode"))
 						.binding(bd.shadowMode, () -> b.shadowMode, v -> b.shadowMode = v)
@@ -235,7 +239,7 @@ public final class MonkConfigScreen {
 				.option(intSlider("blink.shadow_opacity", bd.shadowOpacity, 10, 100, 5, () -> b.shadowOpacity, v -> b.shadowOpacity = v))
 				.build();
 		return ConfigCategory.createBuilder().name(t("category.performance")).tooltip(t("category.performance.desc"))
-				.group(checks).group(preview).group(shadow).build();
+				.group(checks).group(preview).group(teleportFx).group(shadow).build();
 	}
 
 	// ------------------------------------------------------------------ abilities (everything about each power)

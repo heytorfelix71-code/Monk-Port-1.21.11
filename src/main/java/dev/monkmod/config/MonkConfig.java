@@ -122,6 +122,10 @@ public final class MonkConfig {
 		public boolean sound = true;
 		/** Teleport sound volume in percent. */
 		public int soundVolume = 100;
+		/** Enderman-like teleport particles where you leave and where you arrive (only you see them). */
+		public boolean teleportParticles = true;
+		/** How many: 1 (a few) to 10 (a cloud). */
+		public int teleportParticleIntensity = 5;
 		/** How much the preview line bends upward like a thrown arc (0 = straight, 100 = high arc). */
 		public int previewCurve = 35;
 		/** Translucent copy of your own player model where you will land. */
@@ -318,6 +322,7 @@ public final class MonkConfig {
 		blink.shadowColor &= 0xFFFFFF;
 		blink.shadowOpacity = clamp(blink.shadowOpacity, 10, 100);
 		blink.soundVolume = clamp(blink.soundVolume, 0, 100);
+		blink.teleportParticleIntensity = clamp(blink.teleportParticleIntensity, 1, 10);
 		if (configVersion >= 2 && configVersion < 3) {
 			// 2.9.0: the blink goes up to 5000 blocks; whoever had the old maximum gets the new one
 			if (blink.range >= 255F) {
