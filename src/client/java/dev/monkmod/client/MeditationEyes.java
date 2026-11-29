@@ -110,7 +110,7 @@ public final class MeditationEyes {
 		if (depth > 12) {
 			return;
 		}
-		if (name != null && name.matches("^[lr]_blink\\d*$")) {
+		if (name != null && name.matches("^(EMF_)?[lr]_blink\\d*$")) {
 			out.add(part);
 		}
 		for (java.util.Map.Entry<String, ModelPart> child : ((dev.monkmod.mixin.client.ModelPartAccessor) (Object) part).monk$children().entrySet()) {
