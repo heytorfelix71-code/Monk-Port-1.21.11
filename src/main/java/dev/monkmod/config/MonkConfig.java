@@ -234,10 +234,14 @@ public final class MonkConfig {
 		public boolean meditationFloat = true;
 		public int meditationFloatLevel = 20;
 		/** The wait is a random time between these two (minutes, up to 5 hours). */
+		/** Not used any more (see the seconds below); kept so old config files still load and convert. */
 		public int meditationIdleMinMinutes = 3;
 		public int meditationIdleMaxMinutes = 5;
 		/** How high the floating monk rises (blocks). */
 		public float meditationFloatHeight = 1.2F;
+		/** The wait before the floating meditation is a random time between these two, in SECONDS (-1 = take the old minutes setting). */
+		public int meditationIdleMinSeconds = -1;
+		public int meditationIdleMaxSeconds = -1;
 		/**
 		 * What the creeper says after the Gentle Plea ("please don't explode"). Empty = the built-in text, translated into the language of each
 		 * player. Your own text is shown as it is; to have one per language write "en_us=Please...|pt_br=Por favor..." (the first one is the fallback).
@@ -300,10 +304,18 @@ public final class MonkConfig {
 		if (gameplay.meditationAnimation == null) {
 			gameplay.meditationAnimation = AnimationMode.OWN;
 		}
-		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 60);
+		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 300);
 		gameplay.meditationFloatLevel = clamp(gameplay.meditationFloatLevel, 0, 1000);
 		gameplay.meditationIdleMinMinutes = clamp(gameplay.meditationIdleMinMinutes, 1, 300);
 		gameplay.meditationIdleMaxMinutes = clamp(gameplay.meditationIdleMaxMinutes, gameplay.meditationIdleMinMinutes, 300);
+		if (gameplay.meditationIdleMinSeconds < 0) {
+			gameplay.meditationIdleMinSeconds = gameplay.meditationIdleMinMinutes * 60; // from the old setting in minutes
+		}
+		if (gameplay.meditationIdleMaxSeconds < 0) {
+			gameplay.meditationIdleMaxSeconds = gameplay.meditationIdleMaxMinutes * 60;
+		}
+		gameplay.meditationIdleMinSeconds = clamp(gameplay.meditationIdleMinSeconds, 3, 18000);
+		gameplay.meditationIdleMaxSeconds = clamp(gameplay.meditationIdleMaxSeconds, gameplay.meditationIdleMinSeconds, 18000);
 		gameplay.meditationFloatHeight = Math.max(0.3F, Math.min(4.0F, gameplay.meditationFloatHeight));
 		if (gameplay.pleaMessage == null) {
 			gameplay.pleaMessage = "";

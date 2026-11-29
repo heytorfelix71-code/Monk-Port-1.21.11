@@ -5,7 +5,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Input;
@@ -19,26 +18,25 @@ import dev.monkmod.data.MonkData;
 import dev.monkmod.network.MeditationPayload;
 
 /**
- * The meditation pose. Sneaking perfectly still for a few seconds (empty hands, no armor) sits the character cross-legged with the
- * hands on the knees. From level 20, a player who does not play for a few minutes (3 to 5 by default) starts meditating on their own,
- * floating in the air; any key, mouse movement, hit or item use wakes them and they come down softly. The server only decides who
- * meditates; every client draws the pose (MeditationClient + PlayerModelMixin).
+ * The meditation pose. Sneaking still (empty hands, no armor) for a few seconds sits the character cross-legged with the hands on the
+ * knees. From level 20, a player who does not play for a while (seconds, set in the settings) starts meditating on their own, floating in the
+ * air. Only the movement keys end it: walk (W A S D), jump, run and sneak (a new press). Looking around, Esc, F5, the right mouse button,
+ * the inventory and so on do NOT. The server decides who meditates; every client draws the pose (MeditationClient + PlayerModelMixin).
  */
 public final class MonkMeditation {
 	/** The scoreboard tag of a floating player: saved with them, so a crash can never leave someone without gravity. */
 	private static final String TAG = "monk_floating";
 
 	private static final class State {
-		boolean init;
-		double lastX;
-		double lastZ;
-		float lastYaw;
-		float lastPitch;
-		int quiet;
+		boolean wasSneak;
+		int stillSneak;
+		/** Ticks without any movement key (and not sneaking): the wait for the floating meditation. */
 		int idle;
-		int threshold;
+		/** 0..1: where between the shortest and the longest wait this time's wait falls (the times themselves are read from the settings every tick). */
+		double roll = Math.random();
 		int mode;
 		int resend;
+		boolean sitting;
 		boolean floating;
 		double baseY;
 	}
@@ -48,77 +46,83 @@ public final class MonkMeditation {
 	private MonkMeditation() {
 	}
 
-	private static int pickThreshold(MonkConfig.Gameplay g) {
-		int min = Math.max(1, g.meditationIdleMinMinutes);
-		int max = Math.max(min, g.meditationIdleMaxMinutes);
-		return (int) ((min + Math.random() * (max - min)) * 1200.0);
+	/** The wait, in ticks, with the settings as they are NOW (changing them in the menu applies at once). */
+	private static int threshold(MonkConfig.Gameplay g, State s) {
+		int min = Math.max(1, g.meditationIdleMinSeconds);
+		int max = Math.max(min, g.meditationIdleMaxSeconds);
+		return (int) ((min + s.roll * (max - min)) * 20.0);
 	}
 
 	public static void tick(ServerPlayer p, MonkData data) {
 		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
 		State s = STATES.computeIfAbsent(p.getUUID(), u -> new State());
 		if (!g.meditationPose && !g.meditationFloat) {
-			if (s.floating || s.mode != 0) {
-				wake(p, s);
+			if (s.floating || s.sitting || s.mode != 0) {
+				end(p, s);
 				announce(p, s, 0);
 			}
 			return;
 		}
-		if (!s.init) {
-			s.init = true;
-			s.lastX = p.getX();
-			s.lastZ = p.getZ();
-			s.lastYaw = p.getYRot();
-			s.lastPitch = p.getXRot();
-			s.threshold = pickThreshold(g);
-		}
 		Input in = p.getLastClientInput();
 		boolean sneak = in.shift();
+		boolean sneakPress = sneak && !s.wasSneak;
+		s.wasSneak = sneak;
+		// the keys that end it: walk, jump, run (and a new press of sneak)
 		boolean keys = in.forward() || in.backward() || in.left() || in.right() || in.jump() || in.sprint();
-		boolean look = Math.abs(Mth.wrapDegrees(p.getYRot() - s.lastYaw)) > 0.05F || Math.abs(p.getXRot() - s.lastPitch) > 0.05F;
-		double dx = p.getX() - s.lastX;
-		double dz = p.getZ() - s.lastZ;
-		boolean moved = dx * dx + dz * dz > 0.0004;
-		boolean busy = p.swinging || p.isUsingItem() || p.hurtTime > 0 || p.isPassenger() || p.isInWater() || p.isInLava()
-				|| p.getAbilities().flying || p.isFallFlying() || p.isSleeping();
-		boolean quiet = !(keys || look || moved || busy) && (s.floating || p.onGround());
-		s.lastX = p.getX();
-		s.lastZ = p.getZ();
-		s.lastYaw = p.getYRot();
-		s.lastPitch = p.getXRot();
-		if (!quiet) {
-			s.quiet = 0;
+		// things that make a pose silly or unsafe (in the water, riding, flying, asleep...): it simply stops
+		boolean unfit = p.isPassenger() || p.isInWater() || p.isInLava() || p.getAbilities().flying || p.isFallFlying() || p.isSleeping();
+		if (unfit) {
+			end(p, s);
 			s.idle = 0;
-		} else {
-			s.quiet++;
-			s.idle = sneak ? 0 : s.idle + 1;
+			s.stillSneak = 0;
+			announce(p, s, 0);
+			return;
 		}
 
 		if (s.floating) {
-			if (!quiet || sneak) {
-				wake(p, s); // back to playing: down you come
+			if (keys || sneakPress) {
+				end(p, s); // back to playing: down you come
 			} else {
 				float up = Math.max(0.3F, g.meditationFloatHeight);
 				p.setNoGravity(true);
 				p.resetFallDistance();
-				boolean rising = p.getY() < s.baseY + up;
-				p.setDeltaMovement(0.0, rising ? 0.1 : 0.0, 0.0);
+				p.setDeltaMovement(0.0, p.getY() < s.baseY + up ? 0.1 : 0.0, 0.0);
 				p.hurtMarked = true;
 			}
-		} else if (g.meditationFloat && data.level() >= g.meditationFloatLevel && s.idle >= s.threshold && quiet && p.onGround()
+		} else if (s.sitting) {
+			if (keys || sneakPress || !p.onGround()) {
+				s.sitting = false;
+				s.stillSneak = 0;
+			}
+		}
+
+		if (!s.floating && !s.sitting) {
+			if (keys || !p.onGround()) {
+				s.idle = 0;
+				s.stillSneak = 0;
+			} else {
+				s.idle = sneak ? 0 : s.idle + 1;
+				s.stillSneak = sneak ? s.stillSneak + 1 : 0;
+			}
+			if (g.meditationPose && sneak && s.stillSneak >= Math.max(1, g.meditationSitSeconds) * 20
+					&& p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && MonkAccess.unarmored(p)) {
+				s.sitting = true;
+				s.idle = 0;
+			}
+		} else if (s.sitting) {
+			// a seated monk who then leaves the keys alone long enough floats up from the seat
+			s.idle = sneak ? 0 : s.idle + 1;
+		}
+
+		if (!s.floating && g.meditationFloat && data.level() >= g.meditationFloatLevel && s.idle >= threshold(g, s) && p.onGround()
 				&& p.level().noCollision(p, p.getBoundingBox().move(0.0, Math.max(0.3F, g.meditationFloatHeight) + 0.3, 0.0))) {
+			s.sitting = false;
 			s.floating = true;
 			s.baseY = p.getY();
 			p.addTag(TAG);
 			p.setNoGravity(true);
 		}
-
-		int mode = s.floating ? 2 : 0;
-		if (mode == 0 && g.meditationPose && sneak && quiet && s.quiet >= Math.max(1, g.meditationSitSeconds) * 20
-				&& p.getMainHandItem().isEmpty() && p.getOffhandItem().isEmpty() && MonkAccess.unarmored(p)) {
-			mode = 1;
-		}
-		announce(p, s, mode);
+		announce(p, s, s.floating ? 2 : s.sitting && g.meditationPose ? 1 : 0);
 	}
 
 	/** Tells everyone who sees this player when the pose changes, and refreshes it every two seconds (new viewers, lost packets). */
@@ -141,7 +145,7 @@ public final class MonkMeditation {
 	}
 
 	/** The meditation ends: gravity comes back and a soft landing (slow falling) keeps the fall harmless. */
-	private static void wake(ServerPlayer p, State s) {
+	private static void end(ServerPlayer p, State s) {
 		if (s.floating) {
 			s.floating = false;
 			p.setNoGravity(false);
@@ -149,9 +153,10 @@ public final class MonkMeditation {
 			p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 140, 0, false, false, false));
 		}
 		p.removeTag(TAG);
-		s.quiet = 0;
+		s.sitting = false;
+		s.stillSneak = 0;
 		s.idle = 0;
-		s.threshold = pickThreshold(MonkConfigManager.config().gameplay);
+		s.roll = Math.random();
 	}
 
 	/** The player left the game: never leave them without gravity. */
