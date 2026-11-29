@@ -801,5 +801,9 @@
   "monk.config.blink.fx": "Teleport particles",
   "monk.config.blink.fx.desc": "On: enderman-like particles where you leave, along the way and where you arrive. Off: none.",
   "monk.config.blink.fx_intensity": "Teleport particles: amount",
-  "monk.config.blink.fx_intensity.desc": "How many particles, from 1 (a few) to 10 (a cloud). Lower it if your game slows down."
+  "monk.config.blink.fx_intensity.desc": "How many particles, from 1 (a few) to 10 (a cloud). Lower it if your game slows down.",
+  "monk.config.gameplay.meditation_animation": "Meditation: who animates",
+  "monk.config.gameplay.meditation_animation.desc": "OWN (default): the meditation pose of this mod is drawn last, over any animation mod (Not Enough Animations, Touch'n Motion, Smooth animations, Emotecraft...). OFF: this mod does not pose the character at all and leaves it to your animation mods (for example the sitting animations of Fresh Animations through EMF/ETF).",
+  "monk.config.gameplay.meditation_animation.own": "Own pose",
+  "monk.config.gameplay.meditation_animation.off": "Left to animation mods"
 }

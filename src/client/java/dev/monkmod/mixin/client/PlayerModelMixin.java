@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 import dev.monkmod.client.MeditationClient;
 
-@Mixin(PlayerModel.class)
+@Mixin(value = PlayerModel.class, priority = 10000) // a high number is applied last: after the other animation mods that pose the same model
 public abstract class PlayerModelMixin {
 	/** A meditating player (told by the server) is posed after the game has posed the model: cross-legged, hands on the knees. */
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"), require = 0)

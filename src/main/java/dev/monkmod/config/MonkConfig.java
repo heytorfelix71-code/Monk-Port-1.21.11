@@ -139,6 +139,11 @@ public final class MonkConfig {
 		public int shadowOpacity = 40;
 	}
 
+	public enum AnimationMode {
+		OWN,
+		OFF
+	}
+
 	public enum ShadowMode {
 		/** No shadow. */
 		OFF,
@@ -222,6 +227,8 @@ public final class MonkConfig {
 		public boolean announceLevelUps = true;
 		/** Sneaking perfectly still for a few seconds (empty hands, no armor) sits the character cross-legged in meditation. */
 		public boolean meditationPose = true;
+		/** OWN: the meditation pose of this mod is drawn last, over any animation mod. OFF: the pose is left to the animation mods (Emotecraft, EMF/Fresh Animations...). */
+		public AnimationMode meditationAnimation = AnimationMode.OWN;
 		public int meditationSitSeconds = 3;
 		/** From the level below, a monk who does not play for a few minutes floats in meditation until they play again. */
 		public boolean meditationFloat = true;
@@ -290,6 +297,9 @@ public final class MonkConfig {
 		if (performance == null) performance = new Performance();
 		if (flight == null) flight = new Flight();
 		if (water == null) water = new Water();
+		if (gameplay.meditationAnimation == null) {
+			gameplay.meditationAnimation = AnimationMode.OWN;
+		}
 		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 60);
 		gameplay.meditationFloatLevel = clamp(gameplay.meditationFloatLevel, 0, 1000);
 		gameplay.meditationIdleMinMinutes = clamp(gameplay.meditationIdleMinMinutes, 1, 300);

@@ -48,10 +48,42 @@ public final class MeditationClient {
 	 * lowered about 11 pixels so the legs lie on the ground; floating, it breathes up and down a little.
 	 */
 	public static void pose(PlayerModel m, int mode, float age) {
+		if (broken || dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation != dev.monkmod.config.MonkConfig.AnimationMode.OWN) {
+			return;
+		}
+		try {
+			apply(m, mode, age);
+		} catch (RuntimeException e) {
+			// an animation mod that replaced the model parts in a way this does not expect: leave the pose to it (once, no crash)
+			broken = true;
+			dev.monkmod.MonkMod.LOGGER.warn("The meditation pose is switched off: the player model is not the usual one ({})", e.toString());
+		}
+	}
+
+	private static boolean broken;
+
+	private static void flat(net.minecraft.client.model.geom.ModelPart part, float x, float z) {
+		part.x = x;
+		part.z = z;
+		part.xScale = 1.0F;
+		part.yScale = 1.0F;
+		part.zScale = 1.0F;
+	}
+
+	private static void apply(PlayerModel m, int mode, float age) {
+		// first undo what other animation mods may have done to these parts (offsets and scales), so the pose is the same with or without them
+		flat(m.head, 0.0F, 0.0F);
+		flat(m.body, 0.0F, 0.0F);
+		flat(m.rightArm, -5.0F, 0.0F);
+		flat(m.leftArm, 5.0F, 0.0F);
+		flat(m.rightLeg, -1.9F, 0.0F);
+		flat(m.leftLeg, 1.9F, 0.0F);
+		m.head.xRot = Math.max(-0.4F, Math.min(0.4F, m.head.xRot)); // the head still looks around (a little)
 		float lower = 11.0F + (mode == 2 ? (float) Math.sin(age * 0.07F) * 0.6F : 0.0F);
 		m.body.y = lower;
 		m.body.xRot = 0.0F;
 		m.body.yRot = 0.0F;
+		m.body.zRot = 0.0F;
 		m.head.y = lower;
 		m.rightArm.y = 2.0F + lower;
 		m.leftArm.y = 2.0F + lower;

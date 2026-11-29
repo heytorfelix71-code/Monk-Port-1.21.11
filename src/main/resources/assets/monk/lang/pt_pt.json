@@ -801,5 +801,9 @@
   "monk.config.blink.fx": "Partículas de teletransporte",
   "monk.config.blink.fx.desc": "Ligado: partículas de enderman de onde você sai, pelo caminho e onde você chega. Desligado: nenhuma.",
   "monk.config.blink.fx_intensity": "Partículas de teletransporte: quantidade",
-  "monk.config.blink.fx_intensity.desc": "Quantas partículas, de 1 (poucas) a 10 (uma nuvem). Diminua se o jogo ficar lento."
+  "monk.config.blink.fx_intensity.desc": "Quantas partículas, de 1 (poucas) a 10 (uma nuvem). Diminua se o jogo ficar lento.",
+  "monk.config.gameplay.meditation_animation": "Meditação: quem anima",
+  "monk.config.gameplay.meditation_animation.desc": "PRÓPRIA (padrão): a pose de meditação deste mod é desenhada por último, por cima de qualquer mod de animação (Not Enough Animations, Touch'n Motion, animações suaves, Emotecraft...). DESLIGADA: este mod não posiciona o personagem e deixa isso para os seus mods de animação (por exemplo as animações de sentar do Fresh Animations via EMF/ETF).",
+  "monk.config.gameplay.meditation_animation.own": "Pose própria",
+  "monk.config.gameplay.meditation_animation.off": "Deixar para os mods de animação"
 }
