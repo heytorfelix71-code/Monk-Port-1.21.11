@@ -217,6 +217,14 @@ public final class MonkEvents {
 	}
 
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
+		// Stopped time: the "just hurt" timers of what is hit never run down (nothing ticks), so only the first punch used to count. This
+		// is checked here, where every hit passes (Better Combat and other mods attack without the attack event; the dragon is hit
+		// through its parts): a player's hit on a mob always lands in full, so the damage adds up while time is stopped.
+		if (!(entity instanceof ServerPlayer) && source.getEntity() instanceof ServerPlayer
+				&& dev.monkmod.ability.CombatAbilities.TimeStop.active() && !entity.level().isClientSide()) {
+			entity.invulnerableTime = 0;
+			entity.hurtTime = 0;
+		}
 		if (!(entity instanceof ServerPlayer player)) {
 			return true;
 		}
