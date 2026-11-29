@@ -815,5 +815,15 @@
   "monk.config.blink.camera": "Efeito de câmera",
   "monk.config.blink.camera.desc": "Um efeito rápido ao piscar, só de enfeite: a visão é puxada (o campo de visão estica por um instante) e os cantos da tela escurecem em violeta e somem. Desligado: nenhum.",
   "monk.config.blink.camera_intensity": "Efeito de câmera: força",
-  "monk.config.blink.camera_intensity.desc": "De 1 (um puxão leve) a 10 (um puxão forte)."
+  "monk.config.blink.camera_intensity.desc": "De 1 (um puxão leve) a 10 (um puxão forte).",
+  "monk.config.gameplay.resilience": "Resistência do monge",
+  "monk.config.gameplay.resilience.desc": "O monge fica mais resistente a cada nível (um pouco mais de vida, menos dano recebido, mais resistência a empurrões), chegando aos valores completos no nível abaixo. As partes de dano e empurrão só valem sem armadura.",
+  "monk.config.gameplay.resilience_level": "Resistência: completa no nível",
+  "monk.config.gameplay.resilience_level.desc": "O nível do monge em que a resistência chega aos valores completos (20 por padrão); antes disso ela cresce de forma uniforme.",
+  "monk.config.gameplay.resilience_health": "Resistência: vida extra",
+  "monk.config.gameplay.resilience_health.desc": "Vida máxima extra no nível completo, em pontos de vida (10 = cinco corações).",
+  "monk.config.gameplay.resilience_damage": "Resistência: menos dano",
+  "monk.config.gameplay.resilience_damage.desc": "Parte do dano que deixa de ser recebida no nível completo, sem armadura (0,2 = 20% a menos, até do que ignora armadura, como o grito sônico do Warden).",
+  "monk.config.gameplay.resilience_knockback": "Resistência: contra empurrões",
+  "monk.config.gameplay.resilience_knockback.desc": "Resistência a empurrões somada no nível completo, sem armadura (0,3 = 30%)."
 }

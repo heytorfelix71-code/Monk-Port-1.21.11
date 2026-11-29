@@ -146,6 +146,11 @@ public final class MonkConfigScreen {
 		MonkConfig.Gameplay gd = def.gameplay;
 		OptionGroup gameplay = OptionGroup.createBuilder().name(t("gameplay")).description(d("gameplay"))
 				.option(bool("gameplay.announce", gd.announceLevelUps, () -> g.announceLevelUps, v -> g.announceLevelUps = v))
+				.option(bool("gameplay.resilience", gd.resilience, () -> g.resilience, v -> g.resilience = v))
+				.option(intSlider("gameplay.resilience_level", gd.resilienceLevel, 1, 100, 1, () -> g.resilienceLevel, v -> g.resilienceLevel = v))
+				.option(floatSlider("gameplay.resilience_health", gd.resilienceHealth, 0F, 40F, 1F, () -> g.resilienceHealth, v -> g.resilienceHealth = v))
+				.option(floatSlider("gameplay.resilience_damage", gd.resilienceDamage, 0F, 0.9F, 0.01F, () -> g.resilienceDamage, v -> g.resilienceDamage = v))
+				.option(floatSlider("gameplay.resilience_knockback", gd.resilienceKnockback, 0F, 1F, 0.05F, () -> g.resilienceKnockback, v -> g.resilienceKnockback = v))
 				.option(floatSlider("gameplay.tool_bonus", gd.toolBonus, 0F, 50F, 0.5F, () -> g.toolBonus, v -> g.toolBonus = v))
 				.option(floatSlider("gameplay.tool_bonus_high", gd.toolBonusHigh, 0F, 100F, 0.5F, () -> g.toolBonusHigh, v -> g.toolBonusHigh = v))
 				.option(intSlider("gameplay.tool_bonus_level", gd.toolBonusLevel, 0, 100, 1, () -> g.toolBonusLevel, v -> g.toolBonusLevel = v))

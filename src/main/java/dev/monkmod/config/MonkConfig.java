@@ -228,6 +228,15 @@ public final class MonkConfig {
 
 	public static final class Gameplay {
 		public boolean announceLevelUps = true;
+		/** The toughness a monk grows into (a little more life, less damage taken, more resistance to knockback), up to the level below. */
+		public boolean resilience = true;
+		public int resilienceLevel = 20;
+		/** Extra max health at the full level, in health points (10 = five hearts). */
+		public float resilienceHealth = 10.0F;
+		/** Share of the damage taken less at the full level, without armor (0.2 = 20% less, even from what ignores armor, like the Warden's sonic boom). */
+		public float resilienceDamage = 0.2F;
+		/** Knockback resistance added at the full level, without armor (0.3 = 30%). */
+		public float resilienceKnockback = 0.3F;
 		/** Damage added to a weapon or tool held by a monk with the Strength ability (the item's own damage stays). */
 		public float toolBonus = 2.0F;
 		/** The same, from the monk level below on. */
@@ -328,6 +337,10 @@ public final class MonkConfig {
 		gameplay.toolBonus = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonus));
 		gameplay.toolBonusHigh = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonusHigh));
 		gameplay.toolBonusLevel = clamp(gameplay.toolBonusLevel, 0, 1000);
+		gameplay.resilienceLevel = clamp(gameplay.resilienceLevel, 1, 1000);
+		gameplay.resilienceHealth = Math.max(0.0F, Math.min(200.0F, gameplay.resilienceHealth));
+		gameplay.resilienceDamage = Math.max(0.0F, Math.min(0.9F, gameplay.resilienceDamage));
+		gameplay.resilienceKnockback = Math.max(0.0F, Math.min(1.0F, gameplay.resilienceKnockback));
 		if (gameplay.pleaMessage == null) {
 			gameplay.pleaMessage = "";
 		}

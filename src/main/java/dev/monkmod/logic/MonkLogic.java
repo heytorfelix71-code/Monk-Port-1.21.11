@@ -33,6 +33,7 @@ public final class MonkLogic {
 
 		state.refreshEquipment(player);
 		MonkMeditation.tick(player, data);
+		MonkResilience.tick(player, data, state);
 		if (state.appliedLevel != data.level() || state.appliedTableVersion != table.version()) {
 			applyLevel(player, data, state, table);
 		}

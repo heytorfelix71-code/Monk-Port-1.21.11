@@ -108,7 +108,11 @@ public final class MonkHooks {
 			return amount;
 		}
 		MonkPlayerState state = MonkPlayers.getIfPresent(player);
-		if (state == null || state.abilities().protections().isEmpty()) {
+		if (state == null) {
+			return amount;
+		}
+		amount *= MonkResilience.damageFactor(player, dev.monkmod.data.MonkAttachments.data(player), state, source); // grows with the level
+		if (state.abilities().protections().isEmpty()) {
 			return amount;
 		}
 		for (ProtectionAbility protection : state.abilities().protections()) {
