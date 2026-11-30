@@ -102,7 +102,7 @@ public final class MonkMeditation {
 			if (keys || sneakPress) {
 				end(p, s); // back to playing: down you come
 			} else {
-				float up = Math.max(0.3F, g.meditationFloatHeight);
+				float up = Math.max(0.0F, g.meditationFloatHeight); // the height of the seat above the ground (0 = no floating)
 				p.setNoGravity(true);
 				p.resetFallDistance();
 				p.setDeltaMovement(0.0, p.getY() < s.baseY + up ? 0.1 : 0.0, 0.0);
@@ -143,8 +143,8 @@ public final class MonkMeditation {
 			s.idle = 0;
 		}
 
-		if (!s.floating && g.meditationFloat && data.level() >= g.meditationFloatLevel && s.idle >= threshold(g, s) && p.onGround()
-				&& p.level().noCollision(p, p.getBoundingBox().move(0.0, Math.max(0.3F, g.meditationFloatHeight) + 0.3, 0.0))) {
+		if (!s.floating && g.meditationFloat && g.meditationFloatHeight > 0.05F && data.level() >= g.meditationFloatLevel && s.idle >= threshold(g, s) && p.onGround()
+				&& p.level().noCollision(p, p.getBoundingBox().move(0.0, g.meditationFloatHeight + 0.3, 0.0))) {
 			s.sitting = false;
 			s.floating = true;
 			s.baseY = p.getY();
@@ -169,7 +169,7 @@ public final class MonkMeditation {
 		float lift = 0.0F;
 		if (mode == 1) {
 			int top = Math.max(1, MonkConfigManager.table().maxLevel());
-			lift = (float) (Math.max(0.0F, MonkConfigManager.config().gameplay.meditationSitLiftMax) * Math.min(1.0, MonkAttachments.data(p).level() / (double) top));
+			lift = (float) (Math.max(0.0F, MonkConfigManager.config().gameplay.meditationFloatHeight) * Math.min(1.0, MonkAttachments.data(p).level() / (double) top));
 		}
 		if (changed && mode == 1) {
 			dev.monkmod.MonkMod.LOGGER.info("[meditation] sitting: hover {} blocks (level {})", lift, MonkAttachments.data(p).level());

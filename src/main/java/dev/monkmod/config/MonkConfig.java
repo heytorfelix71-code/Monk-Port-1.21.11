@@ -367,7 +367,7 @@ public final class MonkConfig {
 		}
 		gameplay.meditationIdleMinSeconds = clamp(gameplay.meditationIdleMinSeconds, 3, 18000);
 		gameplay.meditationIdleMaxSeconds = clamp(gameplay.meditationIdleMaxSeconds, gameplay.meditationIdleMinSeconds, 18000);
-		gameplay.meditationFloatHeight = Math.max(0.3F, Math.min(4.0F, gameplay.meditationFloatHeight));
+		gameplay.meditationFloatHeight = Math.max(0.0F, Math.min(5.0F, gameplay.meditationFloatHeight));
 		gameplay.toolBonus = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonus));
 		gameplay.toolBonusHigh = Math.max(0.0F, Math.min(2048.0F, gameplay.toolBonusHigh));
 		gameplay.toolBonusLevel = clamp(gameplay.toolBonusLevel, 0, 1000);

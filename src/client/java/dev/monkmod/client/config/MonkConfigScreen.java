@@ -159,14 +159,13 @@ public final class MonkConfigScreen {
 				.option(Option.<String>createBuilder().name(t("gameplay.meditation_emote_float")).description(d("gameplay.meditation_emote_float"))
 						.binding(gd.meditationEmoteFloat, () -> g.meditationEmoteFloat, v -> g.meditationEmoteFloat = v == null ? "" : v.trim())
 						.controller(StringControllerBuilder::create).build())
-				.option(floatSlider("gameplay.meditation_sit_lift", gd.meditationSitLiftMax, 0F, 3F, 0.1F, () -> g.meditationSitLiftMax, v -> g.meditationSitLiftMax = v))
 				.option(bool("gameplay.meditation_close_eyes", gd.meditationCloseEyes, () -> g.meditationCloseEyes, v -> g.meditationCloseEyes = v))
 				.option(intSlider("gameplay.meditation_sit_seconds", gd.meditationSitSeconds, 1, 300, 1, () -> g.meditationSitSeconds, v -> g.meditationSitSeconds = v))
 				.option(bool("gameplay.meditation_float", gd.meditationFloat, () -> g.meditationFloat, v -> g.meditationFloat = v))
 				.option(intSlider("gameplay.meditation_float_level", gd.meditationFloatLevel, 0, 100, 1, () -> g.meditationFloatLevel, v -> g.meditationFloatLevel = v))
 				.option(intSlider("gameplay.meditation_idle_min", gd.meditationIdleMinSeconds, 3, 18000, 1, () -> g.meditationIdleMinSeconds, v -> g.meditationIdleMinSeconds = v))
 				.option(intSlider("gameplay.meditation_idle_max", gd.meditationIdleMaxSeconds, 3, 18000, 1, () -> g.meditationIdleMaxSeconds, v -> g.meditationIdleMaxSeconds = v))
-				.option(floatSlider("gameplay.meditation_height", gd.meditationFloatHeight, 0.5F, 3F, 0.1F, () -> g.meditationFloatHeight, v -> g.meditationFloatHeight = v))
+				.option(floatSlider("gameplay.meditation_height", gd.meditationFloatHeight, 0F, 5F, 0.1F, () -> g.meditationFloatHeight, v -> g.meditationFloatHeight = v))
 				.option(bool("gameplay.info_everyone", gd.infoCommandForEveryone, () -> g.infoCommandForEveryone, v -> g.infoCommandForEveryone = v))
 				.build();
 		return List.of(
