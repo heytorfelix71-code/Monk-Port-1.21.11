@@ -34,6 +34,8 @@ public final class MonkPlayerState {
 	public long blinkReadyAt;
 	/** Game time until which a blink keeps the player untouchable. */
 	public long blinkInvulnerableUntil;
+	/** Game time before which the monk's reflex blink (EvasiveBlink) cannot trigger again. */
+	public long evasiveReadyAt;
 	/** Server tick of the last time this player dealt or took damage (out-of-combat regeneration). */
 	public int lastCombatTick;
 	/** Server tick from which the time stop can be used again. */

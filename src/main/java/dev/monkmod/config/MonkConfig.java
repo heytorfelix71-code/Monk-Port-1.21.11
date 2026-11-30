@@ -262,6 +262,22 @@ public final class MonkConfig {
 		/** OWN: the meditation pose of this mod is drawn last, over any animation mod. OFF: the pose is left to the animation mods (Emotecraft, EMF/Fresh Animations...). */
 		public AnimationMode meditationAnimation = AnimationMode.OWN;
 		public int meditationSitSeconds = 3;
+		/** Reflex blink: hurt while meditating / idle (from the level that gives Blink) or at the top levels (any time), the monk may blink away to a safe spot. */
+		public boolean evasiveBlink = true;
+		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
+		public float evasiveLowChance = 0.25F;
+		public float evasiveLowChanceMax = 0.60F;
+		/** Radius (blocks) of that blink. */
+		public int evasiveLowRadius = 10;
+		/** From this level every hit can trigger it (any time, not only idle). */
+		public int evasiveHighLevel = 18;
+		/** Chance at that level, and at the last level (in between it grows). */
+		public float evasiveHighChance = 0.80F;
+		public float evasiveHighChanceMax = 0.90F;
+		public int evasiveHighMinRadius = 15;
+		public int evasiveHighMaxRadius = 20;
+		/** Seconds before it can trigger again. */
+		public float evasiveCooldownSeconds = 1.0F;
 		/** The eyes close (with a little animation) when the character goes into meditation and open when it ends. */
 		public boolean meditationCloseEyes = true;
 		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
@@ -355,6 +371,15 @@ public final class MonkConfig {
 			gameplay.meditationAnimation = AnimationMode.OWN;
 		}
 		gameplay.meditationSitLiftMax = Math.max(0F, Math.min(3F, gameplay.meditationSitLiftMax));
+		gameplay.evasiveLowChance = Math.max(0F, Math.min(1F, gameplay.evasiveLowChance));
+		gameplay.evasiveLowChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveLowChanceMax));
+		gameplay.evasiveHighChance = Math.max(0F, Math.min(1F, gameplay.evasiveHighChance));
+		gameplay.evasiveHighChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveHighChanceMax));
+		gameplay.evasiveLowRadius = Math.max(5, Math.min(40, gameplay.evasiveLowRadius));
+		gameplay.evasiveHighLevel = Math.max(1, Math.min(1000, gameplay.evasiveHighLevel));
+		gameplay.evasiveHighMinRadius = Math.max(5, Math.min(60, gameplay.evasiveHighMinRadius));
+		gameplay.evasiveHighMaxRadius = Math.max(gameplay.evasiveHighMinRadius, Math.min(60, gameplay.evasiveHighMaxRadius));
+		gameplay.evasiveCooldownSeconds = Math.max(0F, Math.min(30F, gameplay.evasiveCooldownSeconds));
 		gameplay.meditationSitSeconds = clamp(gameplay.meditationSitSeconds, 1, 300);
 		gameplay.meditationFloatLevel = clamp(gameplay.meditationFloatLevel, 0, 1000);
 		gameplay.meditationIdleMinMinutes = clamp(gameplay.meditationIdleMinMinutes, 1, 300);

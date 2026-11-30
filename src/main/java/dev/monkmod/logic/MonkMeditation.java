@@ -165,6 +165,24 @@ public final class MonkMeditation {
 		announce(p, s, s.floating ? 2 : s.sitting && g.meditationPose ? 1 : 0);
 	}
 
+	/** Meditating (sitting or floating) or standing idle for a couple of seconds: "AFK". */
+	public static boolean afk(ServerPlayer p) {
+		State s = STATES.get(p.getUUID());
+		return s != null && (s.sitting || s.floating || s.idle >= 40);
+	}
+
+	/** The meditation ends right now (a hit, a blink away...). */
+	public static void interrupt(ServerPlayer p) {
+		State s = STATES.get(p.getUUID());
+		if (s != null && (s.sitting || s.floating)) {
+			end(p, s);
+			announce(p, s, 0);
+		}
+		if (s != null) {
+			s.idle = 0;
+		}
+	}
+
 	/** Tells everyone who sees this player when the pose changes, and refreshes it every two seconds (new viewers, lost packets). */
 	private static void announce(ServerPlayer p, State s, int mode) {
 		boolean changed = mode != s.mode;

@@ -1,0 +1,197 @@
+package dev.monkmod.logic;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+import dev.monkmod.config.MonkConfig;
+import dev.monkmod.config.MonkConfigManager;
+import dev.monkmod.data.MonkData;
+import dev.monkmod.network.BlinkDonePayload;
+
+/**
+ * The monk's reflex: from the level that gives Blink, hurt while meditating / idle there is a chance the monk blinks away to a random safe spot within 10
+ * blocks; at the top levels (18, 19, 20: 80% / 85% / 90%) EVERY hit can make the monk blink 15 to 20 blocks away, to the nearest safe place (on firm
+ * ground, on top of a tree if that is what is there, away from lava and fire), away from whatever is hurting. The hit that caused it does no damage.
+ */
+public final class EvasiveBlink {
+	private EvasiveBlink() {
+	}
+
+	/** True when the hit is dodged (the caller cancels the damage). */
+	public static boolean tryDodge(ServerPlayer player, MonkData data, MonkPlayerState state, DamageSource source) {
+		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
+		if (!g.evasiveBlink || player.isSpectator() || player.isCreative() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
+		int level = data.level();
+		int first = firstBlinkLevel();
+		if (first < 0 || level < first) {
+			return false;
+		}
+		long now = player.level().getGameTime();
+		if (now < state.evasiveReadyAt) {
+			return false;
+		}
+		boolean high = level >= g.evasiveHighLevel;
+		double chance;
+		double rMin;
+		double rMax;
+		if (high) {
+			int top = Math.max(g.evasiveHighLevel + 1, MonkConfigManager.table().maxLevel());
+			double f = Mth.clamp((level - g.evasiveHighLevel) / (double) Math.max(1, top - g.evasiveHighLevel), 0.0, 1.0);
+			chance = g.evasiveHighChance + (g.evasiveHighChanceMax - g.evasiveHighChance) * f;
+			rMin = Math.min(g.evasiveHighMinRadius, g.evasiveHighMaxRadius);
+			rMax = Math.max(g.evasiveHighMinRadius, g.evasiveHighMaxRadius);
+		} else {
+			if (!MonkMeditation.afk(player)) {
+				return false; // below the top levels it only happens while meditating / idle
+			}
+			int top = Math.max(first + 1, g.evasiveHighLevel - 1);
+			double f = Mth.clamp((level - first) / (double) Math.max(1, top - first), 0.0, 1.0);
+			chance = g.evasiveLowChance + (g.evasiveLowChanceMax - g.evasiveLowChance) * f;
+			rMin = 4.0;
+			rMax = Math.max(5.0, g.evasiveLowRadius);
+		}
+		if (player.getRandom().nextDouble() >= chance) {
+			return false;
+		}
+		ServerLevel level2 = (ServerLevel) player.level();
+		Vec3 threat = source.getSourcePosition();
+		if (source.getEntity() != null) {
+			threat = source.getEntity().position();
+		}
+		Vec3 spot = findSafeSpot(level2, player, threat, rMin, rMax);
+		if (spot == null) {
+			return false;
+		}
+		Vec3 from = player.position();
+		MonkMeditation.interrupt(player); // the meditation ends where the monk was
+		if (player.isPassenger()) {
+			player.stopRiding();
+		}
+		player.teleportTo(spot.x, spot.y, spot.z);
+		player.resetFallDistance();
+		player.clearFire();
+		state.blinkInvulnerableUntil = Math.max(state.blinkInvulnerableUntil, now + 10);
+		state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
+		MonkParalysis.around(player, spot);
+		if (ServerPlayNetworking.canSend(player, BlinkDonePayload.TYPE)) {
+			ServerPlayNetworking.send(player, new BlinkDonePayload(from.x, from.y, from.z, spot.x, spot.y, spot.z));
+		}
+		dev.monkmod.MonkMod.LOGGER.info("[blink] {} dodged {} (level {}, {}% chance) {} blocks away", player.getName().getString(), source.getMsgId(), level,
+				Math.round(chance * 100), Math.round(from.distanceTo(spot)));
+		return true;
+	}
+
+	private static int firstBlinkLevel() {
+		var table = MonkConfigManager.table();
+		for (int l = 0; l <= table.maxLevel(); l++) {
+			if (table.abilitiesAt(l).has("blink")) {
+				return l;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * A safe place to land between rMin and rMax blocks away: firm ground (or the top of a tree), room to stand, no water or lava on it, no lava or fire within 2
+	 * blocks, no hurting block under the feet. The spots that are on the side away from what hurts are preferred, then the nearest.
+	 */
+	private static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax) {
+		RandomSource r = player.getRandom();
+		Vec3 origin = player.position();
+		double away = threat == null ? Double.NaN : Math.atan2(origin.z - threat.z, origin.x - threat.x);
+		Vec3 best = null;
+		double bestScore = -1.0E9;
+		for (int i = 0; i < 96; i++) {
+			double angle = r.nextDouble() * Math.PI * 2;
+			if (!Double.isNaN(away) && i % 3 != 0) {
+				angle = away + (r.nextDouble() - 0.5) * 2.2; // mostly on the side away from the danger
+			}
+			double dist = rMin + r.nextDouble() * (rMax - rMin);
+			int x = Mth.floor(origin.x + Math.cos(angle) * dist);
+			int z = Mth.floor(origin.z + Math.sin(angle) * dist);
+			BlockPos feet = standable(level, x, z, Mth.floor(origin.y));
+			if (feet == null) {
+				continue;
+			}
+			double d = Math.sqrt(feet.distToCenterSqr(origin.x, origin.y, origin.z));
+			double score = -Math.abs(d - (rMin + rMax) / 2.0) - Math.abs(feet.getY() - origin.y) * 0.25;
+			if (threat != null) {
+				score += Math.min(8.0, Math.sqrt(feet.distToCenterSqr(threat.x, threat.y, threat.z))) * 0.5;
+			}
+			if (score > bestScore) {
+				bestScore = score;
+				best = new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+			}
+		}
+		return best;
+	}
+
+	/** The feet position of a safe standing spot in this column near the monk's height (null if there is none). */
+	private static BlockPos standable(ServerLevel level, int x, int z, int aroundY) {
+		if (!level.hasChunk(x >> 4, z >> 4)) {
+			return null;
+		}
+		int top = Math.min(level.getMaxY() - 3, aroundY + 14);
+		int bottom = Math.max(level.getMinY() + 1, aroundY - 18);
+		for (int y = top; y >= bottom; y--) {
+			BlockPos ground = new BlockPos(x, y, z);
+			BlockState below = level.getBlockState(ground);
+			if (below.isAir() || !below.getFluidState().isEmpty()) {
+				if (!below.getFluidState().isEmpty()) {
+					return null; // water or lava first: not here
+				}
+				continue;
+			}
+			if (below.getCollisionShape(level, ground).isEmpty()) {
+				continue; // plants, snow layers... the ground is further down
+			}
+			if (!below.isFaceSturdy(level, ground, net.minecraft.core.Direction.UP) || hurts(below)) {
+				return null;
+			}
+			BlockPos feet = ground.above();
+			if (!level.noCollision(new net.minecraft.world.phys.AABB(feet.getX() + 0.2, feet.getY(), feet.getZ() + 0.2, feet.getX() + 0.8, feet.getY() + 1.8, feet.getZ() + 0.8))
+					|| !level.getFluidState(feet).isEmpty() || !level.getFluidState(feet.above()).isEmpty()) {
+				return null;
+			}
+			return dangerNear(level, feet) ? null : feet;
+		}
+		return null;
+	}
+
+	private static boolean hurts(BlockState s) {
+		Block b = s.getBlock();
+		return s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || b == Blocks.MAGMA_BLOCK || b == Blocks.CACTUS || b == Blocks.POWDER_SNOW
+				|| b == Blocks.SWEET_BERRY_BUSH || b == Blocks.WITHER_ROSE || b == Blocks.POINTED_DRIPSTONE;
+	}
+
+	/** Lava or fire within 2 blocks (also under the feet), so the monk is not dropped at the edge of a lava pool. */
+	private static boolean dangerNear(ServerLevel level, BlockPos feet) {
+		for (int dx = -2; dx <= 2; dx++) {
+			for (int dz = -2; dz <= 2; dz++) {
+				for (int dy = -2; dy <= 1; dy++) {
+					BlockPos p = feet.offset(dx, dy, dz);
+					BlockState s = level.getBlockState(p);
+					if (s.getFluidState().is(FluidTags.LAVA) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || s.is(Blocks.MAGMA_BLOCK)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+}

@@ -234,6 +234,9 @@ public final class MonkEvents {
 		if (state.blinkInvulnerableUntil > player.level().getGameTime() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return false;
 		}
+		if (EvasiveBlink.tryDodge(player, data, state, source)) {
+			return false; // the monk blinked away: this hit does not land
+		}
 		MonkRequirement req = next(player, data);
 		if (req != null && !req.allowDamage(player, data, state, source, amount)) {
 			return false;
