@@ -852,7 +852,7 @@
   "monk.config.blink.camera_seconds": "Camera effect: seconds",
   "monk.config.blink.camera_seconds.desc": "How long the camera effects of the blink last: the zoom, the pull, the veil, the streaks, the dark corners and the distortion (1 second by default; it was 0.5).",
   "monk.config.gameplay.evasive_blink": "Reflex blink",
-  "monk.config.gameplay.evasive_blink.desc": "When hurt the monk may blink away to a safe spot by itself: while meditating or idle from the level that gives Blink, and at the top levels on every hit. The hit that triggered it does no damage.",
+  "monk.config.gameplay.evasive_blink.desc": "When hurt while meditating or idle for a long time, the monk may blink away to a safe spot by itself. The hit that triggered it does no damage.",
   "monk.config.gameplay.evasive_low_chance": "Reflex blink: chance at the first level",
   "monk.config.gameplay.evasive_low_chance.desc": "Chance (while meditating / idle) at the level that gives Blink.",
   "monk.config.gameplay.evasive_low_chance_max": "Reflex blink: chance just below the top levels",
@@ -870,5 +870,9 @@
   "monk.config.gameplay.evasive_high_max_radius": "Reflex blink: top levels, maximum distance",
   "monk.config.gameplay.evasive_high_max_radius.desc": "The monk lands at most this far away (default 20 blocks).",
   "monk.config.gameplay.evasive_cooldown": "Reflex blink: seconds between uses",
-  "monk.config.gameplay.evasive_cooldown.desc": "So a chain of hits cannot trigger it over and over at once."
+  "monk.config.gameplay.evasive_cooldown.desc": "So a chain of hits cannot trigger it over and over at once.",
+  "monk.config.gameplay.evasive_idle_seconds": "Reflex blink: idle seconds",
+  "monk.config.gameplay.evasive_idle_seconds.desc": "The reflex also works when the monk has been standing still this long (besides meditating). Default 10.",
+  "monk.config.gameplay.evasive_high_anytime": "Reflex blink: top levels also in a fight",
+  "monk.config.gameplay.evasive_high_anytime.desc": "Off (default): the reflex only works while meditating or idle. On: at the top levels it can trigger on any hit, any time (very strong)."
 }

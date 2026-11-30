@@ -171,10 +171,10 @@ public final class MonkMeditation {
 		announce(p, s, s.floating ? 2 : s.sitting && g.meditationPose ? 1 : 0);
 	}
 
-	/** Meditating (sitting or floating) or standing idle for a couple of seconds: "AFK". */
+	/** Meditating (sitting or floating) or standing idle for a long time (the set seconds, 10 by default): "AFK". */
 	public static boolean afk(ServerPlayer p) {
 		State s = STATES.get(p.getUUID());
-		return s != null && (s.sitting || s.floating || s.idle >= 40);
+		return s != null && (s.sitting || s.floating || s.idle >= 20 * Math.max(1, MonkConfigManager.config().gameplay.evasiveIdleSeconds));
 	}
 
 	/** The monk was teleported (the reflex blink): the meditation CONTINUES where it landed (a floating monk floats from the new ground). */

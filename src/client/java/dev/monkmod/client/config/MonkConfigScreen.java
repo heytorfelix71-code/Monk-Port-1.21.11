@@ -160,6 +160,8 @@ public final class MonkConfigScreen {
 						.binding(gd.meditationEmoteFloat, () -> g.meditationEmoteFloat, v -> g.meditationEmoteFloat = v == null ? "" : v.trim())
 						.controller(StringControllerBuilder::create).build())
 				.option(bool("gameplay.evasive_blink", gd.evasiveBlink, () -> g.evasiveBlink, v -> g.evasiveBlink = v))
+				.option(intSlider("gameplay.evasive_idle_seconds", gd.evasiveIdleSeconds, 1, 120, 1, () -> g.evasiveIdleSeconds, v -> g.evasiveIdleSeconds = v))
+				.option(bool("gameplay.evasive_high_anytime", gd.evasiveHighAnytime, () -> g.evasiveHighAnytime, v -> g.evasiveHighAnytime = v))
 				.option(floatSlider("gameplay.evasive_low_chance", gd.evasiveLowChance, 0F, 1F, 0.05F, () -> g.evasiveLowChance, v -> g.evasiveLowChance = v))
 				.option(floatSlider("gameplay.evasive_low_chance_max", gd.evasiveLowChanceMax, 0F, 1F, 0.05F, () -> g.evasiveLowChanceMax, v -> g.evasiveLowChanceMax = v))
 				.option(intSlider("gameplay.evasive_low_radius", gd.evasiveLowRadius, 5, 40, 1, () -> g.evasiveLowRadius, v -> g.evasiveLowRadius = v))

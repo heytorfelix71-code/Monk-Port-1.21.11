@@ -264,6 +264,10 @@ public final class MonkConfig {
 		public int meditationSitSeconds = 3;
 		/** Reflex blink: hurt while meditating / idle (from the level that gives Blink) or at the top levels (any time), the monk may blink away to a safe spot. */
 		public boolean evasiveBlink = true;
+		/** The reflex only works while meditating or standing idle for this many seconds (not in the middle of a fight). */
+		public int evasiveIdleSeconds = 10;
+		/** At the top levels also at any time (not only meditating / idle). Off: too strong. */
+		public boolean evasiveHighAnytime = false;
 		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
 		public float evasiveLowChance = 0.25F;
 		public float evasiveLowChanceMax = 0.60F;
@@ -375,6 +379,7 @@ public final class MonkConfig {
 		gameplay.evasiveLowChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveLowChanceMax));
 		gameplay.evasiveHighChance = Math.max(0F, Math.min(1F, gameplay.evasiveHighChance));
 		gameplay.evasiveHighChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveHighChanceMax));
+		gameplay.evasiveIdleSeconds = Math.max(1, Math.min(600, gameplay.evasiveIdleSeconds));
 		gameplay.evasiveLowRadius = Math.max(5, Math.min(40, gameplay.evasiveLowRadius));
 		gameplay.evasiveHighLevel = Math.max(1, Math.min(1000, gameplay.evasiveHighLevel));
 		gameplay.evasiveHighMinRadius = Math.max(5, Math.min(60, gameplay.evasiveHighMinRadius));

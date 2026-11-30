@@ -45,7 +45,11 @@ public final class EvasiveBlink {
 		if (now < state.evasiveReadyAt) {
 			return false;
 		}
+		// only while meditating or idle for a long time (the set seconds) - a monk in the middle of a fight does not blink away by itself (unless the setting says so)
 		boolean high = level >= g.evasiveHighLevel;
+		if (!MonkMeditation.afk(player) && !(high && g.evasiveHighAnytime)) {
+			return false;
+		}
 		double chance;
 		double rMin;
 		double rMax;
@@ -56,9 +60,6 @@ public final class EvasiveBlink {
 			rMin = Math.min(g.evasiveHighMinRadius, g.evasiveHighMaxRadius);
 			rMax = Math.max(g.evasiveHighMinRadius, g.evasiveHighMaxRadius);
 		} else {
-			if (!MonkMeditation.afk(player)) {
-				return false; // below the top levels it only happens while meditating / idle
-			}
 			int top = Math.max(first + 1, g.evasiveHighLevel - 1);
 			double f = Mth.clamp((level - first) / (double) Math.max(1, top - first), 0.0, 1.0);
 			chance = g.evasiveLowChance + (g.evasiveLowChanceMax - g.evasiveLowChance) * f;

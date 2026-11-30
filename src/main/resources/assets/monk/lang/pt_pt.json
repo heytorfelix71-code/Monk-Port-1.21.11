@@ -852,7 +852,7 @@
   "monk.config.blink.camera_seconds": "Efeitos da câmera: segundos",
   "monk.config.blink.camera_seconds.desc": "Quanto tempo duram os efeitos de câmera do blink: o zoom, o puxão, o véu, as listras, os cantos escuros e a distorção (1 segundo por padrão; era 0,5).",
   "monk.config.gameplay.evasive_blink": "Blink reflexo",
-  "monk.config.gameplay.evasive_blink.desc": "Ao levar dano o monge pode se teletransportar sozinho para um lugar seguro: meditando ou parado, a partir do nível que dá o Blink, e nos níveis altos em todo golpe. O golpe que ativou não causa dano.",
+  "monk.config.gameplay.evasive_blink.desc": "Ao levar dano meditando ou parado há muito tempo, o monge pode se teletransportar sozinho para um lugar seguro. O golpe que ativou não causa dano.",
   "monk.config.gameplay.evasive_low_chance": "Blink reflexo: chance no primeiro nível",
   "monk.config.gameplay.evasive_low_chance.desc": "Chance (meditando / parado) no nível que dá o Blink.",
   "monk.config.gameplay.evasive_low_chance_max": "Blink reflexo: chance logo antes dos níveis altos",
@@ -870,5 +870,9 @@
   "monk.config.gameplay.evasive_high_max_radius": "Blink reflexo: níveis altos, distância máxima",
   "monk.config.gameplay.evasive_high_max_radius.desc": "O monge aparece no máximo a esta distância (padrão 20 blocos).",
   "monk.config.gameplay.evasive_cooldown": "Blink reflexo: segundos entre usos",
-  "monk.config.gameplay.evasive_cooldown.desc": "Para que uma sequência de golpes não ative várias vezes de uma vez."
+  "monk.config.gameplay.evasive_cooldown.desc": "Para que uma sequência de golpes não ative várias vezes de uma vez.",
+  "monk.config.gameplay.evasive_idle_seconds": "Blink reflexo: segundos parado",
+  "monk.config.gameplay.evasive_idle_seconds.desc": "O reflexo também vale quando o monge está parado há tanto tempo (além de meditando). Padrão 10.",
+  "monk.config.gameplay.evasive_high_anytime": "Blink reflexo: níveis altos também em combate",
+  "monk.config.gameplay.evasive_high_anytime.desc": "Desligado (padrão): o reflexo só vale meditando ou parado há muito tempo. Ligado: nos níveis altos ele pode ativar em qualquer golpe, a qualquer hora (muito forte)."
 }
