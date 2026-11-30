@@ -29,7 +29,7 @@ import dev.monkmod.requirement.MonkRequirement;
 
 /**
  * /monk info [player]          - level, next challenge, progress and abilities
- * /monk setlevel <level> [players]
+ * /monk setlevel <level> [players]  - 0 = start from the beginning (level 0 not concluded); 1 and up = that level concluded
  * /monk reload                 - re-read config/monk/*.json and rebuild advancements
  */
 public final class MonkCommand {
@@ -95,8 +95,11 @@ public final class MonkCommand {
 	private static int setLevel(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) throws CommandSyntaxException {
 		int level = IntegerArgumentType.getInteger(ctx, "level");
 		int clamped = Math.min(level, MonkConfigManager.table().maxLevel());
+		// "setlevel 0" starts from the very beginning: the player has NOT concluded level 0 (the first challenge, the one the progress bar calls "level 0")
+		// and its progress is cleared. Internally that is level -1; level 1 and up are the levels concluded, as before.
+		int internal = clamped == 0 ? -1 : clamped;
 		for (ServerPlayer player : players) {
-			MonkLogic.setLevel(player, clamped);
+			MonkLogic.setLevel(player, internal);
 		}
 		ctx.getSource().sendSuccess(() -> Component.translatable("monk.command.setlevel", players.size(), clamped), true);
 		return players.size();
