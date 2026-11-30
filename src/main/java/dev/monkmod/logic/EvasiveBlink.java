@@ -78,11 +78,11 @@ public final class EvasiveBlink {
 			return false;
 		}
 		Vec3 from = player.position();
-		MonkMeditation.interrupt(player); // the meditation ends where the monk was
 		if (player.isPassenger()) {
 			player.stopRiding();
 		}
 		player.teleportTo(spot.x, spot.y, spot.z);
+		MonkMeditation.relocated(player, spot); // a meditating monk keeps meditating where it lands
 		player.resetFallDistance();
 		player.clearFire();
 		state.blinkInvulnerableUntil = Math.max(state.blinkInvulnerableUntil, now + 10);

@@ -28,6 +28,13 @@ public final class MeditationClient {
 		emote(payload.entity(), payload.mode());
 	}
 
+	/** The player was teleported while meditating: Emotecraft may have stopped the emote (it sees a jump), so the next announcement plays it again. */
+	static void restartEmote() {
+		if (emoteMode != 0) {
+			emoteMode = 0;
+		}
+	}
+
 	static void reset() {
 		POSES.clear();
 		DROP.clear();

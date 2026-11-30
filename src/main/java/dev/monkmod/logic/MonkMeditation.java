@@ -43,6 +43,8 @@ public final class MonkMeditation {
 		boolean floating;
 		double baseY;
 		boolean warned;
+		/** Ticks after a reflex blink in which "not on the ground" does not end the sitting (the monk lands a moment after the teleport). */
+		int grace;
 		/** Ticks left of the quicker descent after floating. */
 		int descend;
 	}
@@ -109,7 +111,11 @@ public final class MonkMeditation {
 				p.hurtMarked = true;
 			}
 		} else if (s.sitting) {
-			if (keys || sneakPress || !p.onGround()) {
+			boolean grounded = p.onGround() || s.grace > 0;
+			if (s.grace > 0) {
+				s.grace--;
+			}
+			if (keys || sneakPress || !grounded) {
 				s.sitting = false;
 				s.stillSneak = 0;
 			}
@@ -169,6 +175,18 @@ public final class MonkMeditation {
 	public static boolean afk(ServerPlayer p) {
 		State s = STATES.get(p.getUUID());
 		return s != null && (s.sitting || s.floating || s.idle >= 40);
+	}
+
+	/** The monk was teleported (the reflex blink): the meditation CONTINUES where it landed (a floating monk floats from the new ground). */
+	public static void relocated(ServerPlayer p, net.minecraft.world.phys.Vec3 spot) {
+		State s = STATES.get(p.getUUID());
+		if (s == null || !(s.sitting || s.floating)) {
+			return;
+		}
+		s.baseY = spot.y;
+		s.grace = 20;
+		s.resend = 40; // the pose is announced again at once (the clients restart the animation where the monk is now)
+		p.setDeltaMovement(0.0, 0.0, 0.0);
 	}
 
 	/** The meditation ends right now (a hit, a blink away...). */

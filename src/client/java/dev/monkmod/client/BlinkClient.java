@@ -35,6 +35,7 @@ final class BlinkClient {
 
 	/** The server teleported us: only now the blink sound plays (out of range / refused blinks stay silent). */
 	static void onDone(dev.monkmod.network.BlinkDonePayload p) {
+		MeditationClient.restartEmote();
 		Minecraft client = Minecraft.getInstance();
 		ClientLevel level = client.level;
 		dev.monkmod.config.MonkConfig.Blink cfg = MonkConfigManager.config().blink;
