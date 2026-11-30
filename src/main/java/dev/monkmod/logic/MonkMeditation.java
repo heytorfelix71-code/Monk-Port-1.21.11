@@ -143,15 +143,24 @@ public final class MonkMeditation {
 			s.idle = 0;
 		}
 
-		if (!s.floating && g.meditationFloat && g.meditationFloatHeight > 0.05F && data.level() >= g.meditationFloatLevel && s.idle >= threshold(g, s) && p.onGround()
-				&& p.level().noCollision(p, p.getBoundingBox().move(0.0, g.meditationFloatHeight + 0.3, 0.0))) {
-			s.sitting = false;
-			s.floating = true;
-			s.baseY = p.getY();
-			dev.monkmod.MonkMod.LOGGER.info("[meditation] {} floats (idle)", p.getName().getString());
-			p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.float"), true);
-			p.addTag(TAG);
-			p.setNoGravity(true);
+		// idle for the set seconds (standing still, no keys): the monk meditates by itself, according to the level: sitting from level 1, floating from the
+		// floating level (if the height setting is above 0). A seated monk never floats up from the seat.
+		if (!s.floating && !s.sitting && s.idle >= threshold(g, s) && p.onGround()) {
+			boolean canFloat = g.meditationFloat && g.meditationFloatHeight > 0.05F && data.level() >= g.meditationFloatLevel
+					&& p.level().noCollision(p, p.getBoundingBox().move(0.0, g.meditationFloatHeight + 0.3, 0.0));
+			if (canFloat) {
+				s.floating = true;
+				s.baseY = p.getY();
+				dev.monkmod.MonkMod.LOGGER.info("[meditation] {} floats (idle, level {})", p.getName().getString(), data.level());
+				p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.float"), true);
+				p.addTag(TAG);
+				p.setNoGravity(true);
+			} else if (g.meditationPose && data.level() >= 1) {
+				s.sitting = true;
+				s.idle = 0;
+				dev.monkmod.MonkMod.LOGGER.info("[meditation] {} sits (idle, level {})", p.getName().getString(), data.level());
+				p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
+			}
 		}
 		announce(p, s, s.floating ? 2 : s.sitting && g.meditationPose ? 1 : 0);
 	}

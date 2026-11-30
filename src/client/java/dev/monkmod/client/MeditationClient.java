@@ -30,6 +30,7 @@ public final class MeditationClient {
 
 	static void reset() {
 		POSES.clear();
+		DROP.clear();
 		MeditationEyes.reset();
 		emoteMode = 0;
 		restoreCheckPose();
@@ -184,6 +185,33 @@ public final class MeditationClient {
 			return emoteMode == 1 || (emoteMode == 2 && emoteOwn); // the Monk's own emote sits at the entity's feet when sitting AND when floating, so the height setting is the real height
 		}
 		return sits(entityId);
+	}
+
+	private static final Map<Integer, float[]> DROP = new HashMap<>();
+
+	/**
+	 * The drop of the body, eased: it goes down smoothly when the meditation starts (the emote's legs cross over the same second) and comes back up smoothly when it
+	 * ends, instead of jumping. Called every frame by the renderer; returns what to translate down by (blocks, may be 0).
+	 */
+	public static double smoothDrop(int entityId, float age) {
+		boolean on = lowers(entityId);
+		double target = on ? drop(entityId, age) : 0.0;
+		float[] s = DROP.get(entityId);
+		if (s == null) {
+			if (!on) {
+				return 0.0;
+			}
+			s = new float[] {0.0F, age};
+			DROP.put(entityId, s);
+		}
+		float dt = Math.max(0.0F, Math.min(6.0F, age - s[1]));
+		s[1] = age;
+		s[0] += (float) ((target - s[0]) * (1.0 - Math.pow(0.9, dt))); // about a second to arrive
+		if (!on && Math.abs(s[0]) < 0.004F) {
+			DROP.remove(entityId);
+			return 0.0;
+		}
+		return s[0];
 	}
 
 	/** How far the body goes down (blocks) so the thighs lie on the ground; floating it also breathes up and down a little. */

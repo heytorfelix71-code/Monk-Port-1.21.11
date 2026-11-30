@@ -80,19 +80,29 @@ public final class MonkEmotes {
 		root.addProperty("description", description);
 		JsonObject emote = new JsonObject();
 		emote.addProperty("isLoop", "true");
-		emote.addProperty("returnTick", 0);
+		emote.addProperty("returnTick", 24); // the loop comes back here: the first 24 ticks are the way down from standing
 		emote.addProperty("beginTick", 0);
-		emote.addProperty("endTick", 120);
-		emote.addProperty("stopTick", 121);
+		emote.addProperty("endTick", 114);
+		emote.addProperty("stopTick", 138); // 24 ticks to stand up again
 		emote.addProperty("degrees", false);
 		JsonArray moves = new JsonArray();
-		for (int tick : new int[] {0, 30, 60, 90, 120}) {
+		for (int tick : new int[] {0, 24, 54, 84, 114}) {
 			double s = shift; // 0: the bones stay at their normal height; the Monk lowers the whole body itself (a bone offset moved the body far too much)
-			double lean = (tick == 30 || tick == 90 ? -0.03 : 0.0) * breath;
+			double lean = (tick == 54 ? -0.03 : 0.0) * breath;
 			JsonObject move = new JsonObject();
 			move.addProperty("tick", tick);
 			move.addProperty("easing", "EASEINOUTQUAD");
 			move.addProperty("turn", 0);
+			if (tick == 0) { // standing: where the way down starts
+				move.add("head", bone(0, 0, 0, 0, 0, 0));
+				move.add("torso", bone(0, 0, 0, 0, 0, 0));
+				move.add("rightArm", bone(-5, 2, 0, 0, 0, 0));
+				move.add("leftArm", bone(5, 2, 0, 0, 0, 0));
+				move.add("rightLeg", bone(-1.9, 12, 0.1, 0, 0, 0));
+				move.add("leftLeg", bone(1.9, 12, 0.1, 0, 0, 0));
+				moves.add(move);
+				continue;
+			}
 			move.add("head", bone(0, s, 0, 0.18 + lean, 0, 0));
 			move.add("torso", bone(0, s, 0, lean, 0, 0));
 			move.add("rightArm", bone(-5, 2 + s, 0, -0.95, 0.0, 0.05));

@@ -34,8 +34,9 @@ public abstract class AvatarRendererMixin {
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"),
 			require = 0)
 	private void monk$lower(AvatarRenderState state, PoseStack poseStack, float bodyRot, float scale, CallbackInfo ci) {
-		if (MeditationClient.lowers(state.id)) {
-			poseStack.translate(0.0, -MeditationClient.drop(state.id, state.ageInTicks), 0.0);
+		double drop = MeditationClient.smoothDrop(state.id, state.ageInTicks); // eased: down when the meditation starts, up when it ends
+		if (drop != 0.0) {
+			poseStack.translate(0.0, -drop, 0.0);
 		}
 	}
 }
