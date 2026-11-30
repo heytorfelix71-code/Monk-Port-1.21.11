@@ -247,7 +247,7 @@ public final class MonkConfig {
 		public boolean resilience = true;
 		public int resilienceLevel = 20;
 		/** Extra max health at the full level, in health points (10 = five hearts). */
-		public float resilienceHealth = 10.0F;
+		public float resilienceHealth = 20.0F;
 		/** Share of the damage taken less at the full level, without armor (0.2 = 20% less, even from what ignores armor, like the Warden's sonic boom). */
 		public float resilienceDamage = 0.2F;
 		/** Knockback resistance added at the full level, without armor (0.3 = 30%). */

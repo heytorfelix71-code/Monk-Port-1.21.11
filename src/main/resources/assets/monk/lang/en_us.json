@@ -821,7 +821,7 @@
   "monk.config.gameplay.resilience_level": "Toughness: full at level",
   "monk.config.gameplay.resilience_level.desc": "The monk level where the toughness reaches its full values (20 by default); before that it grows evenly.",
   "monk.config.gameplay.resilience_health": "Toughness: extra health",
-  "monk.config.gameplay.resilience_health.desc": "Extra max health at the full level, in health points (10 = five hearts).",
+  "monk.config.gameplay.resilience_health.desc": "Extra max health at the full level, in health points (10 = five hearts, 20 = one whole bar of ten hearts, the default).",
   "monk.config.gameplay.resilience_damage": "Toughness: less damage",
   "monk.config.gameplay.resilience_damage.desc": "Share of the damage taken less at the full level, without armor (0.2 = 20% less, even from what ignores armor, like the Warden's sonic boom).",
   "monk.config.gameplay.resilience_knockback": "Toughness: knockback resistance",

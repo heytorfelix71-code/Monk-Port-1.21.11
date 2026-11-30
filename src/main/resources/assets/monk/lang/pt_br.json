@@ -821,7 +821,7 @@
   "monk.config.gameplay.resilience_level": "Resistência: completa no nível",
   "monk.config.gameplay.resilience_level.desc": "O nível do monge em que a resistência chega aos valores completos (20 por padrão); antes disso ela cresce de forma uniforme.",
   "monk.config.gameplay.resilience_health": "Resistência: vida extra",
-  "monk.config.gameplay.resilience_health.desc": "Vida máxima extra no nível completo, em pontos de vida (10 = cinco corações).",
+  "monk.config.gameplay.resilience_health.desc": "Vida máxima extra no nível completo, em pontos de vida (10 = cinco corações, 20 = uma barra inteira de dez corações, o padrão).",
   "monk.config.gameplay.resilience_damage": "Resistência: menos dano",
   "monk.config.gameplay.resilience_damage.desc": "Parte do dano que deixa de ser recebida no nível completo, sem armadura (0,2 = 20% a menos, até do que ignora armadura, como o grito sônico do Warden).",
   "monk.config.gameplay.resilience_knockback": "Resistência: contra empurrões",
