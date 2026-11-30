@@ -192,7 +192,7 @@ public final class MeditationClient {
 		double lift = pose != null && pose.length > 2 && pose[0] == 1 ? Float.intBitsToFloat((int) pose[2]) : 0.0; // sitting monks hover more with the level
 		if (emoteFor(entityId)) {
 				if (emoteOwn) {
-					return 0.16 - lift; // the Monk's sitting emote already sits (7.5 pixels down); a little more brings it to the ground, and the level lifts it
+					return 0.62 - lift; // the Monk's sitting emote keeps every bone at its normal height (legs straight out at hip height 12 px): 0.62 block down puts the thighs on the ground, and the level lifts it
 				}
 				return Math.max(0.0, 0.72 - lift); // the legs of an older emote ("Meditation") lie about 0.72 blocks above the feet: this puts them on the ground
 		}

@@ -39,7 +39,7 @@ public final class MonkEmotes {
 		}
 		Object result = null;
 		try {
-			String json = mode == 2 ? build(FLOAT, "Floating cross-legged in the air. " + VERSION, -1.0, 1.2) : build(SIT, "Sitting cross-legged on the ground. " + VERSION, 7.5, 0.5);
+			String json = mode == 2 ? build(FLOAT, "Floating cross-legged in the air. " + VERSION, 0.0, 1.0) : build(SIT, "Sitting cross-legged on the ground. " + VERSION, 0.0, 1.0);
 			java.util.Map<?, ?> read = (java.util.Map<?, ?>) Class.forName("io.github.kosmx.emotes.server.serializer.UniversalEmoteSerializer")
 					.getMethod("readData", java.io.InputStream.class, String.class)
 					.invoke(null, new java.io.ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), mode == 2 ? "monk_meditation_float.json" : "monk_meditation_sit.json");
@@ -57,8 +57,8 @@ public final class MonkEmotes {
 		try {
 			Path dir = FabricLoader.getInstance().getGameDir().resolve("emotes");
 			Files.createDirectories(dir);
-			write(dir.resolve("monk_meditation_sit.json"), build(SIT, "Sitting cross-legged on the ground. " + VERSION, 7.5, 0.5));
-			write(dir.resolve("monk_meditation_float.json"), build(FLOAT, "Floating cross-legged in the air. " + VERSION, -1.0, 1.2));
+			write(dir.resolve("monk_meditation_sit.json"), build(SIT, "Sitting cross-legged on the ground. " + VERSION, 0.0, 1.0));
+			write(dir.resolve("monk_meditation_float.json"), build(FLOAT, "Floating cross-legged in the air. " + VERSION, 0.0, 1.0));
 		} catch (IOException | RuntimeException e) {
 			MonkMod.LOGGER.warn("[meditation] could not write the Monk emotes: {}", e.toString());
 		}
@@ -87,8 +87,8 @@ public final class MonkEmotes {
 		emote.addProperty("degrees", false);
 		JsonArray moves = new JsonArray();
 		for (int tick : new int[] {0, 30, 60, 90, 120}) {
-			double s = shift + (tick == 30 || tick == 90 ? -breath : 0.0);
-			double lean = tick == 30 || tick == 90 ? -0.03 : 0.0;
+			double s = shift; // 0: the bones stay at their normal height; the Monk lowers the whole body itself (a bone offset moved the body far too much)
+			double lean = (tick == 30 || tick == 90 ? -0.03 : 0.0) * breath;
 			JsonObject move = new JsonObject();
 			move.addProperty("tick", tick);
 			move.addProperty("easing", "EASEINOUTQUAD");
