@@ -97,8 +97,11 @@ public final class MonkEmotes {
 			move.add("torso", bone(0, s, 0, lean, 0, 0));
 			move.add("rightArm", bone(-5, 2 + s, 0, -0.95, 0.0, 0.05));
 			move.add("leftArm", bone(5, 2 + s, 0, -0.95, 0.0, -0.05));
-			move.add("rightLeg", bone(-1.9, 12 + s, 0, -1.45, -0.55, 0.0));
-			move.add("leftLeg", bone(1.9, 12 + s, 0, -1.45, 0.55, 0.0));
+			// the legs: crossed in front exactly as in the pose the user chose (the legs of the Emotecraft "Meditation (sit)" emote, taken from its file: the knees go
+			// out to the sides, the thighs point forward and cross, the feet end up in front). Their torso sits 0.7 px higher than this one, so the leg height is
+			// taken relative to it (11.55 / 11.43 instead of 10.85 / 10.73).
+			move.add("rightLeg", bone(-7.084, 11.55 + s, -2.3457, -1.6042, -1.0303, 0.1551));
+			move.add("leftLeg", bone(7.7469, 11.43 + s, -2.4257, -1.6778, 1.0060, -0.1462));
 			moves.add(move);
 		}
 		emote.add("moves", moves);
