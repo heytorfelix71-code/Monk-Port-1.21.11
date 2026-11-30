@@ -56,7 +56,20 @@ public final class MeditationEyes {
 	/** The parts of a face pack that blink ("l_blink1", "r_blink3"...): found once in a while by walking down from the head. */
 	private static final java.util.Map<PlayerModel, java.util.List<ModelPart>> BLINKERS = new java.util.WeakHashMap<>();
 	private static final java.util.Map<PlayerModel, Long> SEARCHED = new java.util.WeakHashMap<>();
+	private static final java.util.Map<PlayerModel, java.util.List<ModelPart>> BALLS = new java.util.WeakHashMap<>();
 	private static boolean noted;
+	private static final java.util.List<ModelPart> BALL_SINK = new java.util.ArrayList<>();
+	/** Part to {value kept before the eyes closed, value written}: a part the pack does not animate is put back exactly when the eyes open. */
+	private static final java.util.Map<ModelPart, float[]> BALL_STATE = new java.util.WeakHashMap<>();
+
+	private static void restoreBalls() {
+		for (java.util.Map.Entry<ModelPart, float[]> e : BALL_STATE.entrySet()) {
+			if (e.getKey().yScale == e.getValue()[1]) {
+				e.getKey().yScale = e.getValue()[0];
+			}
+		}
+		BALL_STATE.clear();
+	}
 
 	/** Entity id to {absolute head yaw, pitch, age when the head last moved, how much the head follows the camera (0..1), age of the last call}. */
 	private static final java.util.Map<Integer, float[]> LOOKS = new HashMap<>();
@@ -122,6 +135,8 @@ public final class MeditationEyes {
 		}
 		if (name != null && name.matches("^(EMF_)?[lr]_blink\\d*$")) {
 			out.add(part);
+		} else if (name != null && name.matches("^(EMF_)?[lr]_(eye_white|pupil|pupil_in|pupil_do|pupil_ou)\\d*$")) {
+			BALL_SINK.add(part);
 		}
 		for (java.util.Map.Entry<String, ModelPart> child : ((dev.monkmod.mixin.client.ModelPartAccessor) (Object) part).monk$children().entrySet()) {
 			collect(child.getValue(), child.getKey(), depth + 1, out);
@@ -145,6 +160,7 @@ public final class MeditationEyes {
 		}
 		float p = progress(state.id, on, state.ageInTicks);
 		if (state.isInvisible || (!enabled && p <= 0.01F)) {
+			restoreBalls();
 			return; // not meditating (and the eyes have finished opening): the pack blinks by itself
 		}
 		long now = System.currentTimeMillis();
@@ -152,6 +168,7 @@ public final class MeditationEyes {
 		Long last = SEARCHED.get(model);
 		if (parts == null || (parts.isEmpty() && (last == null || now - last > 2000L))) {
 			parts = new java.util.ArrayList<>();
+			BALL_SINK.clear();
 			collect(model.root(), "root", 0, parts); // EMF replaces the model's root: its face parts hang from there, not from the vanilla head field
 			if (parts.isEmpty()) {
 				collect(model.head, "head", 0, parts);
@@ -162,17 +179,29 @@ public final class MeditationEyes {
 				describe(model.root(), "root", 0, budget);
 			}
 			BLINKERS.put(model, parts);
+			BALLS.put(model, new java.util.ArrayList<>(BALL_SINK));
 			SEARCHED.put(model, now);
 			if (!noted) {
 				noted = true;
-				note("blink parts of the face pack found: " + parts.size());
+				note("blink parts of the face pack found: " + parts.size() + ", eyeball parts: " + BALL_SINK.size());
 			}
 		}
 		float eased = p * p * (3.0F - 2.0F * p);
-		if (!parts.isEmpty() && lastSet >= 0.0F && Math.abs(parts.get(0).yScale - lastSet) > 0.05F && debugLines < 60) {
-			debug("the animation mod changed the blink value: I had set " + lastSet + ", found " + parts.get(0).yScale);
-		}
 		lastSet = eased;
+		java.util.List<ModelPart> balls = BALLS.get(model);
+		if (balls != null) {
+			if (eased > 0.01F) {
+				for (ModelPart ball : balls) { // shut: the white and the pupil flatten to a line, whatever eye style the skin uses
+					float[] st = BALL_STATE.get(ball);
+					float base = st != null && ball.yScale == st[1] ? st[0] : ball.yScale; // the pack's own value of this frame (or the one kept for a part it does not animate)
+					float value = base * (1.0F - 0.96F * eased);
+					ball.yScale = value;
+					BALL_STATE.put(ball, new float[] {base, value});
+				}
+			} else {
+				restoreBalls();
+			}
+		}
 		for (ModelPart part : parts) {
 			// the height of the pack's blink parts IS its blink value (0 = open, 1 = shut). While meditating it is forced: still = shut (1), moving = open (0),
 			// whatever the pack would have done (with the head down it keeps the eyes nearly shut by itself, so it cannot be left alone while moving)
