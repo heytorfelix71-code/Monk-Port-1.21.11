@@ -282,6 +282,10 @@ public final class MonkConfig {
 		public int evasiveHighMaxRadius = 20;
 		/** Seconds before it can trigger again. */
 		public float evasiveCooldownSeconds = 1.0F;
+		/** In a fight (reflex at the top levels while not meditating): chance to land BEHIND the attacking mob (otherwise 5 to 10 blocks away from it). */
+		public float evasiveBehindChance = 0.5F;
+		public int evasiveMobMinDistance = 5;
+		public int evasiveMobMaxDistance = 10;
 		/** The eyes close (with a little animation) when the character goes into meditation and open when it ends. */
 		public boolean meditationCloseEyes = true;
 		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
@@ -380,6 +384,9 @@ public final class MonkConfig {
 		gameplay.evasiveHighChance = Math.max(0F, Math.min(1F, gameplay.evasiveHighChance));
 		gameplay.evasiveHighChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveHighChanceMax));
 		gameplay.evasiveIdleSeconds = Math.max(1, Math.min(600, gameplay.evasiveIdleSeconds));
+		gameplay.evasiveBehindChance = Math.max(0F, Math.min(1F, gameplay.evasiveBehindChance));
+		gameplay.evasiveMobMinDistance = Math.max(2, Math.min(40, gameplay.evasiveMobMinDistance));
+		gameplay.evasiveMobMaxDistance = Math.max(gameplay.evasiveMobMinDistance, Math.min(60, gameplay.evasiveMobMaxDistance));
 		gameplay.evasiveLowRadius = Math.max(5, Math.min(40, gameplay.evasiveLowRadius));
 		gameplay.evasiveHighLevel = Math.max(1, Math.min(1000, gameplay.evasiveHighLevel));
 		gameplay.evasiveHighMinRadius = Math.max(5, Math.min(60, gameplay.evasiveHighMinRadius));

@@ -74,7 +74,18 @@ public final class EvasiveBlink {
 		if (source.getEntity() != null) {
 			threat = source.getEntity().position();
 		}
-		Vec3 spot = findSafeSpot(level2, player, threat, rMin, rMax);
+		Vec3 spot = null;
+		net.minecraft.world.entity.Entity attacker = source.getEntity();
+		if (!MonkMeditation.afk(player) && attacker instanceof net.minecraft.world.entity.LivingEntity mob && mob != player) {
+			// in a fight: behind the mob that hit, or 5 to 10 blocks from it (the setting), never just anywhere
+			spot = player.getRandom().nextDouble() < g.evasiveBehindChance ? behind(level2, mob) : null;
+			if (spot == null) {
+				spot = findSafeSpot(level2, player, null, Math.min(g.evasiveMobMinDistance, g.evasiveMobMaxDistance), Math.max(g.evasiveMobMinDistance, g.evasiveMobMaxDistance), mob.position());
+			}
+		}
+		if (spot == null) {
+			spot = findSafeSpot(level2, player, threat, rMin, rMax, player.position());
+		}
 		if (spot == null) {
 			return false;
 		}
@@ -111,9 +122,8 @@ public final class EvasiveBlink {
 	 * A safe place to land between rMin and rMax blocks away: firm ground (or the top of a tree), room to stand, no water or lava on it, no lava or fire within 2
 	 * blocks, no hurting block under the feet. The spots that are on the side away from what hurts are preferred, then the nearest.
 	 */
-	private static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax) {
+	private static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax, Vec3 origin) {
 		RandomSource r = player.getRandom();
-		Vec3 origin = player.position();
 		double away = threat == null ? Double.NaN : Math.atan2(origin.z - threat.z, origin.x - threat.x);
 		Vec3 best = null;
 		double bestScore = -1.0E9;
@@ -130,7 +140,8 @@ public final class EvasiveBlink {
 				continue;
 			}
 			double d = Math.sqrt(feet.distToCenterSqr(origin.x, origin.y, origin.z));
-			double score = -Math.abs(d - (rMin + rMax) / 2.0) - Math.abs(feet.getY() - origin.y) * 0.25;
+			double score = -Math.abs(d - (rMin + rMax) / 2.0) - Math.abs(feet.getY() - origin.y) * 0.25
+					- Math.sqrt(feet.distToCenterSqr(player.getX(), player.getY(), player.getZ())) * 0.05; // not a longer hop than needed
 			if (threat != null) {
 				score += Math.min(8.0, Math.sqrt(feet.distToCenterSqr(threat.x, threat.y, threat.z))) * 0.5;
 			}
@@ -140,6 +151,21 @@ public final class EvasiveBlink {
 			}
 		}
 		return best;
+	}
+
+	/** A safe spot just behind the mob (about 2 blocks, on the side opposite to where it looks), or null if there is none. */
+	private static Vec3 behind(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
+		Vec3 look = mob.getLookAngle();
+		Vec3 flat = new Vec3(look.x, 0.0, look.z);
+		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
+		for (double reach : new double[] {2.0, 1.6, 2.6}) {
+			Vec3 at = mob.position().subtract(flat.scale(reach));
+			BlockPos feet = standable(level, Mth.floor(at.x), Mth.floor(at.z), Mth.floor(mob.getY()));
+			if (feet != null && Math.abs(feet.getY() - mob.getY()) <= 2.5) {
+				return new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+			}
+		}
+		return null;
 	}
 
 	/** The feet position of a safe standing spot in this column near the monk's height (null if there is none). */

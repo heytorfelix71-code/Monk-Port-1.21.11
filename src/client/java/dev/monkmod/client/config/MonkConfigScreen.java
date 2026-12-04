@@ -147,37 +147,6 @@ public final class MonkConfigScreen {
 		OptionGroup gameplay = OptionGroup.createBuilder().name(t("gameplay")).description(d("gameplay"))
 				.option(bool("gameplay.announce", gd.announceLevelUps, () -> g.announceLevelUps, v -> g.announceLevelUps = v))
 				.option(bool("gameplay.action_bar", gd.actionBarProgress, () -> g.actionBarProgress, v -> g.actionBarProgress = v))
-				.option(bool("gameplay.meditation_pose", gd.meditationPose, () -> g.meditationPose, v -> g.meditationPose = v))
-				.option(Option.<MonkConfig.AnimationMode>createBuilder().name(t("gameplay.meditation_animation")).description(d("gameplay.meditation_animation"))
-						.binding(gd.meditationAnimation, () -> g.meditationAnimation, v -> g.meditationAnimation = v)
-						.controller(o -> EnumControllerBuilder.create(o).enumClass(MonkConfig.AnimationMode.class)
-								.formatValue(v -> t("gameplay.meditation_animation." + v.name().toLowerCase())))
-						.build())
-				.option(Option.<String>createBuilder().name(t("gameplay.meditation_emote_sit")).description(d("gameplay.meditation_emote_sit"))
-						.binding(gd.meditationEmoteSit, () -> g.meditationEmoteSit, v -> g.meditationEmoteSit = v == null ? "" : v.trim())
-						.controller(StringControllerBuilder::create).build())
-				.option(Option.<String>createBuilder().name(t("gameplay.meditation_emote_float")).description(d("gameplay.meditation_emote_float"))
-						.binding(gd.meditationEmoteFloat, () -> g.meditationEmoteFloat, v -> g.meditationEmoteFloat = v == null ? "" : v.trim())
-						.controller(StringControllerBuilder::create).build())
-				.option(bool("gameplay.evasive_blink", gd.evasiveBlink, () -> g.evasiveBlink, v -> g.evasiveBlink = v))
-				.option(intSlider("gameplay.evasive_idle_seconds", gd.evasiveIdleSeconds, 1, 120, 1, () -> g.evasiveIdleSeconds, v -> g.evasiveIdleSeconds = v))
-				.option(bool("gameplay.evasive_high_anytime", gd.evasiveHighAnytime, () -> g.evasiveHighAnytime, v -> g.evasiveHighAnytime = v))
-				.option(floatSlider("gameplay.evasive_low_chance", gd.evasiveLowChance, 0F, 1F, 0.05F, () -> g.evasiveLowChance, v -> g.evasiveLowChance = v))
-				.option(floatSlider("gameplay.evasive_low_chance_max", gd.evasiveLowChanceMax, 0F, 1F, 0.05F, () -> g.evasiveLowChanceMax, v -> g.evasiveLowChanceMax = v))
-				.option(intSlider("gameplay.evasive_low_radius", gd.evasiveLowRadius, 5, 40, 1, () -> g.evasiveLowRadius, v -> g.evasiveLowRadius = v))
-				.option(intSlider("gameplay.evasive_high_level", gd.evasiveHighLevel, 1, 50, 1, () -> g.evasiveHighLevel, v -> g.evasiveHighLevel = v))
-				.option(floatSlider("gameplay.evasive_high_chance", gd.evasiveHighChance, 0F, 1F, 0.05F, () -> g.evasiveHighChance, v -> g.evasiveHighChance = v))
-				.option(floatSlider("gameplay.evasive_high_chance_max", gd.evasiveHighChanceMax, 0F, 1F, 0.05F, () -> g.evasiveHighChanceMax, v -> g.evasiveHighChanceMax = v))
-				.option(intSlider("gameplay.evasive_high_min_radius", gd.evasiveHighMinRadius, 5, 60, 1, () -> g.evasiveHighMinRadius, v -> g.evasiveHighMinRadius = v))
-				.option(intSlider("gameplay.evasive_high_max_radius", gd.evasiveHighMaxRadius, 5, 60, 1, () -> g.evasiveHighMaxRadius, v -> g.evasiveHighMaxRadius = v))
-				.option(floatSlider("gameplay.evasive_cooldown", gd.evasiveCooldownSeconds, 0F, 30F, 0.5F, () -> g.evasiveCooldownSeconds, v -> g.evasiveCooldownSeconds = v))
-				.option(bool("gameplay.meditation_close_eyes", gd.meditationCloseEyes, () -> g.meditationCloseEyes, v -> g.meditationCloseEyes = v))
-				.option(intSlider("gameplay.meditation_sit_seconds", gd.meditationSitSeconds, 1, 300, 1, () -> g.meditationSitSeconds, v -> g.meditationSitSeconds = v))
-				.option(bool("gameplay.meditation_float", gd.meditationFloat, () -> g.meditationFloat, v -> g.meditationFloat = v))
-				.option(intSlider("gameplay.meditation_float_level", gd.meditationFloatLevel, 0, 100, 1, () -> g.meditationFloatLevel, v -> g.meditationFloatLevel = v))
-				.option(intSlider("gameplay.meditation_idle_min", gd.meditationIdleMinSeconds, 3, 18000, 1, () -> g.meditationIdleMinSeconds, v -> g.meditationIdleMinSeconds = v))
-				.option(intSlider("gameplay.meditation_idle_max", gd.meditationIdleMaxSeconds, 3, 18000, 1, () -> g.meditationIdleMaxSeconds, v -> g.meditationIdleMaxSeconds = v))
-				.option(floatSlider("gameplay.meditation_height", gd.meditationFloatHeight, 0F, 5F, 0.1F, () -> g.meditationFloatHeight, v -> g.meditationFloatHeight = v))
 				.option(bool("gameplay.info_everyone", gd.infoCommandForEveryone, () -> g.infoCommandForEveryone, v -> g.infoCommandForEveryone = v))
 				.build();
 		return List.of(
@@ -341,7 +310,67 @@ public final class MonkConfigScreen {
 			}
 			category.group(group.build());
 		}
+		category.group(meditationGroup(cfg, def)); // not mixed into the "general" tab
+		category.group(reflexGroup(cfg, def));
 		return category.build();
+	}
+
+	/** Meditation (sit / float, also on its own when idle), with its settings in sections. Lives in the abilities tab. */
+	private static OptionGroup meditationGroup(MonkConfig cfg, MonkConfig def) {
+		MonkConfig.Gameplay g = cfg.gameplay;
+		MonkConfig.Gameplay gd = def.gameplay;
+		return OptionGroup.createBuilder().name(t("group.meditation")).description(d("group.meditation")).collapsed(true)
+				.option(LabelOption.create(t("label.med_look").withStyle(ChatFormatting.GOLD)))
+				.option(bool("gameplay.meditation_pose", gd.meditationPose, () -> g.meditationPose, v -> g.meditationPose = v))
+				.option(Option.<MonkConfig.AnimationMode>createBuilder().name(t("gameplay.meditation_animation")).description(d("gameplay.meditation_animation"))
+						.binding(gd.meditationAnimation, () -> g.meditationAnimation, v -> g.meditationAnimation = v)
+						.controller(o -> EnumControllerBuilder.create(o).enumClass(MonkConfig.AnimationMode.class)
+								.formatValue(v -> t("gameplay.meditation_animation." + v.name().toLowerCase())))
+						.build())
+				.option(Option.<String>createBuilder().name(t("gameplay.meditation_emote_sit")).description(d("gameplay.meditation_emote_sit"))
+						.binding(gd.meditationEmoteSit, () -> g.meditationEmoteSit, v -> g.meditationEmoteSit = v == null ? "" : v.trim())
+						.controller(StringControllerBuilder::create).build())
+				.option(Option.<String>createBuilder().name(t("gameplay.meditation_emote_float")).description(d("gameplay.meditation_emote_float"))
+						.binding(gd.meditationEmoteFloat, () -> g.meditationEmoteFloat, v -> g.meditationEmoteFloat = v == null ? "" : v.trim())
+						.controller(StringControllerBuilder::create).build())
+				.option(bool("gameplay.meditation_close_eyes", gd.meditationCloseEyes, () -> g.meditationCloseEyes, v -> g.meditationCloseEyes = v))
+				.option(LabelOption.create(t("label.med_sit").withStyle(ChatFormatting.GOLD)))
+				.option(intSlider("gameplay.meditation_sit_seconds", gd.meditationSitSeconds, 1, 300, 1, () -> g.meditationSitSeconds, v -> g.meditationSitSeconds = v))
+				.option(LabelOption.create(t("label.med_float").withStyle(ChatFormatting.GOLD)))
+				.option(bool("gameplay.meditation_float", gd.meditationFloat, () -> g.meditationFloat, v -> g.meditationFloat = v))
+				.option(intSlider("gameplay.meditation_float_level", gd.meditationFloatLevel, 0, 100, 1, () -> g.meditationFloatLevel, v -> g.meditationFloatLevel = v))
+				.option(intSlider("gameplay.meditation_idle_min", gd.meditationIdleMinSeconds, 3, 18000, 1, () -> g.meditationIdleMinSeconds, v -> g.meditationIdleMinSeconds = v))
+				.option(intSlider("gameplay.meditation_idle_max", gd.meditationIdleMaxSeconds, 3, 18000, 1, () -> g.meditationIdleMaxSeconds, v -> g.meditationIdleMaxSeconds = v))
+				.option(floatSlider("gameplay.meditation_height", gd.meditationFloatHeight, 0F, 5F, 0.1F, () -> g.meditationFloatHeight, v -> g.meditationFloatHeight = v))
+				.build();
+	}
+
+	/** The reflex blink (teleports away when hurt while meditating / idle), in sections. Lives in the abilities tab. */
+	private static OptionGroup reflexGroup(MonkConfig cfg, MonkConfig def) {
+		MonkConfig.Gameplay g = cfg.gameplay;
+		MonkConfig.Gameplay gd = def.gameplay;
+		return OptionGroup.createBuilder().name(t("group.reflex")).description(d("group.reflex")).collapsed(true)
+				.option(LabelOption.create(t("label.ref_when").withStyle(ChatFormatting.GOLD)))
+				.option(bool("gameplay.evasive_blink", gd.evasiveBlink, () -> g.evasiveBlink, v -> g.evasiveBlink = v))
+				.option(intSlider("gameplay.evasive_idle_seconds", gd.evasiveIdleSeconds, 1, 120, 1, () -> g.evasiveIdleSeconds, v -> g.evasiveIdleSeconds = v))
+				.option(bool("gameplay.evasive_high_anytime", gd.evasiveHighAnytime, () -> g.evasiveHighAnytime, v -> g.evasiveHighAnytime = v))
+				.option(LabelOption.create(t("label.ref_low").withStyle(ChatFormatting.GOLD)))
+				.option(floatSlider("gameplay.evasive_low_chance", gd.evasiveLowChance, 0F, 1F, 0.05F, () -> g.evasiveLowChance, v -> g.evasiveLowChance = v))
+				.option(floatSlider("gameplay.evasive_low_chance_max", gd.evasiveLowChanceMax, 0F, 1F, 0.05F, () -> g.evasiveLowChanceMax, v -> g.evasiveLowChanceMax = v))
+				.option(intSlider("gameplay.evasive_low_radius", gd.evasiveLowRadius, 5, 40, 1, () -> g.evasiveLowRadius, v -> g.evasiveLowRadius = v))
+				.option(LabelOption.create(t("label.ref_high").withStyle(ChatFormatting.GOLD)))
+				.option(intSlider("gameplay.evasive_high_level", gd.evasiveHighLevel, 1, 50, 1, () -> g.evasiveHighLevel, v -> g.evasiveHighLevel = v))
+				.option(floatSlider("gameplay.evasive_high_chance", gd.evasiveHighChance, 0F, 1F, 0.05F, () -> g.evasiveHighChance, v -> g.evasiveHighChance = v))
+				.option(floatSlider("gameplay.evasive_high_chance_max", gd.evasiveHighChanceMax, 0F, 1F, 0.05F, () -> g.evasiveHighChanceMax, v -> g.evasiveHighChanceMax = v))
+				.option(intSlider("gameplay.evasive_high_min_radius", gd.evasiveHighMinRadius, 5, 60, 1, () -> g.evasiveHighMinRadius, v -> g.evasiveHighMinRadius = v))
+				.option(intSlider("gameplay.evasive_high_max_radius", gd.evasiveHighMaxRadius, 5, 60, 1, () -> g.evasiveHighMaxRadius, v -> g.evasiveHighMaxRadius = v))
+				.option(LabelOption.create(t("label.ref_fight").withStyle(ChatFormatting.GOLD)))
+				.option(floatSlider("gameplay.evasive_behind_chance", gd.evasiveBehindChance, 0F, 1F, 0.05F, () -> g.evasiveBehindChance, v -> g.evasiveBehindChance = v))
+				.option(intSlider("gameplay.evasive_mob_min", gd.evasiveMobMinDistance, 2, 40, 1, () -> g.evasiveMobMinDistance, v -> g.evasiveMobMinDistance = v))
+				.option(intSlider("gameplay.evasive_mob_max", gd.evasiveMobMaxDistance, 2, 60, 1, () -> g.evasiveMobMaxDistance, v -> g.evasiveMobMaxDistance = v))
+				.option(LabelOption.create(t("label.ref_other").withStyle(ChatFormatting.GOLD)))
+				.option(floatSlider("gameplay.evasive_cooldown", gd.evasiveCooldownSeconds, 0F, 30F, 0.5F, () -> g.evasiveCooldownSeconds, v -> g.evasiveCooldownSeconds = v))
+				.build();
 	}
 
 	private static boolean usedInLevels(LevelsFile levels, String key) {
