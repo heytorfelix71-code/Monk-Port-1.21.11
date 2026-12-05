@@ -28,6 +28,24 @@ public final class MeditationClient {
 		emote(payload.entity(), payload.mode());
 	}
 
+	/** Every client tick: ends the "getting up" emote once it has played (and gives Emotecraft's pose check back). */
+	static void tick() {
+		if (emoteMode != RISING) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level != null && mc.level.getGameTime() < riseEnd) {
+			return;
+		}
+		try {
+			Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI").getMethod("stopEmote").invoke(null);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			// nothing was playing any more
+		}
+		emoteMode = 0;
+		checkPose(true);
+	}
+
 	/** The player was teleported while meditating: Emotecraft may have stopped the emote (it sees a jump), so the next announcement plays it again. */
 	static void restartEmote() {
 		if (emoteMode != 0) {
@@ -79,6 +97,9 @@ public final class MeditationClient {
 	/** 0 = no Emotecraft emote started by this mod for the local player, else the meditation mode it was started for. */
 	private static int emoteMode;
 	private static boolean emoteBroken;
+	/** emoteMode while the "getting up" emote plays (the meditation was cancelled), and the game tick where it ends. */
+	private static final int RISING = 3;
+	private static long riseEnd;
 	/** The emote playing is one of the Monk's own (it already sits on the ground / floats by itself): only a small adjustment is made. */
 	private static boolean emoteOwn;
 
@@ -97,11 +118,20 @@ public final class MeditationClient {
 		if (emoteBroken || mc.player == null || mc.player.getId() != entityId) {
 			return;
 		}
-		if (mode == emoteMode) {
+		if (mode == emoteMode || (mode == 0 && emoteMode == RISING)) {
 			return;
 		}
 		try {
 			Class<?> api = Class.forName("io.github.kosmx.emotes.api.events.client.ClientEmoteAPI");
+			if (mode == 0 && emoteOwn && (emoteMode == 1 || emoteMode == 2) && mc.level != null) {
+				// cancelled: the monk gets up (a short animation; the body comes back up with it) instead of snapping to standing
+				Object rise = MonkEmotes.animation(RISING);
+				if (rise != null && Boolean.TRUE.equals(api.getMethod("playEmote", rise.getClass()).invoke(null, rise))) {
+					emoteMode = RISING;
+					riseEnd = mc.level.getGameTime() + 18;
+					return;
+				}
+			}
 			if (emoteMode != 0) {
 				api.getMethod("stopEmote").invoke(null);
 				emoteMode = 0;
@@ -171,6 +201,9 @@ public final class MeditationClient {
 	 * and the real pose are not touched.
 	 */
 	public static boolean suppressCrouch(int entityId) {
+		if (emoteMode == RISING && emoteFor(entityId)) {
+			return true; // getting up (Shift may be what cancelled it): the sneaking pose must not be added over the animation
+		}
 		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0;
 	}
 
@@ -203,18 +236,27 @@ public final class MeditationClient {
 	public static double smoothDrop(int entityId, float age) {
 		boolean on = lowers(entityId);
 		double target = on ? drop(entityId, age) : 0.0;
-		float[] s = DROP.get(entityId);
+		float[] s = DROP.get(entityId); // {value, last age, speed}
 		if (s == null) {
 			if (!on) {
 				return 0.0;
 			}
-			s = new float[] {0.0F, age};
+			s = new float[] {0.0F, age, 0.0F};
 			DROP.put(entityId, s);
 		}
-		float dt = Math.max(0.0F, Math.min(6.0F, age - s[1]));
+		float dt = Math.max(0.0F, Math.min(6.0F, age - s[1])) / 20.0F;
 		s[1] = age;
-		s[0] += (float) ((target - s[0]) * (1.0 - Math.pow(0.9, dt))); // about a second to arrive
-		if (!on && Math.abs(s[0]) < 0.004F) {
+		if (dt > 0.0F) {
+			// a critically damped spring: starts slowly, speeds up, settles softly (no overshoot). Going down takes about 1.2 s, getting up about 0.75 s (a little quicker)
+			float omega = 2.0F / (on ? 0.42F : 0.26F);
+			float x = omega * dt;
+			float k = 1.0F / (1.0F + x + 0.48F * x * x + 0.235F * x * x * x);
+			float change = s[0] - (float) target;
+			float temp = (s[2] + omega * change) * dt;
+			s[2] = (s[2] - omega * temp) * k;
+			s[0] = (float) target + (change + temp) * k;
+		}
+		if (!on && Math.abs(s[0]) < 0.004F && Math.abs(s[2]) < 0.02F) {
 			DROP.remove(entityId);
 			return 0.0;
 		}

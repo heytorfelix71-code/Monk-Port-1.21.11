@@ -89,6 +89,7 @@ public final class MonkModClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(CrosshairAim::tick); // the crosshair first: everything below aims from it
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			MonkHud.tick(client);
+			MeditationClient.tick();
 			BlinkClient.tick(client);
 			WaterWalkClient.tick(client);
 			DoubleJumpClient.tick(client);
