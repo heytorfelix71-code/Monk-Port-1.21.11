@@ -434,7 +434,7 @@ public final class MonkConfigScreen {
 				list.add(bool("vision.show_passive", vd.showPassive, () -> vi.showPassive, v -> vi.showPassive = v));
 				list.add(bool("vision.only_hidden", vd.onlyHidden, () -> vi.onlyHidden, v -> vi.onlyHidden = v));
 				list.add(bool("vision.cover_hides", vd.coverHides, () -> vi.coverHides, v -> vi.coverHides = v));
-				list.add(intSlider("vision.range", vd.range, 8, 128, 4, () -> vi.range, v -> vi.range = v));
+				list.add(intSlider("vision.range", vd.range, 5, 100, 1, () -> vi.range, v -> vi.range = v));
 				list.add(intSlider("vision.dot_size", vd.dotSize, 2, 16, 1, () -> vi.dotSize, v -> vi.dotSize = v));
 			}
 			case "blink" -> {

@@ -53,6 +53,7 @@ public final class MobSense {
 		}
 		MonkConfig.Vision cfg = MonkConfigManager.config().vision;
 		double range = cfg.range;
+		boolean showAll = mc.options.keyShift.isDown(); // shift held: every mob around, whatever "only mobs behind walls" says
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof LivingEntity living) || e == player || e instanceof Player || e instanceof ArmorStand || !living.isAlive()
 					|| e.distanceToSqr(player) > range * range) {
@@ -63,7 +64,7 @@ public final class MobSense {
 				continue;
 			}
 			// seen = no silhouette, at once: the crosshair is on it, or there is a clear line to it that no wall, water or grass blocks
-			if (cfg.onlyHidden && (mc.crosshairPickEntity == e || (player.hasLineOfSight(e) && !(cfg.coverHides && covered(mc, player, e))))) {
+			if (cfg.onlyHidden && !showAll && (mc.crosshairPickEntity == e || (player.hasLineOfSight(e) && !(cfg.coverHides && covered(mc, player, e))))) {
 				continue;
 			}
 			SHOWN.put(e.getId(), hostile ? cfg.hostileColor : cfg.passiveColor);

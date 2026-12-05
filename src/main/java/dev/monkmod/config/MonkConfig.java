@@ -46,7 +46,7 @@ public final class MonkConfig {
 		public boolean onlyHidden = false;
 		/** With "only hidden": a mob behind grass, leaves, flowers, snow or water counts as hidden too (not only behind solid blocks). */
 		public boolean coverHides = true;
-		public int range = 48;
+		public int range = 20;
 		public int dotSize = 4;
 	}
 
@@ -532,7 +532,7 @@ public final class MonkConfig {
 		portal.color &= 0xFFFFFF;
 		vision.hostileColor &= 0xFFFFFF;
 		vision.passiveColor &= 0xFFFFFF;
-		vision.range = clamp(vision.range, 8, 128);
+		vision.range = clamp(vision.range, 5, 100);
 		vision.dotSize = clamp(vision.dotSize, 2, 16);
 		gameplay.backCatchChance = Math.max(0F, Math.min(1F, gameplay.backCatchChance));
 		gameplay.rewindSeconds = clamp(gameplay.rewindSeconds, 1, 300);
@@ -550,6 +550,13 @@ public final class MonkConfig {
 				gameplay.counterAoeChanceMax = 0.10F;
 			}
 			configVersion = 8;
+		}
+		if (configVersion < 9) {
+			// 2.61.0: Mob Sense reaches 20 blocks by default (48 before); a range the player set is kept
+			if (vision.range == 48) {
+				vision.range = 20;
+			}
+			configVersion = 9;
 		}
 		if (mining.blockSpeeds == null) mining.blockSpeeds = new ArrayList<>();
 		mining.speedMultiplier = Math.max(0F, Math.min(100_000F, mining.speedMultiplier));
