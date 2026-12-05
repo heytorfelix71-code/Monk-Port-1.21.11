@@ -941,5 +941,7 @@
   "monk.config.blink.shift_down": "Shift while aiming: down / double tap cancels",
   "monk.config.blink.shift_down.desc": "Shift pressed after the blink key: HOLD it and the blink goes down to the free space right below you (e.g. from a roof back into the house, through the roof). Two quick taps of shift cancel the blink. With this off it is as before: one tap of shift cancels the blink and nothing goes down. (Shift held BEFORE the blink key still cancels, and Shift + blink key keeps opening the portal menu.) Default on.",
   "monk.config.blink.paralyze_unseen": "Paralysis: only who can't see you",
-  "monk.config.blink.paralyze_unseen.desc": "Only mobs and players that do not see you where you arrive are paralyzed: the ones behind you, or with a block in the way. The ones looking at you are not. Off = everyone near the arrival is paralyzed."
+  "monk.config.blink.paralyze_unseen.desc": "Only mobs and players that do not see you where you arrive are paralyzed: the ones behind you, or with a block in the way. The ones looking at you are not. Off = everyone near the arrival is paralyzed.",
+  "monk.config.vision.sneak_range": "Range while sneaking",
+  "monk.config.vision.sneak_range.desc": "While shift is held it shows every mob out to this distance (blocks), including the ones underground in caves and tunnels. Default 40 (30 to 50 works well). It is lowered by itself to the render distance if that is shorter, so it never looks past what the game has loaded."
 }

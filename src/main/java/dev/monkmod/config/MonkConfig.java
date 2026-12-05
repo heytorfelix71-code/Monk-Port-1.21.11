@@ -47,6 +47,8 @@ public final class MonkConfig {
 		/** With "only hidden": a mob behind grass, leaves, flowers, snow or water counts as hidden too (not only behind solid blocks). */
 		public boolean coverHides = true;
 		public int range = 20;
+		/** The range while shift is held (also deep underground, in caves). Never more than the distance the game keeps loaded around you. */
+		public int sneakRange = 40;
 		public int dotSize = 4;
 	}
 
@@ -535,6 +537,7 @@ public final class MonkConfig {
 		vision.hostileColor &= 0xFFFFFF;
 		vision.passiveColor &= 0xFFFFFF;
 		vision.range = clamp(vision.range, 5, 100);
+		vision.sneakRange = clamp(vision.sneakRange, 10, 100);
 		vision.dotSize = clamp(vision.dotSize, 2, 16);
 		gameplay.backCatchChance = Math.max(0F, Math.min(1F, gameplay.backCatchChance));
 		gameplay.rewindSeconds = clamp(gameplay.rewindSeconds, 1, 300);

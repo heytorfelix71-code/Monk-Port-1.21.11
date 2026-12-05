@@ -941,5 +941,7 @@
   "monk.config.blink.shift_down": "Shift ao mirar: desce / dois cliques cancelam",
   "monk.config.blink.shift_down.desc": "Shift apertado DEPOIS da tecla do blink: SEGURE e o blink vai para o espaço livre logo abaixo de você (por exemplo, do teto de uma casa de volta para dentro, atravessando o teto). Dois cliques rápidos no shift cancelam o blink. Desligado, é como antes: um clique no shift cancela o blink e nada desce. (Shift segurado ANTES da tecla do blink continua cancelando, e Shift + tecla do blink continua abrindo o menu do portal.) Padrão ligado.",
   "monk.config.blink.paralyze_unseen": "Paralisia: só quem não te vê",
-  "monk.config.blink.paralyze_unseen.desc": "Só mobs e jogadores que não te veem onde você chega ficam paralisados: os que estão de costas ou com um bloco no caminho. Os que estão olhando para você não. Desligado = todos perto da chegada ficam paralisados."
+  "monk.config.blink.paralyze_unseen.desc": "Só mobs e jogadores que não te veem onde você chega ficam paralisados: os que estão de costas ou com um bloco no caminho. Os que estão olhando para você não. Desligado = todos perto da chegada ficam paralisados.",
+  "monk.config.vision.sneak_range": "Alcance ao agachar",
+  "monk.config.vision.sneak_range.desc": "Segurando o shift mostra todos os mobs até essa distância (em blocos), inclusive os debaixo da terra, em cavernas e túneis. Padrão 40 (de 30 a 50 funciona bem). Reduz sozinho para a distância de renderização se ela for menor, para nunca olhar além do que o jogo carregou."
 }

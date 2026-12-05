@@ -53,7 +53,13 @@ public final class MobSense {
 		}
 		MonkConfig.Vision cfg = MonkConfigManager.config().vision;
 		double range = cfg.range;
-		boolean showAll = mc.options.keyShift.isDown(); // shift held: every mob around, whatever "only mobs behind walls" says
+		boolean showAll = mc.options.keyShift.isDown(); // shift held: every mob around (caves and tunnels below too), whatever "only mobs behind walls" says
+		if (showAll) {
+			// farther than usual, but never past what the game keeps loaded around you (the render distance): beyond it there is nothing to show
+			// and looking would only cost time. A short render distance keeps the normal range.
+			double loaded = Math.max(1, mc.options.getEffectiveRenderDistance()) * 16.0;
+			range = Math.max(range, Math.min(cfg.sneakRange, loaded));
+		}
 		for (Entity e : mc.level.entitiesForRendering()) {
 			if (!(e instanceof LivingEntity living) || e == player || e instanceof Player || e instanceof ArmorStand || !living.isAlive()
 					|| e.distanceToSqr(player) > range * range) {
