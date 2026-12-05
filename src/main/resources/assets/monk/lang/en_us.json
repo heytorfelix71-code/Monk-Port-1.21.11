@@ -919,5 +919,7 @@
   "monk.config.gameplay.evasive_proj_max.desc": "Longest step (blocks) when dodging a projectile. Default 2.",
   "monk.config.blink.pass_barriers": "Blink through bars, glass, doors, trapdoors, beds and composters",
   "monk.config.blink.pass_barriers.desc": "The blink goes through thin barriers ONLY when there is free space right behind them: iron bars, glass (blocks and panes), doors, fence gates and open trapdoors. Closed trapdoors, beds, composters, cauldrons, hoppers and carpets work up/down: with a 2-block hole on the other side and a floor within about 3 blocks, you land there (e.g. a hole under a bed or a composter). With a wall or nothing behind, they stay solid, as before.",
-  "monk.time_stop.hit": "%1$s: %2$s/%3$s life (-%4$s)"
+  "monk.time_stop.hit": "%1$s: %2$s/%3$s life (-%4$s)",
+  "monk.config.portal.double_tap": "Open the portal menu with a double press",
+  "monk.config.portal.double_tap.desc": "On: Shift + G pressed twice quickly opens the shadow portal menu (so it does not open by accident). Off: a single Shift + G opens it."
 }

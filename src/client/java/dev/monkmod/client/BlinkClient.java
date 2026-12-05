@@ -105,6 +105,21 @@ final class BlinkClient {
 	}
 
 	private static boolean depthHinted;
+	private static long lastPortalTap = -1000;
+
+	/** Shift + G opens the shadow portal menu: on the second press within about half a second (the setting "double press"), or at once when that is off. */
+	private static boolean portalAsked(ClientLevel level) {
+		if (!MonkConfigManager.config().portal.doubleTap) {
+			return true;
+		}
+		long now = level.getGameTime();
+		if (now - lastPortalTap <= 10) {
+			lastPortalTap = -1000;
+			return true;
+		}
+		lastPortalTap = now; // the first press: it only cancels the blink, as Shift + G always did
+		return false;
+	}
 
 	static void tick(Minecraft client) {
 		AimDepth.tick(client);
@@ -130,7 +145,7 @@ final class BlinkClient {
 				wasDown = false;
 				return;
 			}
-		} else if (!wasDown && client.options.keyShift.isDown() && ClientMonkState.abilities().has("shadow_portal")) {
+		} else if (!wasDown && client.options.keyShift.isDown() && ClientMonkState.abilities().has("shadow_portal") && portalAsked(level)) {
 			// Shift + Blink: the shadow portal menu
 			cancelled = true;
 			wasDown = true;

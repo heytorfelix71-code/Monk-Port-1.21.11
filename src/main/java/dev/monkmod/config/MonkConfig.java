@@ -31,6 +31,8 @@ public final class MonkConfig {
 		/** SHADOW = a see-through copy of a player standing as the door, RIFT = a tall glowing crack. */
 		public PortalStyle style = PortalStyle.SHADOW;
 		public int color = 0x9966FF;
+		/** The portal menu opens with Shift + G pressed twice (on: avoids opening it by accident); off: one Shift + G. */
+		public boolean doubleTap = true;
 	}
 
 	/** Mob Sense (see mobs through walls): how it looks. It is switched on and off with its key (. by default), off at the start. */

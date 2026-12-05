@@ -919,5 +919,7 @@
   "monk.config.gameplay.evasive_proj_max.desc": "Maior passo (blocos) ao desviar de um projétil. Padrão 2.",
   "monk.config.blink.pass_barriers": "Atravessar grades, vidros, portas, alçapões, camas e compostores",
   "monk.config.blink.pass_barriers.desc": "O blink só passa por barreiras finas quando há espaço livre logo atrás: grades de ferro, vidros (blocos e painéis), portas, portões e alçapões abertos. Alçapões fechados, camas, compostores, caldeirões, funis e tapetes valem para cima/para baixo: com um buraco de 2 blocos do outro lado e chão em cerca de 3 blocos, vais para lá (por exemplo, um buraco debaixo da cama ou do compostor). Com parede ou nada atrás, continuam sólidos, como antes.",
-  "monk.time_stop.hit": "%1$s: %2$s/%3$s de vida (-%4$s)"
+  "monk.time_stop.hit": "%1$s: %2$s/%3$s de vida (-%4$s)",
+  "monk.config.portal.double_tap": "Abrir o menu do portal com toque duplo",
+  "monk.config.portal.double_tap.desc": "Ligado: Shift + G premido duas vezes depressa abre o menu do portal de sombra (evita abrir sem querer). Desligado: um único Shift + G abre."
 }

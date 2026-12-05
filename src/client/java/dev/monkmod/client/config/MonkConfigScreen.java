@@ -410,6 +410,7 @@ public final class MonkConfigScreen {
 								.formatValue(v -> t("portal.style." + v.name().toLowerCase())))
 						.build());
 				list.add(color("portal.color", pd.color, () -> pl.color, v -> pl.color = v));
+				list.add(bool("portal.double_tap", pd.doubleTap, () -> pl.doubleTap, v -> pl.doubleTap = v));
 			}
 			case "mob_sense" -> {
 				MonkConfig.Vision vi = cfg.vision;
