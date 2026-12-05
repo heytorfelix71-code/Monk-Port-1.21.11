@@ -106,6 +106,72 @@ public final class EvasiveBlink {
 		return true;
 	}
 
+	/**
+	 * The hit of a mob is about to land and the monk neither countered nor blinked: it moves to the nearest standable spot (up to the setting's distance) that
+	 * none of the mobs around can see (no clear line to the head or the chest) nor reach (farther than 3.5 blocks from each). The hit itself still lands.
+	 */
+	public static void tryHide(ServerPlayer player, MonkData data, MonkPlayerState state, DamageSource source) {
+		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
+		if (!g.evasiveHide || !g.evasiveBlink || player.isSpectator() || player.isCreative() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+				|| !(source.getEntity() instanceof net.minecraft.world.entity.Mob attacker) || !attacker.isAlive()) {
+			return;
+		}
+		int first = firstBlinkLevel();
+		long now = player.level().getGameTime();
+		if (first < 0 || data.level() < first || now < state.evasiveReadyAt) {
+			return;
+		}
+		ServerLevel level = (ServerLevel) player.level();
+		java.util.List<net.minecraft.world.entity.Mob> threats = new java.util.ArrayList<>(level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+				player.getBoundingBox().inflate(40.0), m -> m.isAlive() && (m == attacker || m instanceof net.minecraft.world.entity.monster.Enemy || m.getTarget() == player)));
+		if (!threats.contains(attacker)) {
+			threats.add(attacker);
+		}
+		threats.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player)));
+		if (threats.size() > 8) {
+			threats = new java.util.ArrayList<>(threats.subList(0, 8));
+		}
+		boolean fireSafe = fireImmune(player);
+		RandomSource r = player.getRandom();
+		double max = g.evasiveHideMaxDistance;
+		java.util.List<BlockPos> spots = new java.util.ArrayList<>();
+		for (int i = 0; i < 220; i++) {
+			double angle = r.nextDouble() * Math.PI * 2;
+			double dist = 2.0 + Math.sqrt(r.nextDouble()) * (max - 2.0);
+			BlockPos feet = standable(level, Mth.floor(player.getX() + Math.cos(angle) * dist), Mth.floor(player.getZ() + Math.sin(angle) * dist), Mth.floor(player.getY()), fireSafe);
+			if (feet != null) {
+				spots.add(feet);
+			}
+		}
+		spots.sort(java.util.Comparator.comparingDouble(p -> p.distToCenterSqr(player.getX(), player.getY(), player.getZ())));
+		for (BlockPos feet : spots) {
+			Vec3 head = new Vec3(feet.getX() + 0.5, feet.getY() + 1.6, feet.getZ() + 0.5);
+			Vec3 chest = new Vec3(feet.getX() + 0.5, feet.getY() + 0.9, feet.getZ() + 0.5);
+			boolean hidden = true;
+			for (net.minecraft.world.entity.Mob m : threats) {
+				if (m.distanceToSqr(head.x, feet.getY(), head.z) <= 3.5 * 3.5 || seen(level, m, head) || seen(level, m, chest)) {
+					hidden = false;
+					break;
+				}
+			}
+			if (hidden) {
+				Vec3 spot = new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+				Vec3 from = player.position();
+				jump(player, state, spot, false, true);
+				state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
+				dev.monkmod.MonkMod.LOGGER.info("[blink] {} hid from {} mob(s) after {} ({} blocks away)", player.getName().getString(), threats.size(), source.getMsgId(),
+						Math.round(from.distanceTo(spot)));
+				return;
+			}
+		}
+	}
+
+	/** True when the mob has a clear line (no block in between) to that point. */
+	private static boolean seen(ServerLevel level, net.minecraft.world.entity.Mob mob, Vec3 to) {
+		return level.clip(new net.minecraft.world.level.ClipContext(mob.getEyePosition(), to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, mob)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
+	}
+
 	/** Against a projectile: the hit does not land, and the monk either stays where it is (the setting's chance) or steps 1 to 2 blocks away from it. */
 	private static boolean sidestep(ServerPlayer player, MonkPlayerState state, DamageSource source, MonkConfig.Gameplay g, long now, double chance, int level) {
 		ServerLevel world = (ServerLevel) player.level();

@@ -921,5 +921,10 @@
   "monk.config.blink.pass_barriers.desc": "O blink só passa por barreiras finas quando há espaço livre logo atrás: grades de ferro, vidros (blocos e painéis), portas, portões e alçapões abertos. Alçapões fechados, camas, compostores, caldeirões, funis e tapetes valem para cima/para baixo: com um buraco de 2 blocos do outro lado e chão em cerca de 3 blocos, vais para lá (por exemplo, um buraco debaixo da cama ou do compostor). Com parede ou nada atrás, continuam sólidos, como antes.",
   "monk.time_stop.hit": "%1$s: %2$s/%3$s de vida (-%4$s)",
   "monk.config.portal.double_tap": "Abrir o menu do portal com toque duplo",
-  "monk.config.portal.double_tap.desc": "Ligado: Shift + G premido duas vezes depressa abre o menu do portal de sombra (evita abrir sem querer). Desligado: um único Shift + G abre."
+  "monk.config.portal.double_tap.desc": "Ligado: Shift + G premido duas vezes depressa abre o menu do portal de sombra (evita abrir sem querer). Desligado: um único Shift + G abre.",
+  "monk.config.label.ref_hide": "Esconder-se dos mobs",
+  "monk.config.gameplay.evasive_hide": "Esconder-se quando nada mais acontece",
+  "monk.config.gameplay.evasive_hide.desc": "Quando o golpe de um mob vai acertar sem contra-ataque e sem blink reflexo, o monge vai para o ponto seguro mais próximo onde os mobs à volta não o podem ver nem alcançar. O golpe ainda acerta. Desligado: fica parado. Predefinição ligado.",
+  "monk.config.gameplay.evasive_hide_max": "Esconder-se: distância máxima",
+  "monk.config.gameplay.evasive_hide_max.desc": "Até onde (blocos) o monge procura um esconderijo. Predefinição 24."
 }

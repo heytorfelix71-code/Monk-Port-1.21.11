@@ -373,6 +373,9 @@ public final class MonkConfigScreen {
 				.option(floatSlider("gameplay.evasive_proj_stay", gd.evasiveProjectileStayChance, 0F, 1F, 0.05F, () -> g.evasiveProjectileStayChance, v -> g.evasiveProjectileStayChance = v))
 				.option(intSlider("gameplay.evasive_proj_min", gd.evasiveProjectileMinDistance, 1, 10, 1, () -> g.evasiveProjectileMinDistance, v -> g.evasiveProjectileMinDistance = v))
 				.option(intSlider("gameplay.evasive_proj_max", gd.evasiveProjectileMaxDistance, 1, 20, 1, () -> g.evasiveProjectileMaxDistance, v -> g.evasiveProjectileMaxDistance = v))
+				.option(LabelOption.create(t("label.ref_hide").withStyle(ChatFormatting.GOLD)))
+				.option(bool("gameplay.evasive_hide", gd.evasiveHide, () -> g.evasiveHide, v -> g.evasiveHide = v))
+				.option(intSlider("gameplay.evasive_hide_max", gd.evasiveHideMaxDistance, 4, 64, 1, () -> g.evasiveHideMaxDistance, v -> g.evasiveHideMaxDistance = v))
 				.option(LabelOption.create(t("label.ref_other").withStyle(ChatFormatting.GOLD)))
 				.option(floatSlider("gameplay.evasive_cooldown", gd.evasiveCooldownSeconds, 0F, 30F, 0.5F, () -> g.evasiveCooldownSeconds, v -> g.evasiveCooldownSeconds = v))
 				.build();

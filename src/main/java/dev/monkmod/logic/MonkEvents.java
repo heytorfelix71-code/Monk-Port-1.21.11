@@ -256,6 +256,7 @@ public final class MonkEvents {
 			return false;
 		}
 		if (amount > 0) {
+			EvasiveBlink.tryHide(player, data, state, source); // no counter and no blink: at least get out of the mobs' sight and reach
 			MonkMeditation.interrupt(player); // the hit lands: the meditation (and the long calm) ends
 		}
 		return true;

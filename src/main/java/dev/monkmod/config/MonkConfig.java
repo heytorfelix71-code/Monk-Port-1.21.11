@@ -281,6 +281,9 @@ public final class MonkConfig {
 		public float evasiveProjectileStayChance = 0.6F;
 		public int evasiveProjectileMinDistance = 1;
 		public int evasiveProjectileMaxDistance = 2;
+		/** A mob's hit lands with no counter and no blink: the monk hides at the nearest spot (up to this many blocks) that the mobs around can neither see nor reach. */
+		public boolean evasiveHide = true;
+		public int evasiveHideMaxDistance = 24;
 		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
 		public float evasiveLowChance = 0.25F;
 		public float evasiveLowChanceMax = 0.60F;
@@ -409,6 +412,7 @@ public final class MonkConfig {
 		gameplay.evasiveCombatMaxDistance = Math.max(gameplay.evasiveCombatMinDistance, Math.min(60, gameplay.evasiveCombatMaxDistance));
 		gameplay.evasiveProjectileStayChance = Math.max(0F, Math.min(1F, gameplay.evasiveProjectileStayChance));
 		gameplay.evasiveProjectileMinDistance = Math.max(1, Math.min(10, gameplay.evasiveProjectileMinDistance));
+		gameplay.evasiveHideMaxDistance = Math.max(4, Math.min(64, gameplay.evasiveHideMaxDistance));
 		gameplay.evasiveProjectileMaxDistance = Math.max(gameplay.evasiveProjectileMinDistance, Math.min(20, gameplay.evasiveProjectileMaxDistance));
 		gameplay.counterBehindChance = Math.max(0F, Math.min(1F, gameplay.counterBehindChance));
 		gameplay.counterCritChance = Math.max(0F, Math.min(1F, gameplay.counterCritChance));
