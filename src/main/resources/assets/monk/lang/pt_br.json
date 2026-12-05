@@ -937,5 +937,7 @@
   "monk.config.gameplay.evasive_deep_blocks": "AFK muito longo: blocos por passo",
   "monk.config.gameplay.evasive_deep_blocks.desc": "Quantos blocos a distância cresce a cada passo; é também quanto mais longe vai cada fuga quando a mesma coisa acha o monge de novo em menos de um minuto. Padrão 10.",
   "monk.config.gameplay.evasive_deep_max": "AFK muito longo: distância máxima",
-  "monk.config.gameplay.evasive_deep_max.desc": "A fuga nunca passa disso (blocos). Padrão 100."
+  "monk.config.gameplay.evasive_deep_max.desc": "A fuga nunca passa disso (blocos). Padrão 100.",
+  "monk.config.blink.shift_down": "Shift ao mirar: desce / dois cliques cancelam",
+  "monk.config.blink.shift_down.desc": "Shift apertado DEPOIS da tecla do blink: SEGURE e o blink vai para o espaço livre logo abaixo de você (por exemplo, do teto de uma casa de volta para dentro, atravessando o teto). Dois cliques rápidos no shift cancelam o blink. Desligado, é como antes: um clique no shift cancela o blink e nada desce. (Shift segurado ANTES da tecla do blink continua cancelando, e Shift + tecla do blink continua abrindo o menu do portal.) Padrão ligado."
 }

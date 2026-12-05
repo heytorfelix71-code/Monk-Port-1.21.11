@@ -107,6 +107,8 @@ public final class MonkConfig {
 		public boolean landOnTops = true;
 		/** The aim goes through iron bars, glass, doors, open trapdoors, and through closed trapdoors / beds when there is a hole under (or over) them. */
 		public boolean passThroughBarriers = true;
+		/** Shift while aiming: held = the blink goes to the free space right below (back into the house from its roof), two quick taps = cancel. Off: one tap of shift cancels, as before. */
+		public boolean shiftDown = true;
 		/** Aiming past the loaded chunks (far islands seen with Voxy/Distant Horizons): the server loads the way and finds the ground. */
 		public boolean farBlink = true;
 		/** Aim with what the screen shows under the crosshair (far terrain, trees, islands), reading the depth of one pixel. */

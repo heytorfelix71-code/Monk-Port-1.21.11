@@ -29,6 +29,10 @@ final class BlinkClient {
 	/** Sneak was pressed while aiming: this blink is cancelled until the key is released. */
 	private static boolean cancelled;
 	private static int cooldown;
+	/** Shift is held while aiming (and the setting is on): the blink goes down to the free space below. */
+	private static boolean belowMode;
+	private static boolean shiftWas;
+	private static long lastShiftTap = -1000;
 
 	private BlinkClient() {
 	}
@@ -133,11 +137,16 @@ final class BlinkClient {
 		ClientLevel level = client.level;
 		if (player == null || level == null || client.screen != null || !ClientMonkState.abilities().has("blink")) {
 			wasDown = false;
+			shiftWas = false;
 			BlinkShadow.clear();
 			return;
 		}
 		boolean down = MonkModClient.blinkKey.isDown();
-		AimDepth.want(down && !client.options.keyShift.isDown());
+		boolean shift = client.options.keyShift.isDown();
+		boolean shiftPress = shift && !shiftWas;
+		shiftWas = shift;
+		boolean shiftDownMode = MonkConfigManager.config().blink.shiftDown;
+		AimDepth.want(down && !shift);
 		if (!down) {
 			BlinkShadow.clear();
 			if (cancelled) {
@@ -152,18 +161,36 @@ final class BlinkClient {
 			BlinkShadow.clear();
 			client.setScreen(new MonkPortalScreen());
 			return;
-		} else if (client.options.keyShift.isDown() || cancelled) {
-			cancelled = true; // sneak cancels the blink, even with the key still held
+		} else if (cancelled || (!wasDown && shift) || (shift && !shiftDownMode)) {
+			cancelled = true; // shift held when the key went down (or, with the setting off, any tap of it) cancels the blink until the key is released
 			wasDown = true;
+			belowMode = false;
 			BlinkShadow.clear();
 			return;
+		} else if (shift) {
+			// shift pressed AFTER the blink key: two quick taps cancel; held, the blink goes down to the free space below (the roof of a house, back inside)
+			long now = level.getGameTime();
+			if (shiftPress) {
+				if (now - lastShiftTap <= 7) {
+					lastShiftTap = -1000;
+					cancelled = true;
+					wasDown = true;
+					belowMode = false;
+					BlinkShadow.clear();
+					return;
+				}
+				lastShiftTap = now;
+			}
+			belowMode = true;
+		} else {
+			belowMode = false;
 		}
 		if (down) {
 			dev.monkmod.config.MonkConfig.Blink cfg = MonkConfigManager.config().blink;
 			boolean particles = cfg.previewMode != dev.monkmod.config.MonkConfig.PreviewMode.OFF;
 			boolean shadow = cfg.shadowMode != dev.monkmod.config.MonkConfig.ShadowMode.OFF;
-			Vec3 near = particles || shadow ? findTarget(player, level) : null;
-			Vec3 aimed = aimTarget(player, level, near);
+			Vec3 near = particles || shadow ? (belowMode ? belowTarget(player, level) : findTarget(player, level)) : null;
+			Vec3 aimed = belowMode ? null : aimTarget(player, level, near);
 			Vec3 target = aimed != null ? aimed : near;
 			BlinkShadow.farOk = aimed != null;
 			if (particles) {
@@ -171,8 +198,10 @@ final class BlinkClient {
 			}
 			BlinkShadow.update(player, shadow ? target : null, 1.0F - cooldown / 20.0F);
 		} else if (wasDown && cooldown == 0) {
-			Vec3 nearT = findTarget(player, level);
-			Vec3 aimedT = aimTarget(player, level, nearT);
+			boolean below = belowMode;
+			belowMode = false;
+			Vec3 nearT = below ? belowTarget(player, level) : findTarget(player, level);
+			Vec3 aimedT = below ? null : aimTarget(player, level, nearT);
 			if (aimedT != null && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkAimPayload.TYPE)) {
 				ClientPlayNetworking.send(new dev.monkmod.network.BlinkAimPayload(aimedT.x, aimedT.y, aimedT.z));
 				cooldown = ClientMonkState.blinkCooldown();
@@ -185,7 +214,7 @@ final class BlinkClient {
 				ClientPlayNetworking.send(new BlinkPayload(target.x, target.y, target.z));
 				cooldown = ClientMonkState.blinkCooldown();
 				// the sound plays when the server confirms the blink (onDone), never for a refused one
-			} else if (target == null && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkFarPayload.TYPE)) {
+			} else if (target == null && !below && ClientPlayNetworking.canSend(dev.monkmod.network.BlinkFarPayload.TYPE)) {
 				// nothing found on this client (far, or ground the client does not have): the server looks for the spot
 				// aiming at land beyond the loaded chunks (far horizon, Voxy): the server looks for the spot
 				Vec3 aim = CrosshairAim.look(player, 1.0F).scale(MonkControls.blinkDistance());
@@ -194,6 +223,33 @@ final class BlinkClient {
 			}
 		}
 		wasDown = down;
+	}
+
+	/**
+	 * Shift held while aiming: the nearest spot BELOW where there is room to stand (and ground to stand on), through the roof or floor you are on - from the top of a
+	 * house back into it. Looks straight down from here (also from the middle of a block, if the exact spot does not fit), as far as the blink goes. Null if there is none.
+	 */
+	private static Vec3 belowTarget(LocalPlayer player, ClientLevel level) {
+		double range = Math.min(48.0, Math.min(MonkControls.blinkDistance(), ClientMonkState.blinkRange()) - 0.5);
+		double x = player.getX();
+		double z = player.getZ();
+		double[][] columns = {{x, z}, {Math.floor(x) + 0.5, Math.floor(z) + 0.5}};
+		int top = net.minecraft.util.Mth.floor(player.getY()) - 1;
+		int bottom = Math.max(net.minecraft.util.Mth.floor(player.getY() - range), level.getMinY());
+		for (int y = top; y >= bottom; y--) {
+			for (double[] c : columns) {
+				net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c[0] - 0.3, y, c[1] - 0.3, c[0] + 0.3, y + 1.8, c[1] + 0.3);
+				if (!level.noCollision(player, box)) {
+					continue;
+				}
+				BlockPos under = new BlockPos(net.minecraft.util.Mth.floor(c[0]), y - 1, net.minecraft.util.Mth.floor(c[1]));
+				BlockPos feet = under.above();
+				if (level.getBlockState(under).isFaceSturdy(level, under, Direction.UP) && level.getFluidState(feet).isEmpty() && level.getFluidState(feet.above()).isEmpty()) {
+					return new Vec3(c[0], y, c[1]);
+				}
+			}
+		}
+		return null;
 	}
 
 	/** All preview particles are spawned on this client only: nobody else sees them. */

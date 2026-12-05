@@ -937,5 +937,7 @@
   "monk.config.gameplay.evasive_deep_blocks": "Very long AFK: blocks per step",
   "monk.config.gameplay.evasive_deep_blocks.desc": "How many blocks the distance grows each step; it is also how much farther each flight goes when the same thing finds the monk again within a minute. Default 10.",
   "monk.config.gameplay.evasive_deep_max": "Very long AFK: farthest distance",
-  "monk.config.gameplay.evasive_deep_max.desc": "The flight never goes beyond this (blocks). Default 100."
+  "monk.config.gameplay.evasive_deep_max.desc": "The flight never goes beyond this (blocks). Default 100.",
+  "monk.config.blink.shift_down": "Shift while aiming: down / double tap cancels",
+  "monk.config.blink.shift_down.desc": "Shift pressed after the blink key: HOLD it and the blink goes down to the free space right below you (e.g. from a roof back into the house, through the roof). Two quick taps of shift cancel the blink. With this off it is as before: one tap of shift cancels the blink and nothing goes down. (Shift held BEFORE the blink key still cancels, and Shift + blink key keeps opening the portal menu.) Default on."
 }
