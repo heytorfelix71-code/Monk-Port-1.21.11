@@ -36,6 +36,9 @@ public final class MonkPlayerState {
 	public long blinkInvulnerableUntil;
 	/** Game time before which the monk's reflex blink (EvasiveBlink) cannot trigger again. */
 	public long evasiveReadyAt;
+	/** Fleeing from something strong (a warden) or while really AFK: when the last flight was, and how many came one right after the other (each goes farther). */
+	public long fleeAt = -100000L;
+	public int fleeStreak;
 	/** Server tick of the last time this player dealt or took damage (out-of-combat regeneration). */
 	public int lastCombatTick;
 	/** Server tick from which the time stop can be used again. */

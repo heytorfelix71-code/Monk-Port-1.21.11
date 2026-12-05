@@ -37,6 +37,9 @@ public final class CounterStrike {
 		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
 		int top = Math.max(1, MonkConfigManager.table().maxLevel());
 		double f = Mth.clamp(MonkAttachments.data(player).level() / (double) top, 0.0, 1.0);
+		if (EvasiveBlink.fleeing(player, attacker, g)) {
+			return strike(player, state, attacker, base, false, true, false); // a warden (or being AFK): hit it if it is in reach, but never hop next to it
+		}
 		double chain = g.counterAoeChance + (g.counterAoeChanceMax - g.counterAoeChance) * f;
 		if (player.getRandom().nextDouble() < chain) {
 			return chainStrike(player, state, attacker, base, g);

@@ -926,5 +926,16 @@
   "monk.config.gameplay.evasive_hide": "Esconder-se quando nada mais acontece",
   "monk.config.gameplay.evasive_hide.desc": "Quando o golpe de um mob vai acertar sem contra-ataque e sem blink reflexo, o monge vai para o ponto seguro mais próximo onde os mobs à volta não o podem ver nem alcançar. O golpe ainda acerta. Desligado: fica parado. Predefinição ligado.",
   "monk.config.gameplay.evasive_hide_max": "Esconder-se: distância máxima",
-  "monk.config.gameplay.evasive_hide_max.desc": "Até onde (blocos) o monge procura um esconderijo. Predefinição 24."
+  "monk.config.gameplay.evasive_hide_max.desc": "Até onde (blocos) o monge procura um esconderijo. Predefinição 24.",
+  "monk.config.label.ref_deep": "Fuga / AFK muito longo",
+  "monk.config.gameplay.evasive_deep": "Ir mais longe com AFK muito longo",
+  "monk.config.gameplay.evasive_deep.desc": "Depois deste tempo sem nenhuma tecla ou clique (vê os minutos), cada fuga cai cada vez mais longe: a cada passo (segundos) a distância cresce os blocos definidos, até ao limite. Assim um warden que insiste em achar o monge fica para trás. Um golpe ou um blink não reinicia a contagem; qualquer tecla, ataque ou uso de item reinicia. Predefinição ligado.",
+  "monk.config.gameplay.evasive_deep_minutes": "AFK muito longo: depois de (minutos)",
+  "monk.config.gameplay.evasive_deep_minutes.desc": "Minutos de AFK a sério antes de a distância começar a crescer. Predefinição 40.",
+  "monk.config.gameplay.evasive_deep_seconds": "AFK muito longo: passo (segundos)",
+  "monk.config.gameplay.evasive_deep_seconds.desc": "A cada tantos segundos de AFK a distância cresce mais uma vez. Predefinição 10.",
+  "monk.config.gameplay.evasive_deep_blocks": "AFK muito longo: blocos por passo",
+  "monk.config.gameplay.evasive_deep_blocks.desc": "Quantos blocos a distância cresce a cada passo; é também quanto mais longe vai cada fuga quando a mesma coisa acha o monge outra vez em menos de um minuto. Predefinição 10.",
+  "monk.config.gameplay.evasive_deep_max": "AFK muito longo: distância máxima",
+  "monk.config.gameplay.evasive_deep_max.desc": "A fuga nunca passa disto (blocos). Predefinição 100."
 }

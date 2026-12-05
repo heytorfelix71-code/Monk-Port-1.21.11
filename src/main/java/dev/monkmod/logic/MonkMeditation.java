@@ -49,6 +49,9 @@ public final class MonkMeditation {
 		int descend;
 		/** Ticks of CONTINUOUS calm: standing still or meditating (it does NOT restart when the meditation begins). A key, a jump or a hit resets it. */
 		int calm;
+		/** Ticks without any key, attack or item use: the real AFK time. Only the player's own input resets it (not a hit, not a blink). */
+		long still;
+		boolean stillShift;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -66,6 +69,14 @@ public final class MonkMeditation {
 	public static void tick(ServerPlayer p, MonkData data) {
 		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
 		State s = STATES.computeIfAbsent(p.getUUID(), u -> new State());
+		Input inp = p.getLastClientInput();
+		boolean shiftPress = inp.shift() && !s.stillShift;
+		s.stillShift = inp.shift();
+		if (inp.forward() || inp.backward() || inp.left() || inp.right() || inp.jump() || inp.sprint() || shiftPress || p.swinging || p.isUsingItem()) {
+			s.still = 0;
+		} else {
+			s.still++;
+		}
 		if (s.descend > 0) { // coming down from the float: faster than slow falling, until the ground (or water, flying...)
 			if (p.onGround() || p.isInWater() || p.isInLava() || p.getAbilities().flying || p.isFallFlying() || p.isPassenger()) {
 				s.descend = 0;
@@ -179,6 +190,12 @@ public final class MonkMeditation {
 	public static boolean afk(ServerPlayer p) {
 		State s = STATES.get(p.getUUID());
 		return s != null && s.calm >= 20 * Math.max(1, MonkConfigManager.config().gameplay.evasiveRestSeconds);
+	}
+
+	/** Ticks the player has been really AFK (no key, no attack, no item use); a hit or a blink does not reset it. */
+	public static long stillTicks(ServerPlayer p) {
+		State s = STATES.get(p.getUUID());
+		return s == null ? 0L : s.still;
 	}
 
 	/** The monk was teleported (the reflex blink): the meditation CONTINUES where it landed (a floating monk floats from the new ground). */

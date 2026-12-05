@@ -284,6 +284,12 @@ public final class MonkConfig {
 		/** A mob's hit lands with no counter and no blink: the monk hides at the nearest spot (up to this many blocks) that the mobs around can neither see nor reach. */
 		public boolean evasiveHide = true;
 		public int evasiveHideMaxDistance = 24;
+		/** Very long AFK (no key, no click for this many minutes): every few seconds more of it, the flight lands farther (so a warden that keeps finding the monk is left behind). */
+		public boolean evasiveDeep = true;
+		public int evasiveDeepMinutes = 40;
+		public int evasiveDeepStepSeconds = 10;
+		public int evasiveDeepStepBlocks = 10;
+		public int evasiveDeepMaxDistance = 100;
 		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
 		public float evasiveLowChance = 0.25F;
 		public float evasiveLowChanceMax = 0.60F;
@@ -412,6 +418,10 @@ public final class MonkConfig {
 		gameplay.evasiveCombatMaxDistance = Math.max(gameplay.evasiveCombatMinDistance, Math.min(60, gameplay.evasiveCombatMaxDistance));
 		gameplay.evasiveProjectileStayChance = Math.max(0F, Math.min(1F, gameplay.evasiveProjectileStayChance));
 		gameplay.evasiveProjectileMinDistance = Math.max(1, Math.min(10, gameplay.evasiveProjectileMinDistance));
+		gameplay.evasiveDeepMinutes = Math.max(1, Math.min(600, gameplay.evasiveDeepMinutes));
+		gameplay.evasiveDeepStepSeconds = Math.max(1, Math.min(300, gameplay.evasiveDeepStepSeconds));
+		gameplay.evasiveDeepStepBlocks = Math.max(1, Math.min(50, gameplay.evasiveDeepStepBlocks));
+		gameplay.evasiveDeepMaxDistance = Math.max(10, Math.min(300, gameplay.evasiveDeepMaxDistance));
 		gameplay.evasiveHideMaxDistance = Math.max(4, Math.min(64, gameplay.evasiveHideMaxDistance));
 		gameplay.evasiveProjectileMaxDistance = Math.max(gameplay.evasiveProjectileMinDistance, Math.min(20, gameplay.evasiveProjectileMaxDistance));
 		gameplay.counterBehindChance = Math.max(0F, Math.min(1F, gameplay.counterBehindChance));

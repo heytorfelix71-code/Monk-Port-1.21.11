@@ -926,5 +926,16 @@
   "monk.config.gameplay.evasive_hide": "Hide when nothing else happens",
   "monk.config.gameplay.evasive_hide.desc": "When a mob's hit lands with no counter-attack and no reflex blink, the monk moves to the nearest safe spot where the mobs around can neither see nor reach it. The hit still lands. Off: it stays put. Default on.",
   "monk.config.gameplay.evasive_hide_max": "Hide: maximum distance",
-  "monk.config.gameplay.evasive_hide_max.desc": "How far (blocks) the monk looks for a hiding place. Default 24."
+  "monk.config.gameplay.evasive_hide_max.desc": "How far (blocks) the monk looks for a hiding place. Default 24.",
+  "monk.config.label.ref_deep": "Fleeing / very long AFK",
+  "monk.config.gameplay.evasive_deep": "Go farther when very long AFK",
+  "monk.config.gameplay.evasive_deep.desc": "After this long without any key or click (see the minutes), every flight lands farther and farther: every step (seconds) the distance grows by the set blocks, up to the limit. So a warden that keeps finding the monk is left behind. A hit or a blink does not restart the count; any key, attack or item use does. Default on.",
+  "monk.config.gameplay.evasive_deep_minutes": "Very long AFK: after (minutes)",
+  "monk.config.gameplay.evasive_deep_minutes.desc": "Minutes of real AFK before the distance starts to grow. Default 40.",
+  "monk.config.gameplay.evasive_deep_seconds": "Very long AFK: step (seconds)",
+  "monk.config.gameplay.evasive_deep_seconds.desc": "Every this many seconds of AFK the distance grows once more. Default 10.",
+  "monk.config.gameplay.evasive_deep_blocks": "Very long AFK: blocks per step",
+  "monk.config.gameplay.evasive_deep_blocks.desc": "How many blocks the distance grows each step; it is also how much farther each flight goes when the same thing finds the monk again within a minute. Default 10.",
+  "monk.config.gameplay.evasive_deep_max": "Very long AFK: farthest distance",
+  "monk.config.gameplay.evasive_deep_max.desc": "The flight never goes beyond this (blocks). Default 100."
 }

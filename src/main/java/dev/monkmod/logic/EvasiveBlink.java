@@ -88,8 +88,13 @@ public final class EvasiveBlink {
 		if (source.getEntity() != null) {
 			threat = source.getEntity().position();
 		}
-		Vec3 spot;
-		if (fight) {
+		Vec3 spot = null;
+		if (attacker instanceof net.minecraft.world.entity.Mob mob && fleeing(player, mob, g)) {
+			spot = fleeSpot(level2, player, state, mob, g, now); // a warden (or being AFK): out of its sight and far, never next to it
+		}
+		if (spot != null) {
+			// fled
+		} else if (fight) {
 			// around the mob that hit (or around the monk when nothing did: explosions, potions, fire...), away from the danger
 			spot = findSafeSpot(level2, player, attacker == null ? threat : null, rMin, rMax, attacker != null ? attacker.position() : player.position());
 		} else {
@@ -106,38 +111,61 @@ public final class EvasiveBlink {
 		return true;
 	}
 
+	/** Very strong things (a warden, the dragon, a wither: 100+ health) are fled from, and so is everything once the player is really AFK: the monk never hops next to them. */
+	public static boolean fleeing(ServerPlayer player, net.minecraft.world.entity.Entity attacker, MonkConfig.Gameplay g) {
+		if (attacker instanceof net.minecraft.world.entity.LivingEntity le && le.getMaxHealth() >= 100.0F) {
+			return true;
+		}
+		return MonkMeditation.stillTicks(player) >= 20L * Math.max(1, g.evasiveRestSeconds);
+	}
+
 	/**
-	 * The hit of a mob is about to land and the monk neither countered nor blinked: it moves to the nearest standable spot (up to the setting's distance) that
-	 * none of the mobs around can see (no clear line to the head or the chest) nor reach (farther than 3.5 blocks from each). The hit itself still lands.
+	 * Very long AFK (setting, 40 minutes by default): from then on, every few seconds (10 by default) the distance of the flight grows by some blocks (10 by default)
+	 * up to a limit, so something that keeps finding the monk (a warden) is left farther and farther behind. 0 = not in that state.
 	 */
-	public static void tryHide(ServerPlayer player, MonkData data, MonkPlayerState state, DamageSource source) {
-		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
-		if (!g.evasiveHide || !g.evasiveBlink || player.isSpectator() || player.isCreative() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
-				|| !(source.getEntity() instanceof net.minecraft.world.entity.Mob attacker) || !attacker.isAlive()) {
-			return;
+	static double deepDistance(ServerPlayer player, MonkConfig.Gameplay g) {
+		if (!g.evasiveDeep) {
+			return 0.0;
 		}
-		int first = firstBlinkLevel();
-		long now = player.level().getGameTime();
-		if (first < 0 || data.level() < first || now < state.evasiveReadyAt) {
-			return;
+		long still = MonkMeditation.stillTicks(player);
+		long from = 1200L * Math.max(1, g.evasiveDeepMinutes);
+		if (still < from) {
+			return 0.0;
 		}
-		ServerLevel level = (ServerLevel) player.level();
+		long steps = 1L + (still - from) / (20L * Math.max(1, g.evasiveDeepStepSeconds));
+		return Math.min((double) g.evasiveDeepMaxDistance, steps * (double) g.evasiveDeepStepBlocks);
+	}
+
+	/** How far this flight goes: at least 10 blocks, plus the very-long-AFK distance, plus the step for every flight in the last minute (the same thing keeps finding the monk). */
+	private static double fleeDistance(ServerPlayer player, MonkPlayerState state, MonkConfig.Gameplay g, long now) {
+		int streak = now - state.fleeAt <= 1200L ? state.fleeStreak + 1 : 0;
+		double d = Math.max(10.0, deepDistance(player, g) + streak * (double) g.evasiveDeepStepBlocks);
+		return Math.min(d, (double) Math.max(10, g.evasiveDeepMaxDistance));
+	}
+
+	private static void noteFlee(MonkPlayerState state, long now) {
+		state.fleeStreak = now - state.fleeAt <= 1200L ? state.fleeStreak + 1 : 0;
+		state.fleeAt = now;
+	}
+
+	private static java.util.List<net.minecraft.world.entity.Mob> threatsAround(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.Mob attacker) {
 		java.util.List<net.minecraft.world.entity.Mob> threats = new java.util.ArrayList<>(level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
 				player.getBoundingBox().inflate(40.0), m -> m.isAlive() && (m == attacker || m instanceof net.minecraft.world.entity.monster.Enemy || m.getTarget() == player)));
 		if (!threats.contains(attacker)) {
 			threats.add(attacker);
 		}
 		threats.sort(java.util.Comparator.comparingDouble(m -> m.distanceToSqr(player)));
-		if (threats.size() > 8) {
-			threats = new java.util.ArrayList<>(threats.subList(0, 8));
-		}
+		return threats.size() > 8 ? new java.util.ArrayList<>(threats.subList(0, 8)) : threats;
+	}
+
+	/** The nearest standable spot between "near" and "max" blocks that none of the mobs can see (head or chest) nor reach (3.5 blocks); null if there is none. */
+	private static Vec3 hiddenSpot(ServerLevel level, ServerPlayer player, java.util.List<net.minecraft.world.entity.Mob> threats, double near, double max) {
 		boolean fireSafe = fireImmune(player);
 		RandomSource r = player.getRandom();
-		double max = g.evasiveHideMaxDistance;
 		java.util.List<BlockPos> spots = new java.util.ArrayList<>();
-		for (int i = 0; i < 220; i++) {
+		for (int i = 0; i < 300; i++) {
 			double angle = r.nextDouble() * Math.PI * 2;
-			double dist = 2.0 + Math.sqrt(r.nextDouble()) * (max - 2.0);
+			double dist = near + Math.sqrt(r.nextDouble()) * Math.max(0.0, max - near);
 			BlockPos feet = standable(level, Mth.floor(player.getX() + Math.cos(angle) * dist), Mth.floor(player.getZ() + Math.sin(angle) * dist), Mth.floor(player.getY()), fireSafe);
 			if (feet != null) {
 				spots.add(feet);
@@ -155,15 +183,56 @@ public final class EvasiveBlink {
 				}
 			}
 			if (hidden) {
-				Vec3 spot = new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
-				Vec3 from = player.position();
-				jump(player, state, spot, false, true);
-				state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
-				dev.monkmod.MonkMod.LOGGER.info("[blink] {} hid from {} mob(s) after {} ({} blocks away)", player.getName().getString(), threats.size(), source.getMsgId(),
-						Math.round(from.distanceTo(spot)));
-				return;
+				return new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
 			}
 		}
+		return null;
+	}
+
+	/** The flight from something strong / while AFK: hidden and far (null: none found, the caller falls back). Registers the flight so the next one goes farther. */
+	private static Vec3 fleeSpot(ServerLevel level, ServerPlayer player, MonkPlayerState state, net.minecraft.world.entity.Mob attacker, MonkConfig.Gameplay g, long now) {
+		double d = fleeDistance(player, state, g, now);
+		Vec3 spot = hiddenSpot(level, player, threatsAround(level, player, attacker), d, d + 16.0);
+		if (spot == null) {
+			spot = findSafeSpot(level, player, attacker.position(), d, d + 8.0, player.position()); // no hiding place: at least far, on the side away from it
+		}
+		if (spot != null) {
+			noteFlee(state, now);
+		}
+		return spot;
+	}
+
+	/**
+	 * The hit of a mob is about to land and the monk neither countered nor blinked: it moves to the nearest standable spot (up to the setting's distance) that
+	 * none of the mobs around can see (no clear line to the head or the chest) nor reach (farther than 3.5 blocks from each). The hit itself still lands. Against
+	 * something strong, or while AFK, it goes at least as far as a flight (and farther each time).
+	 */
+	public static void tryHide(ServerPlayer player, MonkData data, MonkPlayerState state, DamageSource source) {
+		MonkConfig.Gameplay g = MonkConfigManager.config().gameplay;
+		if (!g.evasiveHide || !g.evasiveBlink || player.isSpectator() || player.isCreative() || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+				|| !(source.getEntity() instanceof net.minecraft.world.entity.Mob attacker) || !attacker.isAlive()) {
+			return;
+		}
+		int first = firstBlinkLevel();
+		long now = player.level().getGameTime();
+		if (first < 0 || data.level() < first || now < state.evasiveReadyAt) {
+			return;
+		}
+		ServerLevel level = (ServerLevel) player.level();
+		boolean flee = fleeing(player, attacker, g);
+		double near = flee ? fleeDistance(player, state, g, now) : 2.0;
+		double max = Math.max(g.evasiveHideMaxDistance, near + 16.0);
+		Vec3 spot = hiddenSpot(level, player, threatsAround(level, player, attacker), near, max);
+		if (spot == null) {
+			return;
+		}
+		Vec3 from = player.position();
+		jump(player, state, spot, false, true);
+		state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
+		if (flee) {
+			noteFlee(state, now);
+		}
+		dev.monkmod.MonkMod.LOGGER.info("[blink] {} hid after {} ({} blocks away{})", player.getName().getString(), source.getMsgId(), Math.round(from.distanceTo(spot)), flee ? ", fleeing" : "");
 	}
 
 	/** True when the mob has a clear line (no block in between) to that point. */
