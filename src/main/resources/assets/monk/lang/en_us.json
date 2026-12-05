@@ -827,7 +827,7 @@
   "monk.config.gameplay.resilience_knockback": "Toughness: knockback resistance",
   "monk.config.gameplay.resilience_knockback.desc": "Knockback resistance added at the full level, without armor (0.3 = 30%).",
   "monk.config.blink.paralyze": "Paralyze near the arrival",
-  "monk.config.blink.paralyze.desc": "Mobs and players near where you arrive are paralyzed for a moment, so they can't hit you the instant you appear behind them. A paralyzed mob doesn't even see you.",
+  "monk.config.blink.paralyze.desc": "Mobs and players near where you arrive that do not see you are paralyzed for a moment, so they can't hit you the instant you appear behind them. A paralyzed mob doesn't even see you.",
   "monk.config.blink.paralyze_seconds": "Paralysis: seconds",
   "monk.config.blink.paralyze_seconds.desc": "How long they stay paralyzed (2 by default).",
   "monk.config.blink.paralyze_max_seconds": "Paralysis: seconds at the top level",
@@ -939,5 +939,7 @@
   "monk.config.gameplay.evasive_deep_max": "Very long AFK: farthest distance",
   "monk.config.gameplay.evasive_deep_max.desc": "The flight never goes beyond this (blocks). Default 100.",
   "monk.config.blink.shift_down": "Shift while aiming: down / double tap cancels",
-  "monk.config.blink.shift_down.desc": "Shift pressed after the blink key: HOLD it and the blink goes down to the free space right below you (e.g. from a roof back into the house, through the roof). Two quick taps of shift cancel the blink. With this off it is as before: one tap of shift cancels the blink and nothing goes down. (Shift held BEFORE the blink key still cancels, and Shift + blink key keeps opening the portal menu.) Default on."
+  "monk.config.blink.shift_down.desc": "Shift pressed after the blink key: HOLD it and the blink goes down to the free space right below you (e.g. from a roof back into the house, through the roof). Two quick taps of shift cancel the blink. With this off it is as before: one tap of shift cancels the blink and nothing goes down. (Shift held BEFORE the blink key still cancels, and Shift + blink key keeps opening the portal menu.) Default on.",
+  "monk.config.blink.paralyze_unseen": "Paralysis: only who can't see you",
+  "monk.config.blink.paralyze_unseen.desc": "Only mobs and players that do not see you where you arrive are paralyzed: the ones behind you, or with a block in the way. The ones looking at you are not. Off = everyone near the arrival is paralyzed."
 }

@@ -150,6 +150,8 @@ public final class MonkConfig {
 		public float paralyzeRadius = 5.0F;
 		/** Bosses (Wither, Ender Dragon, Warden...) are paralyzed too. */
 		public boolean paralyzeBosses = false;
+		/** Only the ones that do not see you at the arrival are paralyzed (behind them, or a block in the way); the ones looking at you are not. */
+		public boolean paralyzeOnlyUnseen = true;
 		/** How much the preview line bends upward like a thrown arc (0 = straight, 100 = high arc). */
 		public int previewCurve = 35;
 		/** Translucent copy of your own player model where you will land. */

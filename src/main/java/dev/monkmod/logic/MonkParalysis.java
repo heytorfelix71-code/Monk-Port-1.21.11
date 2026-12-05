@@ -18,8 +18,8 @@ import dev.monkmod.config.MonkConfigManager;
 import dev.monkmod.data.MonkAttachments;
 
 /**
- * Blink and the creatures it lands next to: a mob or a player near the arrival spot is paralyzed for a couple of seconds (more at the top
- * monk level), so it can't turn on you the instant you appear behind it. A mob stops thinking (it doesn't even see you), a player can't
+ * Blink and the creatures it lands next to: a mob or a player near the arrival spot that does not see you (behind it, or a block in between;
+ * the setting can make it every one) is paralyzed for a couple of seconds (more at the top monk level), so it can't turn on you the instant you appear behind it. A mob stops thinking (it doesn't even see you), a player can't
  * move or hit for the time.
  */
 public final class MonkParalysis {
@@ -47,7 +47,7 @@ public final class MonkParalysis {
 		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, new AABB(spot, spot).inflate(r),
 				x -> x != player && x.isAlive() && !x.isSpectator() && x.distanceToSqr(spot) <= r * r
 						&& !(x instanceof Player p && p.isCreative()) && !(x instanceof OwnableEntity o && o.getOwner() == player)
-						&& (b.paralyzeBosses || !boss(x)))) {
+						&& (b.paralyzeBosses || !boss(x)) && (!b.paralyzeOnlyUnseen || !sees(level, x, player, spot)))) {
 			if (e instanceof Mob mob) {
 				((Paralyzable) mob).monk$paralyze(level.getGameTime() + ticks);
 				mob.setTarget(null);
@@ -59,6 +59,26 @@ public final class MonkParalysis {
 			}
 			level.sendParticles(ParticleTypes.END_ROD, e.getX(), e.getY(0.6), e.getZ(), 10, 0.3, 0.4, 0.3, 0.03);
 		}
+	}
+
+	/**
+	 * True when this creature sees the monk standing at the arrival spot: the monk is in front of it (within about 100 degrees each side of where it
+	 * looks) and no block is in the way between its eyes and the monk's head or chest.
+	 */
+	static boolean sees(ServerLevel level, LivingEntity viewer, ServerPlayer player, Vec3 spot) {
+		Vec3 head = spot.add(0.0, player.getEyeHeight(), 0.0);
+		Vec3 chest = spot.add(0.0, player.getBbHeight() * 0.5, 0.0);
+		Vec3 eyes = viewer.getEyePosition();
+		Vec3 to = head.subtract(eyes);
+		if (to.lengthSqr() > 1.0E-6 && viewer.getLookAngle().dot(to.normalize()) < -0.17) { // behind the creature (cos 100 degrees)
+			return false;
+		}
+		return clear(level, viewer, eyes, head) || clear(level, viewer, eyes, chest);
+	}
+
+	private static boolean clear(ServerLevel level, LivingEntity viewer, Vec3 from, Vec3 to) {
+		return level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.COLLIDER,
+				net.minecraft.world.level.ClipContext.Fluid.NONE, viewer)).getType() == net.minecraft.world.phys.HitResult.Type.MISS;
 	}
 
 	private static boolean boss(LivingEntity e) {

@@ -827,7 +827,7 @@
   "monk.config.gameplay.resilience_knockback": "Resistência: contra empurrões",
   "monk.config.gameplay.resilience_knockback.desc": "Resistência a empurrões somada no nível completo, sem armadura (0,3 = 30%).",
   "monk.config.blink.paralyze": "Paralisar perto da chegada",
-  "monk.config.blink.paralyze.desc": "Mobs e jogadores perto de onde você chega ficam paralisados por um momento, para não te baterem no instante em que você aparece atrás deles. Um mob paralisado nem te vê.",
+  "monk.config.blink.paralyze.desc": "Mobs e jogadores perto de onde chegas que não te veem ficam paralisados por um momento, para não te baterem no instante em que apareces atrás deles. Um mob paralisado nem te vê.",
   "monk.config.blink.paralyze_seconds": "Paralisia: segundos",
   "monk.config.blink.paralyze_seconds.desc": "Por quanto tempo ficam paralisados (2 por padrão).",
   "monk.config.blink.paralyze_max_seconds": "Paralisia: segundos no nível máximo",
@@ -939,5 +939,7 @@
   "monk.config.gameplay.evasive_deep_max": "AFK muito longo: distância máxima",
   "monk.config.gameplay.evasive_deep_max.desc": "A fuga nunca passa disto (blocos). Predefinição 100.",
   "monk.config.blink.shift_down": "Shift ao apontar: desce / dois toques cancelam",
-  "monk.config.blink.shift_down.desc": "Shift premido DEPOIS da tecla do blink: MANTÉM e o blink vai para o espaço livre logo abaixo de ti (por exemplo, do telhado de uma casa de volta para dentro, atravessando o teto). Dois toques rápidos no shift cancelam o blink. Desligado, é como antes: um toque no shift cancela o blink e nada desce. (Shift premido ANTES da tecla do blink continua a cancelar, e Shift + tecla do blink continua a abrir o menu do portal.) Predefinição ligado."
+  "monk.config.blink.shift_down.desc": "Shift premido DEPOIS da tecla do blink: MANTÉM e o blink vai para o espaço livre logo abaixo de ti (por exemplo, do telhado de uma casa de volta para dentro, atravessando o teto). Dois toques rápidos no shift cancelam o blink. Desligado, é como antes: um toque no shift cancela o blink e nada desce. (Shift premido ANTES da tecla do blink continua a cancelar, e Shift + tecla do blink continua a abrir o menu do portal.) Predefinição ligado.",
+  "monk.config.blink.paralyze_unseen": "Paralisia: só quem não te vê",
+  "monk.config.blink.paralyze_unseen.desc": "Só mobs e jogadores que não te veem onde chegas ficam paralisados: os que estão de costas ou com um bloco no caminho. Os que estão a olhar para ti não. Desligado = todos perto da chegada ficam paralisados."
 }
