@@ -12,7 +12,7 @@ import dev.monkmod.level.AbilitySet;
 /**
  * Monk swimming (water breathing abilities): faster swimming and "never sink".
  * Never sink is switched ON by double-tapping jump (one tap is enough for a monk with the fly ability, whose double tap starts flying;
- * that monk also gets it automatically on entering the water). One tap of sneak switches it OFF (you sink while it is off) and only jump
+ * that monk also gets it automatically on entering the water). A double tap of sneak (shift) switches it OFF (you sink while it is off) and only jump
  * switches it on again. It also goes off when half of the body is out of the water. Pure movement, no potion effect.
  */
 final class SwimClient {
@@ -27,6 +27,7 @@ final class SwimClient {
 	private static boolean sneakWasDown;
 	private static long ticks;
 	private static long lastJumpPress = -1000;
+	private static long lastSneakPress = -1000;
 
 	private SwimClient() {
 	}
@@ -127,8 +128,13 @@ final class SwimClient {
 				anchorY = Double.NaN;
 			} else {
 				if (sneakPressed) {
-					setHolding(false); // one tap of sneak: you sink again
-					autoBlocked = true;
+					if (ticks - lastSneakPress <= DOUBLE_TAP_TICKS) { // two taps of sneak, like the two of jump that switch it on: you sink again
+						lastSneakPress = -1000;
+						setHolding(false);
+						autoBlocked = true;
+					} else {
+						lastSneakPress = ticks;
+					}
 				}
 				if (jumpPressed) {
 					if (flyMonk) {
