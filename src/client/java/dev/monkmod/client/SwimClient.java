@@ -12,7 +12,7 @@ import dev.monkmod.level.AbilitySet;
 /**
  * Monk swimming (water breathing abilities): faster swimming and "never sink".
  * Never sink is switched ON by double-tapping jump (one tap is enough for a monk with the fly ability, whose double tap starts flying;
- * that monk also gets it automatically on entering the water). A double tap of sneak (shift) switches it OFF (you sink while it is off) and only jump
+ * that monk also gets it automatically on entering the water). Holding sneak (shift) sinks you while it is held (it holds the new depth when you let go); a double tap of sneak switches it OFF (you sink while it is off) and only jump
  * switches it on again. It also goes off when half of the body is out of the water. Pure movement, no potion effect.
  */
 final class SwimClient {
@@ -157,6 +157,12 @@ final class SwimClient {
 				if (sneak && !jump && !player.onGround() && water.sinkSpeed > 0) {
 					motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
 				}
+			} else if (sneak && !jump && !player.onGround()) {
+				// shift held: you sink for as long as it is held (the ability stays on); on release the new depth is the one that is held
+				if (water.sinkSpeed > 0) {
+					motion = new Vec3(motion.x, Math.max(-0.6, motion.y - water.sinkSpeed), motion.z);
+				}
+				anchorY = player.getY();
 			} else if (jump || player.onGround() || (player.isSwimming() && moveKeys)) {
 				// moving on purpose: follow. A swimmer who lets go of the movement keys keeps the depth (the swimming pose used to hold
 				// on for a while and let you sink slowly, which looked like "never sink" had switched off)
