@@ -77,6 +77,8 @@ public final class MonkModClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(StatePayload.TYPE, (payload, context) -> ClientMonkState.apply(payload));
 		ClientPlayNetworking.registerGlobalReceiver(dev.monkmod.network.BlinkDonePayload.TYPE, (payload, context) -> BlinkClient.onDone(payload));
+		ClientPlayNetworking.registerGlobalReceiver(dev.monkmod.network.DodgePayload.TYPE, (payload, context) -> DodgeClient.receive(payload));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> DodgeClient.reset());
 		ClientPlayNetworking.registerGlobalReceiver(dev.monkmod.network.MeditationPayload.TYPE, (payload, context) -> MeditationClient.receive(payload));
 		ClientPlayNetworking.registerGlobalReceiver(ProgressPayload.TYPE, (payload, context) -> MonkHud.onProgress(payload.progress(), payload.max()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

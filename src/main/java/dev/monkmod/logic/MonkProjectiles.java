@@ -31,8 +31,19 @@ public final class MonkProjectiles {
 		return state != null && !state.dodgedProjectiles.isEmpty() && state.dodgedProjectiles.contains(projectile.getId());
 	}
 
-	/** True if the projectile must not hit this entity (it was caught or dodged). */
+	/** True if the projectile must not hit this entity (it was caught, sent back or dodged). */
 	public static boolean intercept(Projectile projectile, Entity target) {
+		if (catchOrReturn(projectile, target)) {
+			return true;
+		}
+		if (!(target instanceof ServerPlayer player) || player.isSpectator() || !player.isAlive() || projectile.isRemoved()) {
+			return false;
+		}
+		MonkPlayerState state = MonkPlayers.getIfPresent(player);
+		return state != null && EvasiveBlink.dodgeProjectile(player, state, projectile); // the reflex: it flies past instead of bouncing off
+	}
+
+	private static boolean catchOrReturn(Projectile projectile, Entity target) {
 		if (!(target instanceof ServerPlayer player) || player.isSpectator() || !player.isAlive() || projectile.isRemoved()) {
 			return false;
 		}

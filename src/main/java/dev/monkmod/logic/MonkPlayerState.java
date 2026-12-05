@@ -45,6 +45,8 @@ public final class MonkPlayerState {
 	public int timeStopReadyAt;
 	/** Ids of projectiles this player is dodging right now (they pass through for a few ticks). */
 	public final java.util.Set<Integer> dodgedProjectiles = new java.util.HashSet<>();
+	/** Projectiles the reflex already rolled its chance for (once per projectile: the hit that follows a failed roll must not roll again). */
+	public final java.util.Set<Integer> reflexTried = new java.util.HashSet<>();
 
 	// Requirement scratch space (only the requirement of the next level uses it).
 	public boolean tracking;

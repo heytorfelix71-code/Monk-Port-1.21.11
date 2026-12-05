@@ -40,5 +40,12 @@ public abstract class AvatarRendererMixin {
 		if (drop != 0.0) {
 			poseStack.translate(0.0, -drop, 0.0);
 		}
+		float dodge = dev.monkmod.client.DodgeClient.amount(state.id, state.ageInTicks);
+		if (dodge > 0F) {
+			// dodging a projectile in place: the body slides a little to one side (still on the same block) and leans that way
+			float side = dev.monkmod.client.DodgeClient.side(state.id);
+			poseStack.translate(side * 0.32 * dodge, 0.0, 0.0);
+			poseStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-side * 9F * dodge));
+		}
 	}
 }

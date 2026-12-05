@@ -318,6 +318,7 @@ public final class CombatAbilities {
 			player.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.counter.returned", projectile.getType().getDescription()), true);
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,
 					net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.4F);
+			player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); // the arm bats it back (the main hand: right or left, as the player set)
 			return true;
 		}
 
@@ -329,6 +330,7 @@ public final class CombatAbilities {
 					|| (emptyHand && !state.unarmed()) || player.getRandom().nextFloat() >= chance) {
 				return false;
 			}
+			player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true); // the counter is a real punch: the main hand swings, like a click
 			boolean moved = dev.monkmod.logic.CounterStrike.counter(player, state, attacker, dev.monkmod.logic.CounterStrike.baseDamage(player, damage));
 			return parry || moved; // a monk that blinked away is not there to be hit
 		}

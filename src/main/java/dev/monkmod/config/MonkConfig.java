@@ -284,7 +284,7 @@ public final class MonkConfig {
 		public int evasiveCombatMinDistance = 3;
 		public int evasiveCombatMaxDistance = 5;
 		/** Projectiles (shulker bullets, fireballs, arrows...): just a sidestep. Chance of dodging in place (no teleport at all), else it moves this many blocks. */
-		public float evasiveProjectileStayChance = 0.6F;
+		public float evasiveProjectileStayChance = 0.45F;
 		public int evasiveProjectileMinDistance = 1;
 		public int evasiveProjectileMaxDistance = 2;
 		/** A mob's hit lands with no counter and no blink: the monk hides at the nearest spot (up to this many blocks) that the mobs around can neither see nor reach. */
@@ -562,6 +562,13 @@ public final class MonkConfig {
 				vision.range = 20;
 			}
 			configVersion = 9;
+		}
+		if (configVersion < 10) {
+			// 2.64.0: a little less dodging a projectile in place (45%, it was 60%); a chance the player set is kept
+			if (gameplay.evasiveProjectileStayChance == 0.6F) {
+				gameplay.evasiveProjectileStayChance = 0.45F;
+			}
+			configVersion = 10;
 		}
 		if (mining.blockSpeeds == null) mining.blockSpeeds = new ArrayList<>();
 		mining.speedMultiplier = Math.max(0F, Math.min(100_000F, mining.speedMultiplier));

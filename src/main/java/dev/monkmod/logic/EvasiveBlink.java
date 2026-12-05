@@ -111,6 +111,50 @@ public final class EvasiveBlink {
 		return true;
 	}
 
+	/**
+	 * The reflex against a projectile, decided at the very moment it would hit (not after, when the hit already happened): when the monk dodges,
+	 * the projectile flies on through where the monk was (it ignores the monk from then on) instead of bouncing off and dropping to the ground.
+	 * Rolled once per projectile. True = it must not hit.
+	 */
+	public static boolean dodgeProjectile(ServerPlayer player, MonkPlayerState state, net.minecraft.world.entity.projectile.Projectile projectile) {
+		int id = projectile.getId();
+		if (state.dodgedProjectiles.contains(id)) {
+			return true;
+		}
+		if (state.reflexTried.contains(id) || projectile.getOwner() == player || state.blinkInvulnerableUntil > player.level().getGameTime()) {
+			return false;
+		}
+		if (state.reflexTried.size() > 64) {
+			state.reflexTried.clear();
+		}
+		state.reflexTried.add(id);
+		net.minecraft.world.entity.Entity owner = projectile.getOwner();
+		DamageSource source = projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
+				? player.damageSources().arrow(arrow, owner)
+				: player.damageSources().mobProjectile(projectile, owner instanceof net.minecraft.world.entity.LivingEntity le ? le : null);
+		if (!tryDodge(player, dev.monkmod.data.MonkAttachments.data(player), state, source)) {
+			return false;
+		}
+		if (state.dodgedProjectiles.size() > 64) {
+			state.dodgedProjectiles.clear();
+		}
+		state.dodgedProjectiles.add(id);
+		return true;
+	}
+
+	/** Tells everyone who sees the monk (and the monk) to play the dodge in place: a quick lean to one side, legs apart, arms out. */
+	private static void dodgeAnimation(ServerPlayer player) {
+		dev.monkmod.network.DodgePayload pk = new dev.monkmod.network.DodgePayload(player.getId(), player.getRandom().nextBoolean());
+		if (ServerPlayNetworking.canSend(player, dev.monkmod.network.DodgePayload.TYPE)) {
+			ServerPlayNetworking.send(player, pk);
+		}
+		for (ServerPlayer other : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
+			if (other != player && ServerPlayNetworking.canSend(other, dev.monkmod.network.DodgePayload.TYPE)) {
+				ServerPlayNetworking.send(other, pk);
+			}
+		}
+	}
+
 	/** Very strong things (a warden, the dragon, a wither: 100+ health) are fled from, and so is everything once the player is really AFK: the monk never hops next to them. */
 	public static boolean fleeing(ServerPlayer player, net.minecraft.world.entity.Entity attacker, MonkConfig.Gameplay g) {
 		if (attacker instanceof net.minecraft.world.entity.LivingEntity le && le.getMaxHealth() >= 100.0F) {
@@ -255,6 +299,7 @@ public final class EvasiveBlink {
 			jump(player, state, spot, false, false);
 		} else {
 			state.blinkInvulnerableUntil = Math.max(state.blinkInvulnerableUntil, now + 5);
+			dodgeAnimation(player); // dodged in place: the body leans out of the way
 		}
 		state.evasiveReadyAt = now + 2; // a volley (blaze, ghast) is dodged shot by shot
 		world.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, from.x, from.y + 1.0, from.z, 6, 0.25, 0.4, 0.25, 0.02);

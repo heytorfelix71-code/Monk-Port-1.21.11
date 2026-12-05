@@ -36,6 +36,8 @@ public abstract class ModelFeatureRendererMixin {
 			int mode = MeditationClient.poseMode(state.id); // also while getting up (without Emotecraft)
 			if (mode != 0 && !MeditationClient.emoteFor(state.id)) {
 				MeditationClient.pose(model, mode, state);
+			} else if (mode == 0) {
+				dev.monkmod.client.DodgeClient.pose(model, state.id, state.ageInTicks); // dodging a projectile in place
 			}
 		}
 	}
