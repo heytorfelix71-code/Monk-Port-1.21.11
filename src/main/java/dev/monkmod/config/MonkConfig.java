@@ -311,8 +311,8 @@ public final class MonkConfig {
 		public float counterCritChance = 0.15F;
 		public float counterCritMultiplier = 2.0F;
 		/** Counter attack: rare chain that strikes every hostile mob around (chance at the first level ... at the last), within this radius. */
-		public float counterAoeChance = 0.01F;
-		public float counterAoeChanceMax = 0.05F;
+		public float counterAoeChance = 0.03F;
+		public float counterAoeChanceMax = 0.10F;
 		public int counterAoeRadius = 10;
 		/** The eyes close (with a little animation) when the character goes into meditation and open when it ends. */
 		public boolean meditationCloseEyes = true;
@@ -540,6 +540,14 @@ public final class MonkConfig {
 			// 2.20.0: the rewind remembers 30 seconds (10 before) and takes things back much more completely
 			gameplay.rewindSeconds = 30;
 			configVersion = 7;
+		}
+		if (configVersion < 8) {
+			// 2.57.0: the counter against every mob around is a bit more likely (3% -> 10%); a value the player changed is kept
+			if (Math.abs(gameplay.counterAoeChance - 0.01F) < 1.0E-4F && Math.abs(gameplay.counterAoeChanceMax - 0.05F) < 1.0E-4F) {
+				gameplay.counterAoeChance = 0.03F;
+				gameplay.counterAoeChanceMax = 0.10F;
+			}
+			configVersion = 8;
 		}
 		if (mining.blockSpeeds == null) mining.blockSpeeds = new ArrayList<>();
 		mining.speedMultiplier = Math.max(0F, Math.min(100_000F, mining.speedMultiplier));
