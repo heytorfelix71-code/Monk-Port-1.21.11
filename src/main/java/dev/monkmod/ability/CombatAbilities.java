@@ -329,16 +329,8 @@ public final class CombatAbilities {
 					|| (emptyHand && !state.unarmed()) || player.getRandom().nextFloat() >= chance) {
 				return false;
 			}
-			net.minecraft.server.level.ServerLevel level = player.level();
-			float amount = (float) player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * damage;
-			if (amount > 0) {
-				attacker.hurtServer(level, player.damageSources().playerAttack(player), amount);
-				attacker.knockback(0.6, player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
-			}
-			level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, attacker.getX(), attacker.getY(0.5), attacker.getZ(), 10, 0.3, 0.3, 0.3, 0.2);
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_STRONG,
-					net.minecraft.sounds.SoundSource.PLAYERS, 1.0F, 1.2F);
-			return parry;
+			boolean moved = dev.monkmod.logic.CounterStrike.counter(player, state, attacker, dev.monkmod.logic.CounterStrike.baseDamage(player, damage));
+			return parry || moved; // a monk that blinked away is not there to be hit
 		}
 
 		@Override

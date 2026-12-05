@@ -45,15 +45,25 @@ public final class EvasiveBlink {
 		if (now < state.evasiveReadyAt) {
 			return false;
 		}
-		// only while meditating or idle for a long time (the set seconds) - a monk in the middle of a fight does not blink away by itself (unless the setting says so)
+		// calm for a minute (meditating / idle): the big blink away. Otherwise, in a fight (any damage but drowning): a short hop to 3-5 blocks from the mob that
+		// hit, with a chance that is tiny when the monk just got Blink and grows level by level (the setting)
+		boolean afk = MonkMeditation.afk(player);
 		boolean high = level >= g.evasiveHighLevel;
-		if (!MonkMeditation.afk(player) && !(high && g.evasiveHighAnytime)) {
+		net.minecraft.world.entity.Entity attacker = source.getEntity() != null ? source.getEntity() : source.getDirectEntity();
+		boolean fight = !afk;
+		if (fight && (!g.evasiveCombat || source.is(net.minecraft.world.damagesource.DamageTypes.DROWN) || attacker == player)) {
 			return false;
 		}
 		double chance;
 		double rMin;
 		double rMax;
-		if (high) {
+		if (fight) {
+			int top = Math.max(first + 1, MonkConfigManager.table().maxLevel());
+			double f = Mth.clamp((level - first) / (double) (top - first), 0.0, 1.0);
+			chance = g.evasiveCombatChance + (g.evasiveCombatChanceMax - g.evasiveCombatChance) * f * f; // slow at first, faster near the end
+			rMin = Math.min(g.evasiveCombatMinDistance, g.evasiveCombatMaxDistance);
+			rMax = Math.max(g.evasiveCombatMinDistance, g.evasiveCombatMaxDistance);
+		} else if (high) {
 			int top = Math.max(g.evasiveHighLevel + 1, MonkConfigManager.table().maxLevel());
 			double f = Mth.clamp((level - g.evasiveHighLevel) / (double) Math.max(1, top - g.evasiveHighLevel), 0.0, 1.0);
 			chance = g.evasiveHighChance + (g.evasiveHighChanceMax - g.evasiveHighChance) * f;
@@ -74,38 +84,42 @@ public final class EvasiveBlink {
 		if (source.getEntity() != null) {
 			threat = source.getEntity().position();
 		}
-		Vec3 spot = null;
-		net.minecraft.world.entity.Entity attacker = source.getEntity();
-		if (!MonkMeditation.afk(player) && attacker instanceof net.minecraft.world.entity.LivingEntity mob && mob != player) {
-			// in a fight: behind the mob that hit, or 5 to 10 blocks from it (the setting), never just anywhere
-			spot = player.getRandom().nextDouble() < g.evasiveBehindChance ? behind(level2, mob) : null;
-			if (spot == null) {
-				spot = findSafeSpot(level2, player, null, Math.min(g.evasiveMobMinDistance, g.evasiveMobMaxDistance), Math.max(g.evasiveMobMinDistance, g.evasiveMobMaxDistance), mob.position());
-			}
-		}
-		if (spot == null) {
+		Vec3 spot;
+		if (fight) {
+			// around the mob that hit (or around the monk when nothing did: explosions, potions, fire...), away from the danger
+			spot = findSafeSpot(level2, player, attacker == null ? threat : null, rMin, rMax, attacker != null ? attacker.position() : player.position());
+		} else {
 			spot = findSafeSpot(level2, player, threat, rMin, rMax, player.position());
 		}
 		if (spot == null) {
 			return false;
 		}
 		Vec3 from = player.position();
+		jump(player, state, spot, true, true);
+		state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
+		dev.monkmod.MonkMod.LOGGER.info("[blink] {} dodged {} ({}, level {}, {}% chance) {} blocks away", player.getName().getString(), source.getMsgId(), fight ? "fight" : "calm",
+				level, Math.round(chance * 100), Math.round(from.distanceTo(spot)));
+		return true;
+	}
+
+	/** Teleports the monk like a blink: a meditation goes on where it lands, no fall damage, a moment of invulnerability. */
+	static void jump(ServerPlayer player, MonkPlayerState state, Vec3 spot, boolean stun, boolean fx) {
+		long now = player.level().getGameTime();
+		Vec3 from = player.position();
 		if (player.isPassenger()) {
 			player.stopRiding();
 		}
 		player.teleportTo(spot.x, spot.y, spot.z);
-		MonkMeditation.relocated(player, spot); // a meditating monk keeps meditating where it lands
+		MonkMeditation.relocated(player, spot);
 		player.resetFallDistance();
 		player.clearFire();
 		state.blinkInvulnerableUntil = Math.max(state.blinkInvulnerableUntil, now + 10);
-		state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
-		MonkParalysis.around(player, spot);
-		if (ServerPlayNetworking.canSend(player, BlinkDonePayload.TYPE)) {
+		if (stun) {
+			MonkParalysis.around(player, spot);
+		}
+		if (fx && ServerPlayNetworking.canSend(player, BlinkDonePayload.TYPE)) {
 			ServerPlayNetworking.send(player, new BlinkDonePayload(from.x, from.y, from.z, spot.x, spot.y, spot.z));
 		}
-		dev.monkmod.MonkMod.LOGGER.info("[blink] {} dodged {} (level {}, {}% chance) {} blocks away", player.getName().getString(), source.getMsgId(), level,
-				Math.round(chance * 100), Math.round(from.distanceTo(spot)));
-		return true;
 	}
 
 	private static int firstBlinkLevel() {
@@ -122,7 +136,7 @@ public final class EvasiveBlink {
 	 * A safe place to land between rMin and rMax blocks away: firm ground (or the top of a tree), room to stand, no water or lava on it, no lava or fire within 2
 	 * blocks, no hurting block under the feet. The spots that are on the side away from what hurts are preferred, then the nearest.
 	 */
-	private static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax, Vec3 origin) {
+	static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax, Vec3 origin) {
 		RandomSource r = player.getRandom();
 		double away = threat == null ? Double.NaN : Math.atan2(origin.z - threat.z, origin.x - threat.x);
 		Vec3 best = null;
@@ -154,7 +168,7 @@ public final class EvasiveBlink {
 	}
 
 	/** A safe spot just behind the mob (about 2 blocks, on the side opposite to where it looks), or null if there is none. */
-	private static Vec3 behind(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
+	static Vec3 behind(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
 		Vec3 look = mob.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0.0, look.z);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();

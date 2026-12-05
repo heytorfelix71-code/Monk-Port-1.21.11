@@ -246,6 +246,9 @@ public final class MonkEvents {
 		if (counter != null && counter.tryCounter(player, state, source)) {
 			return false;
 		}
+		if (amount > 0) {
+			MonkMeditation.interrupt(player); // the hit lands: the meditation (and the long calm) ends
+		}
 		return true;
 	}
 

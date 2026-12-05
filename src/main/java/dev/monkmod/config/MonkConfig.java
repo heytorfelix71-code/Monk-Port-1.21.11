@@ -264,10 +264,15 @@ public final class MonkConfig {
 		public int meditationSitSeconds = 3;
 		/** Reflex blink: hurt while meditating / idle (from the level that gives Blink) or at the top levels (any time), the monk may blink away to a safe spot. */
 		public boolean evasiveBlink = true;
-		/** The reflex only works while meditating or standing idle for this many seconds (not in the middle of a fight). */
-		public int evasiveIdleSeconds = 10;
-		/** At the top levels also at any time (not only meditating / idle). Off: too strong. */
-		public boolean evasiveHighAnytime = false;
+		/** The big reflex blink (meditating / idle) only works after the monk has been calm (still or meditating) this many seconds without a break. */
+		public int evasiveRestSeconds = 60;
+		/** In a fight the reflex works at any time (any damage but drowning): the chance is tiny when the monk just got Blink and grows to the maximum at the last level. */
+		public boolean evasiveCombat = true;
+		public float evasiveCombatChance = 0.03F;
+		public float evasiveCombatChanceMax = 0.90F;
+		/** Blocks from the mob (or from where the monk was hurt) where it lands. */
+		public int evasiveCombatMinDistance = 3;
+		public int evasiveCombatMaxDistance = 5;
 		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
 		public float evasiveLowChance = 0.25F;
 		public float evasiveLowChanceMax = 0.60F;
@@ -282,10 +287,16 @@ public final class MonkConfig {
 		public int evasiveHighMaxRadius = 20;
 		/** Seconds before it can trigger again. */
 		public float evasiveCooldownSeconds = 1.0F;
-		/** In a fight (reflex at the top levels while not meditating): chance to land BEHIND the attacking mob (otherwise 5 to 10 blocks away from it). */
-		public float evasiveBehindChance = 0.5F;
-		public int evasiveMobMinDistance = 5;
-		public int evasiveMobMaxDistance = 10;
+		/** Counter attack: blink next to / behind the mob that hit (it counters even when there is no room to blink). */
+		public boolean counterTeleport = true;
+		public float counterBehindChance = 0.5F;
+		/** Counter attack: chance of a critical and how much more it hits. */
+		public float counterCritChance = 0.15F;
+		public float counterCritMultiplier = 2.0F;
+		/** Counter attack: rare chain that strikes every hostile mob around (chance at the first level ... at the last), within this radius. */
+		public float counterAoeChance = 0.01F;
+		public float counterAoeChanceMax = 0.05F;
+		public int counterAoeRadius = 10;
 		/** The eyes close (with a little animation) when the character goes into meditation and open when it ends. */
 		public boolean meditationCloseEyes = true;
 		/** Sitting in meditation: how high (blocks) the monk hovers over the ground at the top level (it grows with the level from 0). */
@@ -383,10 +394,17 @@ public final class MonkConfig {
 		gameplay.evasiveLowChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveLowChanceMax));
 		gameplay.evasiveHighChance = Math.max(0F, Math.min(1F, gameplay.evasiveHighChance));
 		gameplay.evasiveHighChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveHighChanceMax));
-		gameplay.evasiveIdleSeconds = Math.max(1, Math.min(600, gameplay.evasiveIdleSeconds));
-		gameplay.evasiveBehindChance = Math.max(0F, Math.min(1F, gameplay.evasiveBehindChance));
-		gameplay.evasiveMobMinDistance = Math.max(2, Math.min(40, gameplay.evasiveMobMinDistance));
-		gameplay.evasiveMobMaxDistance = Math.max(gameplay.evasiveMobMinDistance, Math.min(60, gameplay.evasiveMobMaxDistance));
+		gameplay.evasiveRestSeconds = Math.max(1, Math.min(1800, gameplay.evasiveRestSeconds));
+		gameplay.evasiveCombatChance = Math.max(0F, Math.min(1F, gameplay.evasiveCombatChance));
+		gameplay.evasiveCombatChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveCombatChanceMax));
+		gameplay.evasiveCombatMinDistance = Math.max(1, Math.min(40, gameplay.evasiveCombatMinDistance));
+		gameplay.evasiveCombatMaxDistance = Math.max(gameplay.evasiveCombatMinDistance, Math.min(60, gameplay.evasiveCombatMaxDistance));
+		gameplay.counterBehindChance = Math.max(0F, Math.min(1F, gameplay.counterBehindChance));
+		gameplay.counterCritChance = Math.max(0F, Math.min(1F, gameplay.counterCritChance));
+		gameplay.counterCritMultiplier = Math.max(1F, Math.min(20F, gameplay.counterCritMultiplier));
+		gameplay.counterAoeChance = Math.max(0F, Math.min(1F, gameplay.counterAoeChance));
+		gameplay.counterAoeChanceMax = Math.max(0F, Math.min(1F, gameplay.counterAoeChanceMax));
+		gameplay.counterAoeRadius = Math.max(3, Math.min(32, gameplay.counterAoeRadius));
 		gameplay.evasiveLowRadius = Math.max(5, Math.min(40, gameplay.evasiveLowRadius));
 		gameplay.evasiveHighLevel = Math.max(1, Math.min(1000, gameplay.evasiveHighLevel));
 		gameplay.evasiveHighMinRadius = Math.max(5, Math.min(60, gameplay.evasiveHighMinRadius));

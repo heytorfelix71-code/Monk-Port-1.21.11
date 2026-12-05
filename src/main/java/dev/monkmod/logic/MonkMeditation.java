@@ -47,6 +47,8 @@ public final class MonkMeditation {
 		int grace;
 		/** Ticks left of the quicker descent after floating. */
 		int descend;
+		/** Ticks of CONTINUOUS calm: standing still or meditating (it does NOT restart when the meditation begins). A key, a jump or a hit resets it. */
+		int calm;
 	}
 
 	private static final Map<UUID, State> STATES = new HashMap<>();
@@ -96,6 +98,7 @@ public final class MonkMeditation {
 			end(p, s);
 			s.idle = 0;
 			s.stillSneak = 0;
+			s.calm = 0;
 			announce(p, s, 0);
 			return;
 		}
@@ -168,13 +171,14 @@ public final class MonkMeditation {
 				p.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.meditation.sit"), true);
 			}
 		}
+		s.calm = s.sitting || s.floating || (!keys && p.onGround()) ? s.calm + 1 : 0;
 		announce(p, s, s.floating ? 2 : s.sitting && g.meditationPose ? 1 : 0);
 	}
 
-	/** Meditating (sitting or floating) or standing idle for a long time (the set seconds, 10 by default): "AFK". */
+	/** "AFK": calm (still or meditating) for the set time without a break (1 minute by default). Meditating for less than that is not enough. */
 	public static boolean afk(ServerPlayer p) {
 		State s = STATES.get(p.getUUID());
-		return s != null && (s.sitting || s.floating || s.idle >= 20 * Math.max(1, MonkConfigManager.config().gameplay.evasiveIdleSeconds));
+		return s != null && s.calm >= 20 * Math.max(1, MonkConfigManager.config().gameplay.evasiveRestSeconds);
 	}
 
 	/** The monk was teleported (the reflex blink): the meditation CONTINUES where it landed (a floating monk floats from the new ground). */
@@ -198,6 +202,7 @@ public final class MonkMeditation {
 		}
 		if (s != null) {
 			s.idle = 0;
+			s.calm = 0;
 		}
 	}
 
