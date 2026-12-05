@@ -909,5 +909,12 @@
   "monk.config.gameplay.counter_aoe_chance_max.desc": "Chance no último nível (padrão 5%; pode ir até 100%).",
   "monk.config.gameplay.counter_aoe_radius": "Contra-ataque em cadeia: raio",
   "monk.config.gameplay.counter_aoe_radius.desc": "Raio (blocos) em que os mobs hostis são atingidos (padrão 10). No máximo 12 mobs por vez.",
-  "monk.counter.chain": "Contra-ataque em cadeia! (%s)"
+  "monk.counter.chain": "Contra-ataque em cadeia! (%s)",
+  "monk.config.label.ref_proj": "Projéteis (shulker, bola de fogo, flecha...)",
+  "monk.config.gameplay.evasive_proj_stay": "Projéteis: chance de só desviar, sem teleportar",
+  "monk.config.gameplay.evasive_proj_stay.desc": "Contra projéteis o monge só desvia: com essa chance ele não sai do lugar (padrão 60%); no resto das vezes dá só 1 a 2 passos.",
+  "monk.config.gameplay.evasive_proj_min": "Projéteis: distância mínima",
+  "monk.config.gameplay.evasive_proj_min.desc": "Menor passo (blocos) ao desviar de um projétil, quando ele sai do lugar. Padrão 1.",
+  "monk.config.gameplay.evasive_proj_max": "Projéteis: distância máxima",
+  "monk.config.gameplay.evasive_proj_max.desc": "Maior passo (blocos) ao desviar de um projétil. Padrão 2."
 }

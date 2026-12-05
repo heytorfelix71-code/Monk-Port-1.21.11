@@ -79,6 +79,10 @@ public final class EvasiveBlink {
 		if (player.getRandom().nextDouble() >= chance) {
 			return false;
 		}
+		// a projectile (shulker bullet, fireball, arrow...): only a sidestep, often not even a step (exploring would be a nuisance otherwise)
+		if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile || source.is(DamageTypeTags.IS_PROJECTILE)) {
+			return sidestep(player, state, source, g, now, chance, level);
+		}
 		ServerLevel level2 = (ServerLevel) player.level();
 		Vec3 threat = source.getSourcePosition();
 		if (source.getEntity() != null) {
@@ -99,6 +103,29 @@ public final class EvasiveBlink {
 		state.evasiveReadyAt = now + Math.max(0, Math.round(20.0F * g.evasiveCooldownSeconds));
 		dev.monkmod.MonkMod.LOGGER.info("[blink] {} dodged {} ({}, level {}, {}% chance) {} blocks away", player.getName().getString(), source.getMsgId(), fight ? "fight" : "calm",
 				level, Math.round(chance * 100), Math.round(from.distanceTo(spot)));
+		return true;
+	}
+
+	/** Against a projectile: the hit does not land, and the monk either stays where it is (the setting's chance) or steps 1 to 2 blocks away from it. */
+	private static boolean sidestep(ServerPlayer player, MonkPlayerState state, DamageSource source, MonkConfig.Gameplay g, long now, double chance, int level) {
+		ServerLevel world = (ServerLevel) player.level();
+		Vec3 from = player.position();
+		Vec3 spot = null;
+		if (player.getRandom().nextDouble() >= g.evasiveProjectileStayChance) {
+			Vec3 threat = source.getDirectEntity() != null ? source.getDirectEntity().position() : source.getSourcePosition();
+			spot = findSafeSpot(world, player, threat, Math.min(g.evasiveProjectileMinDistance, g.evasiveProjectileMaxDistance),
+					Math.max(g.evasiveProjectileMinDistance, g.evasiveProjectileMaxDistance), from);
+		}
+		if (spot != null) {
+			jump(player, state, spot, false, false);
+		} else {
+			state.blinkInvulnerableUntil = Math.max(state.blinkInvulnerableUntil, now + 5);
+		}
+		state.evasiveReadyAt = now + 2; // a volley (blaze, ghast) is dodged shot by shot
+		world.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, from.x, from.y + 1.0, from.z, 6, 0.25, 0.4, 0.25, 0.02);
+		world.playSound(null, from.x, from.y, from.z, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, net.minecraft.sounds.SoundSource.PLAYERS, 0.4F, 1.7F);
+		dev.monkmod.MonkMod.LOGGER.info("[blink] {} sidestepped {} (level {}, {}% chance) {} blocks", player.getName().getString(), source.getMsgId(), level,
+				Math.round(chance * 100), spot == null ? 0 : Math.round(from.distanceTo(spot)));
 		return true;
 	}
 

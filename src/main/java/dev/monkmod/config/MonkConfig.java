@@ -273,6 +273,10 @@ public final class MonkConfig {
 		/** Blocks from the mob (or from where the monk was hurt) where it lands. */
 		public int evasiveCombatMinDistance = 3;
 		public int evasiveCombatMaxDistance = 5;
+		/** Projectiles (shulker bullets, fireballs, arrows...): just a sidestep. Chance of dodging in place (no teleport at all), else it moves this many blocks. */
+		public float evasiveProjectileStayChance = 0.6F;
+		public int evasiveProjectileMinDistance = 1;
+		public int evasiveProjectileMaxDistance = 2;
 		/** Chance while meditating/idle: at the level that gives Blink ... and just below the top levels. */
 		public float evasiveLowChance = 0.25F;
 		public float evasiveLowChanceMax = 0.60F;
@@ -399,6 +403,9 @@ public final class MonkConfig {
 		gameplay.evasiveCombatChanceMax = Math.max(0F, Math.min(1F, gameplay.evasiveCombatChanceMax));
 		gameplay.evasiveCombatMinDistance = Math.max(1, Math.min(40, gameplay.evasiveCombatMinDistance));
 		gameplay.evasiveCombatMaxDistance = Math.max(gameplay.evasiveCombatMinDistance, Math.min(60, gameplay.evasiveCombatMaxDistance));
+		gameplay.evasiveProjectileStayChance = Math.max(0F, Math.min(1F, gameplay.evasiveProjectileStayChance));
+		gameplay.evasiveProjectileMinDistance = Math.max(1, Math.min(10, gameplay.evasiveProjectileMinDistance));
+		gameplay.evasiveProjectileMaxDistance = Math.max(gameplay.evasiveProjectileMinDistance, Math.min(20, gameplay.evasiveProjectileMaxDistance));
 		gameplay.counterBehindChance = Math.max(0F, Math.min(1F, gameplay.counterBehindChance));
 		gameplay.counterCritChance = Math.max(0F, Math.min(1F, gameplay.counterCritChance));
 		gameplay.counterCritMultiplier = Math.max(1F, Math.min(20F, gameplay.counterCritMultiplier));

@@ -909,5 +909,12 @@
   "monk.config.gameplay.counter_aoe_chance_max.desc": "Chance at the last level (default 5%; up to 100%).",
   "monk.config.gameplay.counter_aoe_radius": "Counter chain: radius",
   "monk.config.gameplay.counter_aoe_radius.desc": "Radius (blocks) where hostile mobs are struck (default 10). At most 12 mobs at once.",
-  "monk.counter.chain": "Counter chain! (%s)"
+  "monk.counter.chain": "Counter chain! (%s)",
+  "monk.config.label.ref_proj": "Projectiles (shulker, fireball, arrow...)",
+  "monk.config.gameplay.evasive_proj_stay": "Projectiles: chance to just dodge, no teleport",
+  "monk.config.gameplay.evasive_proj_stay.desc": "Against projectiles the monk only sidesteps: with this chance it does not move at all (default 60%); otherwise it takes just 1 to 2 steps.",
+  "monk.config.gameplay.evasive_proj_min": "Projectiles: min distance",
+  "monk.config.gameplay.evasive_proj_min.desc": "Shortest step (blocks) when dodging a projectile and it does move. Default 1.",
+  "monk.config.gameplay.evasive_proj_max": "Projectiles: max distance",
+  "monk.config.gameplay.evasive_proj_max.desc": "Longest step (blocks) when dodging a projectile. Default 2."
 }

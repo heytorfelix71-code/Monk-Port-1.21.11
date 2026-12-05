@@ -369,6 +369,10 @@ public final class MonkConfigScreen {
 				.option(floatSlider("gameplay.evasive_combat_chance_max", gd.evasiveCombatChanceMax, 0F, 1F, 0.01F, () -> g.evasiveCombatChanceMax, v -> g.evasiveCombatChanceMax = v))
 				.option(intSlider("gameplay.evasive_combat_min", gd.evasiveCombatMinDistance, 1, 40, 1, () -> g.evasiveCombatMinDistance, v -> g.evasiveCombatMinDistance = v))
 				.option(intSlider("gameplay.evasive_combat_max", gd.evasiveCombatMaxDistance, 1, 60, 1, () -> g.evasiveCombatMaxDistance, v -> g.evasiveCombatMaxDistance = v))
+				.option(LabelOption.create(t("label.ref_proj").withStyle(ChatFormatting.GOLD)))
+				.option(floatSlider("gameplay.evasive_proj_stay", gd.evasiveProjectileStayChance, 0F, 1F, 0.05F, () -> g.evasiveProjectileStayChance, v -> g.evasiveProjectileStayChance = v))
+				.option(intSlider("gameplay.evasive_proj_min", gd.evasiveProjectileMinDistance, 1, 10, 1, () -> g.evasiveProjectileMinDistance, v -> g.evasiveProjectileMinDistance = v))
+				.option(intSlider("gameplay.evasive_proj_max", gd.evasiveProjectileMaxDistance, 1, 20, 1, () -> g.evasiveProjectileMaxDistance, v -> g.evasiveProjectileMaxDistance = v))
 				.option(LabelOption.create(t("label.ref_other").withStyle(ChatFormatting.GOLD)))
 				.option(floatSlider("gameplay.evasive_cooldown", gd.evasiveCooldownSeconds, 0F, 30F, 0.5F, () -> g.evasiveCooldownSeconds, v -> g.evasiveCooldownSeconds = v))
 				.build();
