@@ -191,8 +191,32 @@ public final class MeditationClient {
 
 	/** The sitting posture (the vanilla riding pose + the body lowered) is on for this player: meditating and not switched off in the settings. */
 	public static boolean sits(int entityId) {
+		return wantsPose(entityId) && blend(entityId) >= 0.98F;
+	}
+
+	/** The own pose is wanted for this player (meditating, no Emotecraft emote, not switched off in the settings). */
+	public static boolean wantsPose(int entityId) {
 		return dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation == dev.monkmod.config.MonkConfig.AnimationMode.OWN && mode(entityId) != 0
 				&& !emoteFor(entityId);
+	}
+
+	/** 0..1: how far into the meditation pose this player is (the way down and up are eased; the body drop is the clock). */
+	public static float blend(int entityId) {
+		float[] s = DROP.get(entityId);
+		return s == null || s[3] < 0.05F ? 0.0F : net.minecraft.util.Mth.clamp(s[0] / s[3], 0.0F, 1.0F);
+	}
+
+	/** The meditation mode (1 sit, 2 float) whose pose is on the model now: while meditating, and while getting up after it (without Emotecraft). */
+	public static int poseMode(int entityId) {
+		if (emoteFor(entityId) || dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation != dev.monkmod.config.MonkConfig.AnimationMode.OWN) {
+			return 0;
+		}
+		int m = mode(entityId);
+		if (m != 0) {
+			return m;
+		}
+		float[] s = DROP.get(entityId);
+		return s != null && blend(entityId) > 0.02F ? (int) s[4] : 0;
 	}
 
 	/**
@@ -212,11 +236,17 @@ public final class MeditationClient {
 	 * added to what the emote (and the animation mods) did to the head, after they have all finished.
 	 */
 	public static void look(PlayerModel model, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
-		float yaw = net.minecraft.util.Mth.clamp(state.yRot, -75.0F, 75.0F) * ((float) Math.PI / 180.0F);
-		float pitch = net.minecraft.util.Mth.clamp(state.xRot, -55.0F, 55.0F) * ((float) Math.PI / 180.0F);
 		float follow = MeditationEyes.headBlend(state.id); // moving the mouse: the head follows; still for a while: it looks down, concentrating
-		model.head.yRot += yaw * follow;
-		model.head.xRot += pitch * follow + 0.3F * (1.0F - follow);
+		model.head.yRot += lookYaw(state) * follow;
+		model.head.xRot += lookPitch(state) * follow + 0.3F * (1.0F - follow);
+	}
+
+	private static float lookYaw(net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+		return net.minecraft.util.Mth.clamp(state.yRot, -75.0F, 75.0F) * ((float) Math.PI / 180.0F);
+	}
+
+	private static float lookPitch(net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
+		return net.minecraft.util.Mth.clamp(state.xRot, -55.0F, 55.0F) * ((float) Math.PI / 180.0F);
 	}
 
 	/** The whole body goes down: sitting with the vanilla pose, or sitting while an emote plays (the emote itself hovers, as it does floating). */
@@ -224,7 +254,7 @@ public final class MeditationClient {
 		if (emoteFor(entityId)) {
 			return emoteMode == 1 || (emoteMode == 2 && emoteOwn); // the Monk's own emote sits at the entity's feet when sitting AND when floating, so the height setting is the real height
 		}
-		return sits(entityId);
+		return wantsPose(entityId);
 	}
 
 	private static final Map<Integer, float[]> DROP = new HashMap<>();
@@ -241,8 +271,12 @@ public final class MeditationClient {
 			if (!on) {
 				return 0.0;
 			}
-			s = new float[] {0.0F, age, 0.0F};
+			s = new float[] {0.0F, age, 0.0F, 0.0F, 1.0F};
 			DROP.put(entityId, s);
+		}
+		if (on) {
+			s[3] = (float) target;
+			s[4] = Math.max(1, mode(entityId));
 		}
 		float dt = Math.max(0.0F, Math.min(6.0F, age - s[1])) / 20.0F;
 		s[1] = age;
@@ -294,12 +328,12 @@ public final class MeditationClient {
 	 * Cross-legged (the thighs flat, the feet crossing in front), back straight, the forearms resting on the knees. The whole body is
 	 * lowered about 11 pixels so the legs lie on the ground; floating, it breathes up and down a little.
 	 */
-	public static void pose(PlayerModel m, int mode, float age) {
+	public static void pose(PlayerModel m, int mode, net.minecraft.client.renderer.entity.state.AvatarRenderState state) {
 		if (broken || dev.monkmod.config.MonkConfigManager.config().gameplay.meditationAnimation != dev.monkmod.config.MonkConfig.AnimationMode.OWN) {
 			return;
 		}
 		try {
-			apply(m, mode, age);
+			apply(m, state, blend(state.id));
 		} catch (RuntimeException e) {
 			// an animation mod that replaced the model parts in a way this does not expect: leave the pose to it (once, no crash)
 			broken = true;
@@ -309,45 +343,36 @@ public final class MeditationClient {
 
 	private static boolean broken;
 
-	private static void flat(net.minecraft.client.model.geom.ModelPart part, float x, float z) {
-		part.x = x;
-		part.z = z;
-		part.xScale = 1.0F;
-		part.yScale = 1.0F;
-		part.zScale = 1.0F;
+	private static float mix(float from, float to, float t) {
+		return from + (to - from) * t;
 	}
 
-	private static void apply(PlayerModel m, int mode, float age) {
-		// first undo what other animation mods may have done to these parts (offsets and scales), so the pose is the same with or without them
-		flat(m.head, 0.0F, 0.0F);
-		flat(m.body, 0.0F, 0.0F);
-		flat(m.rightArm, -5.0F, 0.0F);
-		flat(m.leftArm, 5.0F, 0.0F);
-		flat(m.rightLeg, -1.9F, 0.0F);
-		flat(m.leftLeg, 1.9F, 0.0F);
-		m.head.xRot = Math.max(-0.4F, Math.min(0.4F, m.head.xRot)); // the head still looks around (a little)
-		float lower = 0.0F; // the whole body goes down in AvatarRendererMixin
-		m.body.y = lower;
-		m.body.xRot = 0.0F;
-		m.body.yRot = 0.0F;
-		m.body.zRot = 0.0F;
-		m.head.y = lower;
-		m.rightArm.y = 2.0F + lower;
-		m.leftArm.y = 2.0F + lower;
-		m.rightLeg.y = 12.0F + lower;
-		m.leftLeg.y = 12.0F + lower;
-		m.rightLeg.xRot = -1.45F;
-		m.leftLeg.xRot = -1.45F;
-		m.rightLeg.yRot = -0.45F;
-		m.leftLeg.yRot = 0.45F;
-		m.rightLeg.zRot = 0.0F;
-		m.leftLeg.zRot = 0.0F;
-		m.rightArm.xRot = -0.95F;
-		m.leftArm.xRot = -0.95F;
-		m.rightArm.yRot = 0.0F;
-		m.leftArm.yRot = 0.0F;
-		m.rightArm.zRot = 0.05F;
-		m.leftArm.zRot = -0.05F;
+	/** One part: from what the game drew (standing, walking) to the pose, t = 0..1. Offsets are the pivots the Monk's own emote uses. */
+	private static void part(net.minecraft.client.model.geom.ModelPart p, float t, float x, float y, float z, float rx, float ry, float rz) {
+		p.x = mix(p.x, x, t);
+		p.y = mix(p.y, y, t);
+		p.z = mix(p.z, z, t);
+		p.xRot = mix(p.xRot, rx, t);
+		p.yRot = mix(p.yRot, ry, t);
+		p.zRot = mix(p.zRot, rz, t);
+		p.xScale = mix(p.xScale, 1.0F, t);
+		p.yScale = mix(p.yScale, 1.0F, t);
+		p.zScale = mix(p.zScale, 1.0F, t);
+	}
+
+	/**
+	 * The same pose as the Monk's Emotecraft emote (so it looks the same with or without Emotecraft): the legs crossed in front, the forearms on the knees, the
+	 * back straight with a slow breath. It is eased in when the meditation starts and out when it ends (t is the body drop's progress), with no Emotecraft.
+	 */
+	private static void apply(PlayerModel m, net.minecraft.client.renderer.entity.state.AvatarRenderState state, float t) {
+		float breath = 0.5F - 0.5F * (float) Math.cos(state.ageInTicks * (Math.PI * 2.0 / 90.0));
+		float lean = -0.03F * breath;
+		float follow = MeditationEyes.headBlend(state.id);
+		part(m.head, t, 0.0F, 0.0F, 0.0F, 0.18F + lean + lookPitch(state) * follow + 0.3F * (1.0F - follow), lookYaw(state) * follow, 0.0F);
+		part(m.body, t, 0.0F, 0.0F, 0.0F, lean, 0.0F, 0.0F);
+		part(m.rightArm, t, -5.0F, 2.0F, 0.0F, -0.95F, 0.0F, 0.05F);
+		part(m.leftArm, t, 5.0F, 2.0F, 0.0F, -0.95F, 0.0F, -0.05F);
+		part(m.rightLeg, t, -7.084F, 11.55F, -2.3457F, -1.6042F, -1.0303F, 0.1551F);
+		part(m.leftLeg, t, 7.7469F, 11.43F, -2.4257F, -1.6778F, 1.0060F, -0.1462F);
 	}
 }
-

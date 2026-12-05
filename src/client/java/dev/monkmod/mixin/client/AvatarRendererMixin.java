@@ -26,6 +26,8 @@ public abstract class AvatarRendererMixin {
 		if (MeditationClient.sits(entity.getId())) {
 			state.isPassenger = true;
 			state.isCrouching = false;
+		} else if (MeditationClient.wantsPose(entity.getId())) {
+			state.isCrouching = false; // easing into the pose: no sneaking pose under it
 		} else if (MeditationClient.suppressCrouch(entity.getId())) {
 			state.isCrouching = false; // an emote plays: the sneaking pose must not be added over it
 		}

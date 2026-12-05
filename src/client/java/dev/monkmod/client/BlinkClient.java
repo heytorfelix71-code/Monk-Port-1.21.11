@@ -359,7 +359,70 @@ final class BlinkClient {
 	private static BlockHitResult clipSeen(LocalPlayer player, ClientLevel level, double max, ClipContext.Fluid fluid) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 to = eye.add(CrosshairAim.look(player, 1.0F).scale(Math.min(max, seen())));
-		return level.clip(new ClipContext(eye, to, ClipContext.Block.COLLIDER, fluid, player));
+		return clipThrough(player, level, eye, to, fluid);
+	}
+
+	/**
+	 * The aim raycast that goes THROUGH thin barriers (Blink > "pass through barriers"): iron bars, glass, doors, open trapdoors, and closed trapdoors and
+	 * beds when there is a hole of 2 blocks under (or over) them with something to stand on within about 3 blocks. What is found beyond is the target.
+	 */
+	private static BlockHitResult clipThrough(LocalPlayer player, ClientLevel level, Vec3 from, Vec3 to, ClipContext.Fluid fluid) {
+		BlockHitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, fluid, player));
+		Vec3 span = to.subtract(from);
+		if (!MonkConfigManager.config().blink.passThroughBarriers || span.lengthSqr() < 1.0E-8) {
+			return hit;
+		}
+		Vec3 unit = span.normalize();
+		for (int i = 0; i < 8 && hit.getType() == HitResult.Type.BLOCK; i++) {
+			BlockPos pos = hit.getBlockPos();
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+			Direction face = hit.getDirection();
+			if (!thin(level, pos, state, face)) {
+				return hit;
+			}
+			// the point where the ray leaves this block, then on from there
+			Vec3 at = hit.getLocation();
+			double exit = Double.MAX_VALUE;
+			for (Direction.Axis axis : Direction.Axis.values()) {
+				double u = axis.choose(unit.x, unit.y, unit.z);
+				double p = axis.choose(at.x, at.y, at.z);
+				double cell = axis.choose(pos.getX(), pos.getY(), pos.getZ());
+				if (Math.abs(u) > 1.0E-9) {
+					exit = Math.min(exit, Math.max(0.0, ((u > 0 ? cell + 1.0 : cell) - p) / u));
+				}
+			}
+			Vec3 next = at.add(unit.scale(exit + 0.02));
+			if (next.distanceToSqr(from) >= span.lengthSqr()) {
+				return BlockHitResult.miss(to, Direction.getApproximateNearest(span.x, span.y, span.z), BlockPos.containing(to));
+			}
+			BlockHitResult after = level.clip(new ClipContext(next, to, ClipContext.Block.COLLIDER, fluid, player));
+			if (face.getAxis() == Direction.Axis.Y && !state.is(net.minecraft.tags.BlockTags.DOORS) && !(state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock)
+					&& !state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS)
+					&& (after.getType() != HitResult.Type.BLOCK || Math.abs(after.getBlockPos().getY() - pos.getY()) > 4)) {
+				return hit; // through a trapdoor / bed: only when there is something to stand on within about 3 blocks, else it is solid
+			}
+			hit = after;
+		}
+		return hit;
+	}
+
+	private static boolean thin(ClientLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, Direction face) {
+		if (state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS) || state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_PANES)
+				|| state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock || state.is(net.minecraft.tags.BlockTags.DOORS)) {
+			return true;
+		}
+		boolean trapdoor = state.is(net.minecraft.tags.BlockTags.TRAPDOORS);
+		if (trapdoor && state.hasProperty(net.minecraft.world.level.block.TrapDoorBlock.OPEN) && state.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
+			return true; // standing open, it is a thin wall
+		}
+		if ((trapdoor || state.is(net.minecraft.tags.BlockTags.BEDS)) && face.getAxis() == Direction.Axis.Y) {
+			// seen from above or below: a hole beyond it (2 empty blocks, the way a floor with a hole under the bed or a trapdoor in the ceiling is built)
+			Direction beyond = face.getOpposite();
+			BlockPos one = pos.relative(beyond);
+			BlockPos two = one.relative(beyond);
+			return level.getBlockState(one).getCollisionShape(level, one).isEmpty() && level.getBlockState(two).getCollisionShape(level, two).isEmpty();
+		}
+		return false;
 	}
 
 	static double seenDistance() {

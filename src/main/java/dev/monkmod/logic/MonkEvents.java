@@ -84,6 +84,14 @@ public final class MonkEvents {
 			TimeRewind.tick(server);
 			dev.monkmod.ability.CombatAbilities.TimeStop.serverTick(server);
 		});
+		// stopped time: the mobs do not tick, so nothing shows the hits landing - the monk sees what each one took
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, taken, blocked) -> {
+			if (!(entity instanceof ServerPlayer) && taken > 0 && source.getEntity() instanceof ServerPlayer hitter
+					&& dev.monkmod.ability.CombatAbilities.TimeStop.isOwner(hitter) && dev.monkmod.ability.CombatAbilities.TimeStop.active()) {
+				hitter.displayClientMessage(net.minecraft.network.chat.Component.translatable("monk.time_stop.hit", entity.getDisplayName(), String.format(java.util.Locale.ROOT, "%.1f", Math.max(0.0F, entity.getHealth())),
+						String.format(java.util.Locale.ROOT, "%.0f", entity.getMaxHealth()), String.format(java.util.Locale.ROOT, "%.1f", taken)).withStyle(net.minecraft.ChatFormatting.AQUA), true);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(dev.monkmod.ability.CombatAbilities.TimeStop::end);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MonkPlayers.clear());
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -224,6 +232,7 @@ public final class MonkEvents {
 				&& dev.monkmod.ability.CombatAbilities.TimeStop.active() && !entity.level().isClientSide()) {
 			entity.invulnerableTime = 0;
 			entity.hurtTime = 0;
+			dev.monkmod.MonkMod.LOGGER.info("[time-stop] hit on {} ({} damage, {} life)", entity.getType().getDescriptionId(), amount, entity.getHealth());
 		}
 		if (!(entity instanceof ServerPlayer player)) {
 			return true;

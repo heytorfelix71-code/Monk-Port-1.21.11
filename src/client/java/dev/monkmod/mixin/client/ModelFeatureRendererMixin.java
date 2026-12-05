@@ -33,9 +33,9 @@ public abstract class ModelFeatureRendererMixin {
 			if (MeditationClient.emoteFor(state.id)) {
 				MeditationClient.look(model, state); // the emote holds the head still: it follows the camera again
 			}
-			int mode = MeditationClient.mode(state.id);
+			int mode = MeditationClient.poseMode(state.id); // also while getting up (without Emotecraft)
 			if (mode != 0 && !MeditationClient.emoteFor(state.id)) {
-				MeditationClient.pose(model, mode, state.ageInTicks);
+				MeditationClient.pose(model, mode, state);
 			}
 		}
 	}
