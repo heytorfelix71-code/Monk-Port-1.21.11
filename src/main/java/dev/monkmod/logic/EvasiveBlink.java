@@ -165,6 +165,7 @@ public final class EvasiveBlink {
 	 */
 	static Vec3 findSafeSpot(ServerLevel level, ServerPlayer player, Vec3 threat, double rMin, double rMax, Vec3 origin) {
 		RandomSource r = player.getRandom();
+		boolean fireSafe = fireImmune(player);
 		double away = threat == null ? Double.NaN : Math.atan2(origin.z - threat.z, origin.x - threat.x);
 		Vec3 best = null;
 		double bestScore = -1.0E9;
@@ -176,7 +177,7 @@ public final class EvasiveBlink {
 			double dist = rMin + r.nextDouble() * (rMax - rMin);
 			int x = Mth.floor(origin.x + Math.cos(angle) * dist);
 			int z = Mth.floor(origin.z + Math.sin(angle) * dist);
-			BlockPos feet = standable(level, x, z, Mth.floor(origin.y));
+			BlockPos feet = standable(level, x, z, Mth.floor(origin.y), fireSafe);
 			if (feet == null) {
 				continue;
 			}
@@ -195,13 +196,14 @@ public final class EvasiveBlink {
 	}
 
 	/** A safe spot just behind the mob (about 2 blocks, on the side opposite to where it looks), or null if there is none. */
-	static Vec3 behind(ServerLevel level, net.minecraft.world.entity.LivingEntity mob) {
+	static Vec3 behind(ServerLevel level, ServerPlayer player, net.minecraft.world.entity.LivingEntity mob) {
+		boolean fireSafe = fireImmune(player);
 		Vec3 look = mob.getLookAngle();
 		Vec3 flat = new Vec3(look.x, 0.0, look.z);
 		flat = flat.lengthSqr() < 1.0E-4 ? new Vec3(0, 0, 1) : flat.normalize();
 		for (double reach : new double[] {2.0, 1.6, 2.6}) {
 			Vec3 at = mob.position().subtract(flat.scale(reach));
-			BlockPos feet = standable(level, Mth.floor(at.x), Mth.floor(at.z), Mth.floor(mob.getY()));
+			BlockPos feet = standable(level, Mth.floor(at.x), Mth.floor(at.z), Mth.floor(mob.getY()), fireSafe);
 			if (feet != null && Math.abs(feet.getY() - mob.getY()) <= 2.5) {
 				return new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
 			}
@@ -210,7 +212,7 @@ public final class EvasiveBlink {
 	}
 
 	/** The feet position of a safe standing spot in this column near the monk's height (null if there is none). */
-	private static BlockPos standable(ServerLevel level, int x, int z, int aroundY) {
+	private static BlockPos standable(ServerLevel level, int x, int z, int aroundY, boolean fireSafe) {
 		if (!level.hasChunk(x >> 4, z >> 4)) {
 			return null;
 		}
@@ -228,7 +230,7 @@ public final class EvasiveBlink {
 			if (below.getCollisionShape(level, ground).isEmpty()) {
 				continue; // plants, snow layers... the ground is further down
 			}
-			if (!below.isFaceSturdy(level, ground, net.minecraft.core.Direction.UP) || hurts(below)) {
+			if (!below.isFaceSturdy(level, ground, net.minecraft.core.Direction.UP) || hurts(below, fireSafe)) {
 				return null;
 			}
 			BlockPos feet = ground.above();
@@ -236,15 +238,26 @@ public final class EvasiveBlink {
 					|| !level.getFluidState(feet).isEmpty() || !level.getFluidState(feet.above()).isEmpty()) {
 				return null;
 			}
-			return dangerNear(level, feet) ? null : feet;
+			return !fireSafe && dangerNear(level, feet) ? null : feet;
 		}
 		return null;
 	}
 
-	private static boolean hurts(BlockState s) {
+	private static boolean hurts(BlockState s, boolean fireSafe) {
 		Block b = s.getBlock();
-		return s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || b == Blocks.MAGMA_BLOCK || b == Blocks.CACTUS || b == Blocks.POWDER_SNOW
+		return (!fireSafe && (s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES) || b == Blocks.MAGMA_BLOCK)) || b == Blocks.CACTUS || b == Blocks.POWDER_SNOW
 				|| b == Blocks.SWEET_BERRY_BUSH || b == Blocks.WITHER_ROSE || b == Blocks.POINTED_DRIPSTONE;
+	}
+
+	/** Immune to fire and lava right now (the Fire Resistance effect, or the monk's lava protection): lava and fire are not a danger when picking where to land. */
+	static boolean fireImmune(ServerPlayer player) {
+		if (player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE) || player.fireImmune()) {
+			return true;
+		}
+		var table = MonkConfigManager.table();
+		int lvl = dev.monkmod.data.MonkAttachments.data(player).level();
+		dev.monkmod.ability.MovementAbilities.LavaProtection lava = table.abilitiesAt(lvl).get("lava_protection", dev.monkmod.ability.MovementAbilities.LavaProtection.class);
+		return lava != null && lava.immuneNow(player, MonkPlayers.get(player));
 	}
 
 	/** Lava or fire within 2 blocks (also under the feet), so the monk is not dropped at the edge of a lava pool. */

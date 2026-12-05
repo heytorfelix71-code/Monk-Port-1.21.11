@@ -397,7 +397,8 @@ final class BlinkClient {
 			}
 			BlockHitResult after = level.clip(new ClipContext(next, to, ClipContext.Block.COLLIDER, fluid, player));
 			if (face.getAxis() == Direction.Axis.Y && !state.is(net.minecraft.tags.BlockTags.DOORS) && !(state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock)
-					&& !state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS)
+					&& !state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS) && !state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_PANES)
+					&& !state.is(net.minecraft.tags.BlockTags.FENCE_GATES)
 					&& (after.getType() != HitResult.Type.BLOCK || Math.abs(after.getBlockPos().getY() - pos.getY()) > 4)) {
 				return hit; // through a trapdoor / bed: only when there is something to stand on within about 3 blocks, else it is solid
 			}
@@ -406,21 +407,27 @@ final class BlinkClient {
 		return hit;
 	}
 
+	private static boolean empty(ClientLevel level, BlockPos p) {
+		return level.getBlockState(p).getCollisionShape(level, p).isEmpty();
+	}
+
+	/**
+	 * Whether the aim goes through this block. A "wall" (bars, glass, doors, gates, open trapdoors) only when there is free space right behind it, and a "floor / lid"
+	 * (closed trapdoors, beds, composters, cauldrons, hoppers, carpets) only seen from above or below with a hole of 2 free blocks beyond. Otherwise it is solid, as before.
+	 */
 	private static boolean thin(ClientLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, Direction face) {
-		if (state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS) || state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_PANES)
-				|| state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock || state.is(net.minecraft.tags.BlockTags.DOORS)) {
-			return true;
-		}
+		BlockPos one = pos.relative(face.getOpposite());
 		boolean trapdoor = state.is(net.minecraft.tags.BlockTags.TRAPDOORS);
-		if (trapdoor && state.hasProperty(net.minecraft.world.level.block.TrapDoorBlock.OPEN) && state.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN)) {
-			return true; // standing open, it is a thin wall
+		boolean open = trapdoor && state.hasProperty(net.minecraft.world.level.block.TrapDoorBlock.OPEN) && state.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN);
+		if (state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_BLOCKS) || state.is(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.GLASS_PANES)
+				|| state.getBlock() instanceof net.minecraft.world.level.block.IronBarsBlock || state.is(net.minecraft.tags.BlockTags.DOORS)
+				|| state.is(net.minecraft.tags.BlockTags.FENCE_GATES) || open) {
+			return empty(level, one);
 		}
-		if ((trapdoor || state.is(net.minecraft.tags.BlockTags.BEDS)) && face.getAxis() == Direction.Axis.Y) {
-			// seen from above or below: a hole beyond it (2 empty blocks, the way a floor with a hole under the bed or a trapdoor in the ceiling is built)
-			Direction beyond = face.getOpposite();
-			BlockPos one = pos.relative(beyond);
-			BlockPos two = one.relative(beyond);
-			return level.getBlockState(one).getCollisionShape(level, one).isEmpty() && level.getBlockState(two).getCollisionShape(level, two).isEmpty();
+		boolean lid = trapdoor || state.is(net.minecraft.tags.BlockTags.BEDS) || state.is(net.minecraft.world.level.block.Blocks.COMPOSTER) || state.is(net.minecraft.world.level.block.Blocks.HOPPER)
+				|| state.is(net.minecraft.tags.BlockTags.CAULDRONS) || state.is(net.minecraft.tags.BlockTags.WOOL_CARPETS) || state.is(net.minecraft.world.level.block.Blocks.MOSS_CARPET);
+		if (lid && face.getAxis() == Direction.Axis.Y) {
+			return empty(level, one) && empty(level, one.relative(face.getOpposite()));
 		}
 		return false;
 	}

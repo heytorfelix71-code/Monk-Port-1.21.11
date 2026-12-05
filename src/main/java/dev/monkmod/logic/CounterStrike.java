@@ -52,7 +52,7 @@ public final class CounterStrike {
 		if (hop && g.counterTeleport && !player.isSpectator()) {
 			Vec3 spot = null;
 			if (player.getRandom().nextDouble() < g.counterBehindChance) {
-				spot = EvasiveBlink.behind(level, target);
+				spot = EvasiveBlink.behind(level, player, target);
 			}
 			if (spot == null) {
 				spot = EvasiveBlink.findSafeSpot(level, player, null, 1.5, 2.5, target.position());

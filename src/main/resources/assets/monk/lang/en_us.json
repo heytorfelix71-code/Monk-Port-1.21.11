@@ -917,7 +917,7 @@
   "monk.config.gameplay.evasive_proj_min.desc": "Shortest step (blocks) when dodging a projectile and it does move. Default 1.",
   "monk.config.gameplay.evasive_proj_max": "Projectiles: max distance",
   "monk.config.gameplay.evasive_proj_max.desc": "Longest step (blocks) when dodging a projectile. Default 2.",
-  "monk.config.blink.pass_barriers": "Blink through bars, glass, doors, trapdoors and beds",
-  "monk.config.blink.pass_barriers.desc": "The blink goes through thin barriers: iron bars, glass (blocks and panes), doors and open trapdoors. Closed trapdoors and beds work up/down: with a 2-block hole on the other side and a floor within about 3 blocks, you land there (e.g. a hole under a bed).",
+  "monk.config.blink.pass_barriers": "Blink through bars, glass, doors, trapdoors, beds and composters",
+  "monk.config.blink.pass_barriers.desc": "The blink goes through thin barriers ONLY when there is free space right behind them: iron bars, glass (blocks and panes), doors, fence gates and open trapdoors. Closed trapdoors, beds, composters, cauldrons, hoppers and carpets work up/down: with a 2-block hole on the other side and a floor within about 3 blocks, you land there (e.g. a hole under a bed or a composter). With a wall or nothing behind, they stay solid, as before.",
   "monk.time_stop.hit": "%1$s: %2$s/%3$s life (-%4$s)"
 }

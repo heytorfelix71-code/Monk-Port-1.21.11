@@ -917,7 +917,7 @@
   "monk.config.gameplay.evasive_proj_min.desc": "Menor passo (blocos) ao desviar de um projétil, quando ele sai do lugar. Padrão 1.",
   "monk.config.gameplay.evasive_proj_max": "Projéteis: distância máxima",
   "monk.config.gameplay.evasive_proj_max.desc": "Maior passo (blocos) ao desviar de um projétil. Padrão 2.",
-  "monk.config.blink.pass_barriers": "Atravessar grades, vidros, portas, alçapões e camas",
-  "monk.config.blink.pass_barriers.desc": "O blink passa por barreiras finas: grades de ferro, vidros (blocos e painéis), portas e alçapões abertos. Alçapões fechados e camas valem para cima/para baixo: se houver um buraco de 2 blocos do outro lado com chão em cerca de 3 blocos, você vai para lá (por exemplo, um buraco debaixo da cama).",
+  "monk.config.blink.pass_barriers": "Atravessar grades, vidros, portas, alçapões, camas e compostores",
+  "monk.config.blink.pass_barriers.desc": "O blink só passa por barreiras finas quando há espaço livre logo atrás: grades de ferro, vidros (blocos e painéis), portas, portões e alçapões abertos. Alçapões fechados, camas, compostores, caldeirões, funis e tapetes valem para cima/para baixo: com um buraco de 2 blocos do outro lado e chão em cerca de 3 blocos, vais para lá (por exemplo, um buraco debaixo da cama ou do compostor). Com parede ou nada atrás, continuam sólidos, como antes.",
   "monk.time_stop.hit": "%1$s: %2$s/%3$s de vida (-%4$s)"
 }

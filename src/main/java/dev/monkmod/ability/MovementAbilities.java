@@ -112,6 +112,10 @@ public final class MovementAbilities {
 			return true;
 		}
 
+		public boolean immuneNow(ServerPlayer player, MonkPlayerState state) {
+			return immune(player, state);
+		}
+
 		private boolean immune(ServerPlayer player, MonkPlayerState state) {
 			return infinite || player.level().getGameTime() < state.lavaImmuneUntil;
 		}
